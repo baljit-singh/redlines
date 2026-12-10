@@ -1,0 +1,7 @@
+node_modules
+dist
+.next
+.superpowers
+.context
+*.tsbuildinfo
+.next-prod

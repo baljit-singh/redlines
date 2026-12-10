@@ -1,0 +1,31 @@
+/**
+ * Finding what's under the mouse.
+ *
+ * document.elementsFromPoint(x, y) returns every element stacked at that
+ * point, top first. We take the first one that isn't part of our own tool
+ * or another dev tool (like Agentation).
+ */
+export const DEFAULT_IGNORE = ['[data-agentation-portal]', 'agentation-toolbar']
+
+export function pickElement(x: number, y: number, host: Element, ignore: string[]): Element | null {
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (el === host || host.contains(el)) continue
+    if (ignore.some((sel) => el.closest(sel))) continue
+    return el
+  }
+  return null
+}
+
+/** Step `depth` levels up from an element ([ key), stopping at <body>. */
+export function ancestorAt(el: Element, depth: number): Element {
+  let cur = el
+  for (let i = 0; i < depth && cur !== document.body && cur.parentElement; i++) cur = cur.parentElement
+  return cur
+}
+
+/** How many [ presses it takes to reach <body>. */
+export function depthToBody(el: Element): number {
+  let n = 0
+  for (let cur = el; cur !== document.body && cur.parentElement; cur = cur.parentElement) n++
+  return n
+}

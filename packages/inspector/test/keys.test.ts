@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import { deepActiveElement, isTypingTarget, keyAction, type KeyInput } from '../src/keys'
+import { initialState } from '../src/state'
+
+const base = initialState()
+const on = { ...base, active: true }
+const el = document.createElement('div')
+const input = document.createElement('input')
+
+const kd = (code: string, extra: Partial<KeyInput> = {}): KeyInput => ({ code, altKey: false, type: 'keydown', target: document.body, ...extra })
+const ku = (code: string, extra: Partial<KeyInput> = {}): KeyInput => ({ ...kd(code, extra), type: 'keyup' })
+
+describe('keyAction', () => {
+  it('Option + I toggles, and is consumed', () => {
+    expect(keyAction(kd('KeyI', { altKey: true }), base)).toEqual({ action: 'toggle', consume: true })
+  })
+
+  it('S does nothing while the inspector is off', () => {
+    expect(keyAction(kd('KeyS'), base)).toEqual({ action: null, consume: false })
+  })
+
+  it('S pins while the inspector is on', () => {
+    expect(keyAction(kd('KeyS'), on)).toEqual({ action: 'pin', consume: true })
+  })
+
+  it('keys are ignored while typing in an input', () => {
+    expect(keyAction(kd('KeyS', { target: input }), on)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('BracketLeft', { target: input }), on)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('Escape', { target: input }), { ...on, pinned: el })).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('KeyI', { altKey: true, target: input }), base)).toEqual({ action: null, consume: false })
+  })
+
+  it('Esc passes through to the site when nothing is pinned', () => {
+    expect(keyAction(kd('Escape'), on)).toEqual({ action: null, consume: false })
+  })
+
+  it('Esc clears (and is consumed) when something is pinned', () => {
+    expect(keyAction(kd('Escape'), { ...on, pinned: el })).toEqual({ action: 'clear', consume: true })
+  })
+
+  it('Option down/up is tracked but never consumed', () => {
+    expect(keyAction(kd('AltLeft', { altKey: true }), on)).toEqual({ action: 'altDown', consume: false })
+    expect(keyAction(ku('AltLeft'), on)).toEqual({ action: 'altUp', consume: false })
+    expect(keyAction(kd('AltRight', { altKey: true }), on)).toEqual({ action: 'altDown', consume: false })
+  })
+
+  it('[ and ] step to parent and child', () => {
+    expect(keyAction(kd('BracketLeft'), on)).toEqual({ action: 'parent', consume: true })
+    expect(keyAction(kd('BracketRight'), on)).toEqual({ action: 'child', consume: true })
+  })
+
+  it('matches the physical key, not the typed character', () => {
+    // On a Mac, Option + I types "ˆ" — only event.code is used, so this still toggles.
+    expect(keyAction({ ...kd('KeyI', { altKey: true }), key: 'ˆ' } as KeyInput, base).action).toBe('toggle')
+  })
+
+  it('shortcuts can be changed', () => {
+    expect(keyAction(kd('KeyP'), on, { pin: 'KeyP' }).action).toBe('pin')
+    expect(keyAction(kd('KeyS'), on, { pin: 'KeyP' }).action).toBe(null)
+  })
+})
+
+describe('isTypingTarget', () => {
+  it('recognises inputs, textareas, selects and editable text', () => {
+    const editable = document.createElement('div')
+    editable.setAttribute('contenteditable', 'true')
+    document.body.appendChild(editable)
+    expect(isTypingTarget(input)).toBe(true)
+    expect(isTypingTarget(document.createElement('textarea'))).toBe(true)
+    expect(isTypingTarget(document.createElement('select'))).toBe(true)
+    expect(isTypingTarget(editable)).toBe(true)
+    expect(isTypingTarget(el)).toBe(false)
+    expect(isTypingTarget(null)).toBe(false)
+    editable.remove()
+  })
+})
+
+describe('deepActiveElement — finds the focused box even inside another tool', () => {
+  it('looks inside shadow roots (Agentation keeps its comment box in one)', () => {
+    const host = document.createElement('agentation-toolbar'); document.body.append(host)
+    const textarea = document.createElement('textarea')
+    host.attachShadow({ mode: 'open' }).append(textarea)
+    textarea.focus()
+    expect(document.activeElement).toBe(host) // the browser only reports the outer element…
+    expect(deepActiveElement()).toBe(textarea) // …we look inside
+    expect(isTypingTarget(deepActiveElement())).toBe(true)
+    host.remove()
+  })
+})
