@@ -58,14 +58,14 @@ A second goal: **the owner wants to learn how it works while it's built.** Every
 | Hover | Outline + size label + padding/margin tints + properties panel |
 | `[` / `]` while hovering | Select parent / go back down to child |
 | Hold `Option` (nothing pinned) | Distances from hovered element to its **reference container's** edges (4 numbers — see below) |
-| `S` while hovering | Pin that element (different outline colour) |
+| `Option + P` while hovering | Pin that element (different outline colour). Changed from `S` on 2026-12-11: P for Pin, and plain P/S are Agentation shortcuts |
 | Hold `Option` + hover another (something pinned) | Distances between pinned and hovered |
 | `Esc` | Unpin / clear |
 
 **Key handling**
-- Keys are matched by **physical key** (`event.code`: `KeyI`, `KeyS`, `BracketLeft`, `BracketRight`, `Escape`), never by the typed character — on a Mac, Option+I types "ˆ", and non-US layouts type `[` differently. Option is detected with `event.altKey` / `code` `AltLeft`/`AltRight`.
+- Keys are matched by **physical key** (`event.code`: `KeyI`, `KeyP`, `BracketLeft`, `BracketRight`, `Escape`), never by the typed character — on a Mac, Option+I types "ˆ", and non-US layouts type `[` differently. Option is detected with `event.altKey` / `code` `AltLeft`/`AltRight`.
 - **When the tool consumes a key** (catches it first and stops it reaching the site):
-  - `S`, `[`, `]`, `Option + I`: consumed only while the inspector is on (`Option + I` always, since it's the toggle).
+  - `Option + P`, `[`, `]`: consumed only while the inspector is on. `Option + I`: always, since it's the toggle.
   - `Esc`: consumed **only when something is pinned**. Otherwise it passes through, so the site's modals still close normally.
   - `Option` alone: never consumed.
 - All keys are ignored while typing in inputs, textareas or editable text.
@@ -74,7 +74,7 @@ A second goal: **the owner wants to learn how it works while it's built.** Every
 
 **Reference container for Option-alone.** Not the direct parent — that is often a wrapper the exact same size (giving 0, 0, 0, 0) or `display: contents` with no box. Instead: walk up to the **nearest ancestor whose box is larger than the element on at least one side**. This is closer to what Figma shows.
 
-**Text boxes — measure the text itself.** In Figma a text layer hugs its text; in the browser a `<p>` usually stretches full width. For elements whose content is text, the tool measures the text's own bounds (`Range.getClientRects()`). Hover shows both: the element box (normal outline) and the text box (thin inner outline). Measurement uses the text box, so numbers match Figma. Applies from step 3 onwards.
+**Text boxes — measure the text itself.** In Figma a text layer hugs its text; in the browser a `<p>` usually stretches full width. For elements whose content is text, the tool measures the text's own bounds (`Range.getClientRects()`). Hover shows both: the element box (normal outline) and the text box (thin inner outline). Measurement uses the text box, so numbers match Figma. Applies from step 3 onwards. **Changed 2026-12-11:** measurement now uses the element's box by default (matches a Figma Fill/fixed-width text box; owner checked Figma). Word-based measuring is a possible later option.
 
 **Rounding.** All displayed pixel values round to the nearest whole px (31.5 → 32), the same way everywhere.
 

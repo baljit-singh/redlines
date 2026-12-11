@@ -341,3 +341,41 @@ fast, on a normal CPU and a 4× slower one (like a mid-range phone):
 1. On http://localhost:3000, open Agentation (bottom-right), turn on the inspector (Option + I).
 2. Hold Option over a card → red lines. Click the card → Agentation's comment box opens, our panel hides.
 3. Type a comment → our panel stays out of the way.
+
+## Change — Pin is now Option + P (was S)
+
+**Why.** P for **P**in is easier to remember. And Agentation uses plain single keys when it's open
+(C, F, H, L, **P** = freeze the page, **S** = send notes), so plain P or S could clash.
+
+**Why Option + P is safe with Agentation.**
+- Key presses travel from the outside in: `window` → `document` → page elements. Our tool listens on
+  `window`, Agentation on `document`, so **we always hear the key first** and stop it there.
+- Tested with Agentation open: with the inspector on, Option + P pins and the page never freezes, on both
+  Mac (the key types "π") and Windows (Alt + P types "p"). With the inspector off, Agentation ignores
+  Option/Alt + P as well, so nothing happens.
+
+**New idea — testing assumptions.** I predicted a small gap on Windows. The test showed it doesn't exist.
+Checking beats guessing.
+
+**Update — Option + P also unpins.** Option + P on the pinned element unpins it; on any other element
+the pin moves there. Esc still unpins too.
+
+## Change — text is measured from its box (not the words)
+
+You checked Figma: for a text box that's Fill or fixed width, Figma measures from the **box**, not from
+where the words end. So the red lines now start at the element's box (the solid blue outline) — the right
+gap on a card's description is **32** (the padding), not 113 (from the end of the words).
+
+Measuring from the words is still useful sometimes (auto-width text in Figma, centred text, the visual gap
+your eye sees), so it may come back later as an optional mode.
+
+## Change — switch text measuring while holding Option
+
+While holding **Option**: press **[** to measure text from where its words end ("hug"), and **]** to go back
+to its box (the default). Each time you let go of Option, it resets to the box.
+
+On a card's description: box mode shows **32** on the right (the padding); hug mode shows **113** (from the
+end of the words to the card's edge).
+
+**New idea — the same key, two jobs.** Without Option, **[** and **]** step to the parent/child. With Option
+held they had no job, so we gave them one. The tool checks whether Option is down to decide which.

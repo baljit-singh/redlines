@@ -9,11 +9,11 @@ const make = (parent?: Element) => { const e = document.createElement('div'); (p
 const labels = (m: ReturnType<typeof measurementFor>) => m!.lines.filter((l) => !l.dashed).map((l) => l.label).sort((a, b) => a - b)
 
 describe('pin and clear with the keyboard', () => {
-  it('S pins the hovered element, Esc clears it', () => {
+  it('Option + P pins the hovered element, Esc clears it', () => {
     const card = make()
     const store = createStore({ ...initialState(), active: true, hovered: card })
     const stop = listenToKeys(store)
-    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS', bubbles: true, cancelable: true }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', altKey: true, bubbles: true, cancelable: true }))
     expect(store.get().pinned).toBe(card)
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }))
     expect(store.get().pinned).toBe(null)
@@ -21,9 +21,46 @@ describe('pin and clear with the keyboard', () => {
   })
 })
 
+describe('Option + P toggles the pin', () => {
+  const optionP = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', altKey: true, bubbles: true, cancelable: true }))
+
+  it('on the pinned element it unpins; on another element it moves the pin there', () => {
+    const a = make(); const b = make()
+    const store = createStore({ ...initialState(), active: true, hovered: a })
+    const stop = listenToKeys(store)
+    optionP()
+    expect(store.get().pinned).toBe(a) // pin
+    optionP()
+    expect(store.get().pinned).toBe(null) // same element again → unpin
+    optionP()
+    store.set({ hovered: b })
+    optionP()
+    expect(store.get().pinned).toBe(b) // different element → pin moves
+    stop()
+  })
+})
+
 describe('measurementFor — what the red lines measure', () => {
   const rects = new Map<Element, Rect | null>()
   const rectOf = (e: Element) => rects.get(e) ?? null
+
+  it('by default, text is measured from its box (like a Figma text box), not from where the words end', () => {
+    const card = make(); const p = make(card); p.textContent = 'Padding 24 / 32, gap 16.'
+    rects.set(card, R(0, 0, 320, 108)); rects.set(p, R(32, 60, 288, 84))
+    const m = measurementFor({ ...initialState(), active: true, altHeld: true, hovered: p }, rectOf)
+    expect(m!.target).toEqual(R(32, 60, 288, 84))
+    expect(labels(m)).toEqual([24, 32, 32, 60])
+  })
+
+  it('hug-text mode measures text from where its words end', () => {
+    const card = make(); const p = make(card); p.textContent = 'Padding 24 / 32, gap 16.'
+    rects.set(card, R(0, 0, 320, 108)); rects.set(p, R(32, 60, 288, 84))
+    const words = (e: Element) => (e === p ? R(32, 60, 207, 84) : rectOf(e))
+    const m = measurementFor({ ...initialState(), active: true, altHeld: true, hugText: true, hovered: p }, rectOf, words)
+    expect(labels(m)).toEqual([24, 32, 60, 113])
+    const box = measurementFor({ ...initialState(), active: true, altHeld: true, hugText: false, hovered: p }, rectOf, words)
+    expect(labels(box)).toEqual([24, 32, 32, 60])
+  })
 
   it('nothing while Option is not held', () => {
     const parent = make(); const child = make(parent)

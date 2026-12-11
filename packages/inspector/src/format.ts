@@ -6,7 +6,8 @@ import { hasOwnText } from './textbox'
  * panel shows: hex colours, whole pixels, first font only, and values that
  * mean "nothing" hidden.
  */
-export type Row = { label: string; value: string }
+/** `sides`: padding/margin shown Figma-style — h = left, right; v = top, bottom. */
+export type Row = { label: string; value: string; sides?: { h: string; v: string } }
 export type Group = { title: string; rows: Row[] }
 
 const hex2 = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0').toUpperCase()
@@ -51,14 +52,37 @@ export function sidesText(s: number[]): string {
   return `${t} ${r} ${b} ${l}`
 }
 
-function name(el: Element): string {
-  const tag = el.tagName.toLowerCase()
-  if (el.id) return `${tag}#${el.id}`
-  const cls = el.classList[0]
-  return cls ? `${tag}.${cls}` : tag
+// Plain-words descriptions for common elements. Rare ones show just their code name.
+const DESCRIPTIONS: Record<string, string> = {
+  div: 'Container', span: 'Inline text', p: 'Paragraph',
+  h1: 'Heading 1', h2: 'Heading 2', h3: 'Heading 3', h4: 'Heading 4', h5: 'Heading 5', h6: 'Heading 6',
+  a: 'Link', button: 'Button', img: 'Image', svg: 'Icon / vector', video: 'Video',
+  input: 'Text field', textarea: 'Text area', select: 'Dropdown', label: 'Label', form: 'Form',
+  ul: 'List', ol: 'Numbered list', li: 'List item',
+  section: 'Section', header: 'Header', footer: 'Footer', nav: 'Navigation', main: 'Main content',
+  article: 'Article', aside: 'Sidebar', dialog: 'Dialog', table: 'Table', strong: 'Bold text', em: 'Italic text',
 }
 
-export function readProperties(el: Element, cs: CSSStyleDeclaration, rect: Rect): Group[] {
+/** e.g. "h3 (Heading 3)" — the code name first (to search for), plain words in brackets. */
+/** One number if both sides match ("24"), otherwise both ("12, 16"). */
+const pair = (a: number, b: number) => (Math.round(a) === Math.round(b) ? `${Math.round(a)}` : `${Math.round(a)}, ${Math.round(b)}`)
+
+/** [top, right, bottom, left] → Figma-style horizontal (left, right) and vertical (top, bottom). */
+function sidesRow(label: string, s: number[]): Row | null {
+  if (s.every((n) => Math.round(n) === 0)) return null
+  const [t, r, b, l] = s
+  const h = pair(l, r)
+  const v = pair(t, b)
+  return { label, value: `${h} / ${v}`, sides: { h, v } }
+}
+
+function elementName(el: Element): string {
+  const tag = el.tagName.toLowerCase()
+  const plain = DESCRIPTIONS[tag]
+  return plain ? `${tag} (${plain})` : tag
+}
+
+export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rect): Group[] {
   const v = (p: string) => cs.getPropertyValue(p).trim()
   const display = v('display')
   const groups: Group[] = []
@@ -69,9 +93,8 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, rect: Rect)
   const row = (label: string, value: string | null): Row | null => (value === null ? null : { label, value })
 
   add('', [
-    row('Name', name(el)),
-    row('Format', `${el.tagName.toLowerCase()} / ${display}`),
-    row('Dimensions', `${Math.round(rect.right - rect.left)} × ${Math.round(rect.bottom - rect.top)}`),
+    row('Element', elementName(el)),
+    // Size isn't listed here: the blue label next to the element already shows it.
   ])
 
   // Typography only for elements that hold text, like Figma's text layers.
@@ -105,8 +128,8 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, rect: Rect)
   const pad = sides('padding')
   const mar = sides('margin')
   add('Spacing', [
-    row('Padding', pad.every((n) => Math.round(n) === 0) ? null : sidesText(pad)),
-    row('Margin', mar.every((n) => Math.round(n) === 0) ? null : sidesText(mar)),
+    sidesRow('Padding', pad),
+    sidesRow('Margin', mar),
   ])
 
   const bw = px(v('border-top-width'))

@@ -10,6 +10,7 @@ export type State = {
   altHeld: boolean // Option key held down
   panelHover: boolean // mouse is over our properties panel
   depth: number // how many steps up from the hovered element ([ and ])
+  hugText: boolean // while measuring: measure text from its words (Option + [) instead of its box
 }
 
 export const initialState = (): State => ({
@@ -19,6 +20,7 @@ export const initialState = (): State => ({
   altHeld: false,
   panelHover: false,
   depth: 0,
+  hugText: false,
 })
 
 export type Store = {

@@ -85,7 +85,8 @@ To remove it again: `const inspector = initInspector(); inspector.destroy()`.
 | Hover | Outline, size, padding (green) and margin (orange), properties panel |
 | **[** / **]** | Select parent / go back to child |
 | Hold **Option** | Distances to the container |
-| **S** | Pin the hovered element (purple) |
+| While holding **Option**: **[** / **]** | Measure text from its words (hug) / from its box (default). Resets when you let go of Option |
+| **Option + P** | Pin the hovered element (purple). Again on the pinned element: unpin. On another element: move the pin there |
 | Pin, then hover another and hold **Option** | Distance between the two |
 | **Esc** | Unpin |
 
@@ -98,7 +99,7 @@ To remove it again: `const inspector = initInspector(); inspector.destroy()`.
 ```ts
 initInspector({
   force: true, // run on any host, not just localhost
-  shortcuts: { toggle: 'KeyK', pin: 'KeyP' }, // physical key codes (event.code); toggle is used with Option
+  shortcuts: { toggle: 'KeyK', pin: 'KeyM' }, // physical key codes (event.code); toggle and pin are used with Option
   ignore: ['.my-other-dev-tool'], // never highlight these (Agentation is ignored already)
 })
 ```

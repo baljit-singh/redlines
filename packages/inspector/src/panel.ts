@@ -26,10 +26,27 @@ const CSS = `
   .value { cursor: copy; border-radius: 3px; padding: 0 3px; margin: 0 -3px; text-align: right; overflow-wrap: anywhere; }
   .value:hover { background: #23252D; }
   .value.copied { background: #1E3A8A; }
+  .sides { display: flex; gap: 12px; }
+  .icon { color: #7C86C7; margin-right: 5px; vertical-align: -1px; }
   .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 `
 
 const isColor = (v: string) => /^#[0-9A-F]{6,8}$/.test(v)
+
+// Figma-style icons. Padding = lines INSIDE the box; margin = lines OUTSIDE the box.
+// Lines on the left & right = horizontal; lines on top & bottom = vertical.
+const svg = (label: string, body: string) =>
+  `<svg class="icon" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-label="${label}">${body}</svg>`
+const ICONS = {
+  Padding: {
+    h: svg('Inside left, right', '<rect x="0.5" y="0.5" width="11" height="11" rx="2"/><path d="M3.5 3v6M8.5 3v6"/>'),
+    v: svg('Inside top, bottom', '<rect x="0.5" y="0.5" width="11" height="11" rx="2"/><path d="M3 3.5h6M3 8.5h6"/>'),
+  },
+  Margin: {
+    h: svg('Outside left, right', '<rect x="3.5" y="2.5" width="5" height="7" rx="1"/><path d="M0.75 1.5v9M11.25 1.5v9"/>'),
+    v: svg('Outside top, bottom', '<rect x="2.5" y="3.5" width="7" height="5" rx="1"/><path d="M1.5 0.75h9M1.5 11.25h9"/>'),
+  },
+}
 
 export function createPanel(shadow: ShadowRoot, store: Store) {
   const style = document.createElement('style')
@@ -67,7 +84,15 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
       .map((g, i) =>
         i === 0
           ? `<div class="head">${g.rows.map((r) => `<span class="label">${r.label}</span>${value(r.value)}`).join('')}</div>`
-          : `<div class="group"><div class="title">${g.title}</div>${g.rows.map((r) => `<div class="row"><span class="label">${r.label}</span>${value(r.value)}</div>`).join('')}</div>`,
+          : `<div class="group"><div class="title">${g.title}</div>${g.rows
+              .map((r) => {
+                const icon = ICONS[r.label as keyof typeof ICONS] ?? ICONS.Padding
+                const shown = r.sides
+                  ? `<span class="sides"><span class="value" data-copy="${esc(r.sides.h)}">${icon.h}${esc(r.sides.h)}</span><span class="value" data-copy="${esc(r.sides.v)}">${icon.v}${esc(r.sides.v)}</span></span>`
+                  : value(r.value)
+                return `<div class="row"><span class="label">${r.label}</span>${shown}</div>`
+              })
+              .join('')}</div>`,
       )
       .join('')
   }

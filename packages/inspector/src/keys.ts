@@ -8,11 +8,11 @@ import type { State } from './state'
  * Keys are matched by PHYSICAL key (event.code, e.g. "KeyI"), never by the
  * typed character: on a Mac, Option + I types "ˆ".
  */
-export type Action = 'toggle' | 'pin' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | null
+export type Action = 'toggle' | 'pin' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | 'hugOn' | 'hugOff' | null
 
 export type Shortcuts = {
   toggle: string // pressed together with Option
-  pin: string
+  pin: string // pressed together with Option
   parent: string
   child: string
   clear: string
@@ -20,7 +20,7 @@ export type Shortcuts = {
 
 export const DEFAULT_SHORTCUTS: Shortcuts = {
   toggle: 'KeyI',
-  pin: 'KeyS',
+  pin: 'KeyP',
   parent: 'BracketLeft',
   child: 'BracketRight',
   clear: 'Escape',
@@ -58,8 +58,12 @@ export function keyAction(e: KeyInput, s: State, custom: Partial<Shortcuts> = {}
   // pop-ups must still close as normal.
   if (e.code === keys.clear) return s.pinned ? { action: 'clear', consume: true } : NOTHING
 
-  if (e.altKey) return NOTHING // don't steal Option + letter combos
-  if (e.code === keys.pin) return { action: 'pin', consume: true }
+  // Pin is Option + P: P for Pin, and plain P/S stay free for Agentation.
+  if (e.altKey && e.code === keys.pin) return { action: 'pin', consume: true }
+  // While measuring (Option held): [ = measure text from its words, ] = back to its box.
+  if (e.altKey && e.code === keys.parent) return { action: 'hugOn', consume: true }
+  if (e.altKey && e.code === keys.child) return { action: 'hugOff', consume: true }
+  if (e.altKey) return NOTHING // don't steal other Option + letter combos
   if (e.code === keys.parent) return { action: 'parent', consume: true }
   if (e.code === keys.child) return { action: 'child', consume: true }
   return NOTHING

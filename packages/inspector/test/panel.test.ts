@@ -57,14 +57,18 @@ const fakeStyle = (values: Record<string, string>) => {
 const rows = (groups: ReturnType<typeof readProperties>) => Object.fromEntries(groups.flatMap((g) => g.rows.map((r) => [r.label, r.value])))
 
 describe('readProperties — what the panel lists', () => {
-  it('starts with name, format and size', () => {
+  it('starts with the element only (size is in the blue label, not the panel)', () => {
     const el = document.createElement('div'); el.className = 'card shadow'
     const g = readProperties(el, fakeStyle({ display: 'grid' }), R(0, 0, 340.6, 100.4))
-    expect(g[0].rows).toEqual([
-      { label: 'Name', value: 'div.card' },
-      { label: 'Format', value: 'div / grid' },
-      { label: 'Dimensions', value: '341 × 100' },
-    ])
+    expect(g[0].rows).toEqual([{ label: 'Element', value: 'div (Container)' }])
+  })
+
+  it('describes common elements in plain words, and leaves rare ones as they are', () => {
+    const el = (tag: string) => readProperties(document.createElement(tag), fakeStyle({}), R(0, 0, 1, 1))[0].rows[0].value
+    expect(el('h3')).toBe('h3 (Heading 3)')
+    expect(el('p')).toBe('p (Paragraph)')
+    expect(el('a')).toBe('a (Link)')
+    expect(el('figcaption')).toBe('figcaption')
   })
 
   it('hides values that mean "nothing" (opacity 1, no padding, no border…)', () => {
@@ -87,7 +91,18 @@ describe('readProperties — what the panel lists', () => {
       'background-color': 'rgb(255, 255, 255)', 'border-top-left-radius': '12px', 'border-top-right-radius': '12px', 'border-bottom-right-radius': '12px', 'border-bottom-left-radius': '12px',
       'border-top-width': '1px', 'border-top-style': 'solid', 'border-top-color': 'rgb(229, 229, 229)', opacity: '0.8',
     }), R(0, 0, 10, 10)))
-    expect(r).toMatchObject({ Padding: '24 32', Background: '#FFFFFF', Radius: '12', Border: '1 solid #E5E5E5', Opacity: '80%' })
+    expect(r).toMatchObject({ Background: '#FFFFFF', Radius: '12', Border: '1 solid #E5E5E5', Opacity: '80%' })
+  })
+
+  it('padding and margin as horizontal (left, right) and vertical (top, bottom), like Figma', () => {
+    const el = document.createElement('div')
+    const sidesOf = (values: Record<string, string>) => Object.fromEntries(readProperties(el, fakeStyle(values), R(0, 0, 10, 10)).flatMap((g) => g.rows).map((r) => [r.label, r.sides]))
+    // card: 24 top/bottom, 32 left/right
+    expect(sidesOf({ 'padding-top': '24px', 'padding-right': '32px', 'padding-bottom': '24px', 'padding-left': '32px' }).Padding).toEqual({ h: '32', v: '24' })
+    // title: 8 at the bottom only
+    expect(sidesOf({ 'margin-bottom': '8px' }).Margin).toEqual({ h: '0', v: '0, 8' })
+    // left 4, right 12, top 12, bottom 16
+    expect(sidesOf({ 'padding-top': '12px', 'padding-right': '12px', 'padding-bottom': '16px', 'padding-left': '4px' }).Padding).toEqual({ h: '4, 12', v: '12, 16' })
   })
 
   it('drops invisible shadow layers (Tailwind adds several)', () => {
@@ -118,5 +133,22 @@ describe('createPanel — hiding the panel', () => {
     panel.update(null, null, false)
     expect(store.get().panelHover).toBe(false)
     panel.destroy(); host.remove()
+  })
+})
+
+describe('createPanel — padding and margin icons', () => {
+  it('padding uses "lines inside" icons, margin uses "lines outside" icons', () => {
+    const host = document.createElement('div'); document.body.append(host)
+    const shadow = host.attachShadow({ mode: 'open' })
+    const panel = createPanel(shadow, createStore({ ...initialState(), active: true }))
+    const el = document.createElement('div')
+    el.style.padding = '24px 32px'
+    el.style.margin = '0 0 8px 0'
+    document.body.append(el)
+    panel.update(el, R(0, 0, 100, 50), true)
+    const icons = (label: string) => [...shadow.querySelectorAll('.row')].find((r) => r.textContent!.startsWith(label))!.querySelectorAll('svg')
+    expect([...icons('Padding')].map((i) => i.getAttribute('aria-label'))).toEqual(['Inside left, right', 'Inside top, bottom'])
+    expect([...icons('Margin')].map((i) => i.getAttribute('aria-label'))).toEqual(['Outside left, right', 'Outside top, bottom'])
+    panel.destroy(); el.remove(); host.remove()
   })
 })

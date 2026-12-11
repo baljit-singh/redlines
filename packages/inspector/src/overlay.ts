@@ -124,6 +124,7 @@ export function createOverlay(shadow: ShadowRoot) {
     const vw = innerWidth
     const vh = innerHeight
     const pin = s.pinned && s.pinned.isConnected ? s.pinned.getBoundingClientRect() : null
+    // Text is measured from its box (like Figma's text box), or from its words in hug-text mode (Option + [).
     const m = measurementFor(s, boxRect, measureRect)
 
     // 2. THEN write.

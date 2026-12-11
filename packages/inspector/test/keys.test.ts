@@ -15,16 +15,21 @@ describe('keyAction', () => {
     expect(keyAction(kd('KeyI', { altKey: true }), base)).toEqual({ action: 'toggle', consume: true })
   })
 
-  it('S does nothing while the inspector is off', () => {
-    expect(keyAction(kd('KeyS'), base)).toEqual({ action: null, consume: false })
+  it('Option + P does nothing while the inspector is off (it passes through)', () => {
+    expect(keyAction(kd('KeyP', { altKey: true }), base)).toEqual({ action: null, consume: false })
   })
 
-  it('S pins while the inspector is on', () => {
-    expect(keyAction(kd('KeyS'), on)).toEqual({ action: 'pin', consume: true })
+  it('Option + P pins while the inspector is on, and is consumed (so Agentation never sees it)', () => {
+    expect(keyAction(kd('KeyP', { altKey: true }), on)).toEqual({ action: 'pin', consume: true })
+  })
+
+  it('plain P and S are left alone (they belong to Agentation)', () => {
+    expect(keyAction(kd('KeyP'), on)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('KeyS'), on)).toEqual({ action: null, consume: false })
   })
 
   it('keys are ignored while typing in an input', () => {
-    expect(keyAction(kd('KeyS', { target: input }), on)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('KeyP', { altKey: true, target: input }), on)).toEqual({ action: null, consume: false })
     expect(keyAction(kd('BracketLeft', { target: input }), on)).toEqual({ action: null, consume: false })
     expect(keyAction(kd('Escape', { target: input }), { ...on, pinned: el })).toEqual({ action: null, consume: false })
     expect(keyAction(kd('KeyI', { altKey: true, target: input }), base)).toEqual({ action: null, consume: false })
@@ -44,6 +49,12 @@ describe('keyAction', () => {
     expect(keyAction(kd('AltRight', { altKey: true }), on)).toEqual({ action: 'altDown', consume: false })
   })
 
+  it('while holding Option, [ hugs the text and ] goes back to the text box', () => {
+    expect(keyAction(kd('BracketLeft', { altKey: true }), on)).toEqual({ action: 'hugOn', consume: true })
+    expect(keyAction(kd('BracketRight', { altKey: true }), on)).toEqual({ action: 'hugOff', consume: true })
+    expect(keyAction(kd('BracketLeft', { altKey: true }), base)).toEqual({ action: null, consume: false }) // inspector off
+  })
+
   it('[ and ] step to parent and child', () => {
     expect(keyAction(kd('BracketLeft'), on)).toEqual({ action: 'parent', consume: true })
     expect(keyAction(kd('BracketRight'), on)).toEqual({ action: 'child', consume: true })
@@ -55,8 +66,8 @@ describe('keyAction', () => {
   })
 
   it('shortcuts can be changed', () => {
-    expect(keyAction(kd('KeyP'), on, { pin: 'KeyP' }).action).toBe('pin')
-    expect(keyAction(kd('KeyS'), on, { pin: 'KeyP' }).action).toBe(null)
+    expect(keyAction(kd('KeyM', { altKey: true }), on, { pin: 'KeyM' }).action).toBe('pin')
+    expect(keyAction(kd('KeyP', { altKey: true }), on, { pin: 'KeyM' }).action).toBe(null)
   })
 })
 
