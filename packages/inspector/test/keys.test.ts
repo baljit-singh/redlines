@@ -49,10 +49,14 @@ describe('keyAction', () => {
     expect(keyAction(kd('AltRight', { altKey: true }), on)).toEqual({ action: 'altDown', consume: false })
   })
 
-  it('while holding Option, [ hugs the text and ] goes back to the text box', () => {
-    expect(keyAction(kd('BracketLeft', { altKey: true }), on)).toEqual({ action: 'hugOn', consume: true })
-    expect(keyAction(kd('BracketRight', { altKey: true }), on)).toEqual({ action: 'hugOff', consume: true })
-    expect(keyAction(kd('BracketLeft', { altKey: true }), base)).toEqual({ action: null, consume: false }) // inspector off
+  it('Option + arrows and Option + [ ] do nothing (page keeps its normal behaviour)', () => {
+    expect(keyAction(kd('ArrowLeft', { altKey: true }), on)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('BracketLeft', { altKey: true }), on)).toEqual({ action: null, consume: false })
+  })
+
+  it('Shift is noticed (for Option + Shift) but never blocked', () => {
+    expect(keyAction(kd('ShiftLeft'), on)).toEqual({ action: 'shiftDown', consume: false })
+    expect(keyAction({ ...kd('ShiftRight'), type: 'keyup' }, on)).toEqual({ action: 'shiftUp', consume: false })
   })
 
   it('[ and ] step to parent and child', () => {

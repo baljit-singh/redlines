@@ -39,21 +39,16 @@ describe('listenToKeys', () => {
     stop()
   })
 
-  it('hug-text mode resets when Option is released (each measurement starts with the text box)', () => {
+  it('remembers Shift while it is held, and forgets it on release or when the window loses focus', () => {
     const store = createStore({ ...initialState(), active: true })
     const stop = listenToKeys(store)
-    press('keydown', 'AltLeft', true)
-    press('keydown', 'BracketLeft', true)
-    expect(store.get().hugText).toBe(true)
-    press('keydown', 'BracketRight', true)
-    expect(store.get().hugText).toBe(false)
-    press('keydown', 'BracketLeft', true)
-    press('keyup', 'AltLeft')
-    expect(store.get().hugText).toBe(false)
-    press('keydown', 'AltLeft', true)
-    press('keydown', 'BracketLeft', true)
+    press('keydown', 'ShiftLeft')
+    expect(store.get().shiftHeld).toBe(true)
+    press('keyup', 'ShiftLeft')
+    expect(store.get().shiftHeld).toBe(false)
+    press('keydown', 'ShiftLeft')
     window.dispatchEvent(new Event('blur'))
-    expect(store.get().hugText).toBe(false)
+    expect(store.get().shiftHeld).toBe(false)
     stop()
   })
 

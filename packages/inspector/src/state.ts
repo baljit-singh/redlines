@@ -6,11 +6,11 @@
 export type State = {
   active: boolean // inspector on/off
   hovered: Element | null // element under the mouse
-  pinned: Element | null // element locked with S
+  pinned: Element | null // element locked with Option + P
   altHeld: boolean // Option key held down
+  shiftHeld: boolean // Shift held: with Option, measure to the nearest neighbour
   panelHover: boolean // mouse is over our properties panel
   depth: number // how many steps up from the hovered element ([ and ])
-  hugText: boolean // while measuring: measure text from its words (Option + [) instead of its box
 }
 
 export const initialState = (): State => ({
@@ -18,9 +18,9 @@ export const initialState = (): State => ({
   hovered: null,
   pinned: null,
   altHeld: false,
+  shiftHeld: false,
   panelHover: false,
   depth: 0,
-  hugText: false,
 })
 
 export type Store = {

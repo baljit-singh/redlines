@@ -6,8 +6,11 @@ import { hasOwnText } from './textbox'
  * panel shows: hex colours, whole pixels, first font only, and values that
  * mean "nothing" hidden.
  */
-/** `sides`: padding/margin shown Figma-style — h = left, right; v = top, bottom. */
-export type Row = { label: string; value: string; sides?: { h: string; v: string } }
+/**
+ * `note`: plain-words name shown beside the element's tag ("Heading 3").
+ * `sides`: margin/padding as [top, right, bottom, left], only when not all 0.
+ */
+export type Row = { label: string; value: string; note?: string; sides?: number[] }
 export type Group = { title: string; rows: Row[] }
 
 const hex2 = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0').toUpperCase()
@@ -42,6 +45,73 @@ function canvasHex(color: string): string | null {
 /** Replace every colour inside a longer value (e.g. a box-shadow) with hex. */
 const colorsToHex = (v: string) => v.replace(/(?:rgba?|oklch|oklab|lab|lch|hsla?|color)\([^)]*\)/g, (c) => toHex(c))
 
+// ---------- Fonts ----------
+// CSS gives a list of fallbacks ("use the first one available"), and some entries are
+// keywords rather than real fonts. We show the font you actually see.
+
+export type Platform = 'mac' | 'windows' | 'other'
+
+const SYSTEM_KEYWORDS = new Set(['-apple-system', 'blinkmacsystemfont', 'system-ui', 'ui-sans-serif'])
+const SYSTEM_NAME: Record<Platform, string> = { mac: 'SF Pro (system)', windows: 'Segoe UI (system)', other: 'System font' }
+const GENERIC: Record<string, string> = {
+  'sans-serif': 'Default sans-serif',
+  serif: 'Default serif',
+  monospace: 'Default monospace',
+  cursive: 'Default cursive',
+  fantasy: 'Default fantasy',
+}
+
+/** Split a CSS font list into names, removing quotes. */
+const fontNames = (list: string) => list.split(',').map((n) => n.trim().replace(/^["']|["']$/g, '')).filter(Boolean)
+
+/**
+ * The first font in the list that's actually available.
+ * isAvailable: is this named font installed or loaded on the page?
+ */
+export function resolveFont(list: string, isAvailable: (name: string) => boolean, platform: Platform): string {
+  const names = fontNames(list)
+  for (const name of names) {
+    const key = name.toLowerCase()
+    if (SYSTEM_KEYWORDS.has(key)) return SYSTEM_NAME[platform]
+    if (GENERIC[key]) return GENERIC[key]
+    if (isAvailable(name)) return name
+  }
+  return names[0] ?? ''
+}
+
+/**
+ * Is a named font available? Draw a test word in "Name, fallback" and in the
+ * fallback alone: if the widths differ, the named font was used.
+ * If we can't measure (no canvas), assume yes.
+ */
+const fontCache = new Map<string, boolean>()
+let fontCtx: CanvasRenderingContext2D | null | undefined
+export function fontAvailable(name: string): boolean {
+  if (fontCache.has(name)) return fontCache.get(name)!
+  if (fontCtx === undefined) {
+    try {
+      fontCtx = document.createElement('canvas').getContext('2d')
+    } catch {
+      fontCtx = null
+    }
+  }
+  if (!fontCtx) return true
+  const sample = 'mmmmmmmmmmlliWW@#0123456789'
+  const width = (font: string) => {
+    fontCtx!.font = `72px ${font}`
+    return fontCtx!.measureText(sample).width
+  }
+  const quoted = `"${name.replace(/"/g, '')}"`
+  const ok = ['monospace', 'serif', 'sans-serif'].some((base) => width(`${quoted}, ${base}`) !== width(base))
+  fontCache.set(name, ok)
+  return ok
+}
+
+const platform = (): Platform => {
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent
+  return /Mac|iPhone|iPad/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'other'
+}
+
 const px = (v: string) => Math.round(parseFloat(v) || 0)
 
 /** [top, right, bottom, left] → the shortest CSS-style text: "16", "24 32", or "8 4 0 4". */
@@ -63,23 +133,17 @@ const DESCRIPTIONS: Record<string, string> = {
   article: 'Article', aside: 'Sidebar', dialog: 'Dialog', table: 'Table', strong: 'Bold text', em: 'Italic text',
 }
 
-/** e.g. "h3 (Heading 3)" — the code name first (to search for), plain words in brackets. */
-/** One number if both sides match ("24"), otherwise both ("12, 16"). */
-const pair = (a: number, b: number) => (Math.round(a) === Math.round(b) ? `${Math.round(a)}` : `${Math.round(a)}, ${Math.round(b)}`)
-
-/** [top, right, bottom, left] → Figma-style horizontal (left, right) and vertical (top, bottom). */
-function sidesRow(label: string, s: number[]): Row | null {
-  if (s.every((n) => Math.round(n) === 0)) return null
-  const [t, r, b, l] = s
-  const h = pair(l, r)
-  const v = pair(t, b)
-  return { label, value: `${h} / ${v}`, sides: { h, v } }
+/** Margin/padding: "0" when every side is 0, otherwise all four sides with a mark showing which is which. */
+function sidesRow(label: string, s: number[]): Row {
+  const r = s.map((n) => Math.round(n))
+  return r.every((n) => n === 0) ? { label, value: '0' } : { label, value: r.join(' '), sides: r }
 }
 
-function elementName(el: Element): string {
+/** The tag ("h3"), plus plain words for common ones ("Heading 3"). */
+function elementRow(el: Element): Row {
   const tag = el.tagName.toLowerCase()
-  const plain = DESCRIPTIONS[tag]
-  return plain ? `${tag} (${plain})` : tag
+  const note = DESCRIPTIONS[tag]
+  return note ? { label: 'Element', value: tag, note } : { label: 'Element', value: tag }
 }
 
 export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rect): Group[] {
@@ -93,44 +157,36 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rec
   const row = (label: string, value: string | null): Row | null => (value === null ? null : { label, value })
 
   add('', [
-    row('Element', elementName(el)),
+    elementRow(el),
     // Size isn't listed here: the blue label next to the element already shows it.
+  ])
+
+  // Order = how often each value is off when comparing a page to Figma:
+  // Spacing, Typography, Appearance. (No Layout section: it answers "how is
+  // it built?", not "does it match the design?". Gap stays in Spacing.)
+  const flexOrGrid = /flex|grid/.test(display)
+  const gapVal = (g: string) => (g === 'normal' ? 0 : px(g))
+  const rg = gapVal(v('row-gap'))
+  const cg = gapVal(v('column-gap'))
+  const gap = rg === cg ? `${rg}` : `${rg} ${cg}`
+  const sides = (prop: string) => ['top', 'right', 'bottom', 'left'].map((s) => parseFloat(v(`${prop}-${s}`)) || 0)
+  add('Spacing', [
+    sidesRow('Padding', sides('padding')),
+    sidesRow('Margin', sides('margin')),
+    row('Gap', !flexOrGrid || gap === '0' ? null : gap), // space between children (Figma auto-layout gap)
   ])
 
   // Typography only for elements that hold text, like Figma's text layers.
   if (hasOwnText(el)) {
-    const lh = v('line-height')
     const ls = v('letter-spacing')
     add('Typography', [
-      row('Font', v('font-family').split(',')[0].replace(/["']/g, '').trim()),
+      row('Font', resolveFont(v('font-family'), fontAvailable, platform())),
       row('Size', `${px(v('font-size'))}`),
       row('Weight', v('font-weight')),
-      row('Line height', lh === 'normal' ? 'normal' : `${px(lh)}`),
-      row('Letter spacing', ls === 'normal' || parseFloat(ls) === 0 ? null : `${Math.round(parseFloat(ls) * 100) / 100}`),
       row('Color', toHex(v('color'))),
+      row('Letter spacing', ls === 'normal' || parseFloat(ls) === 0 ? null : `${Math.round(parseFloat(ls) * 100) / 100}`),
     ])
   }
-
-  if (/flex|grid/.test(display)) {
-    const rg = v('row-gap')
-    const cg = v('column-gap')
-    const gapVal = (g: string) => (g === 'normal' ? 0 : px(g))
-    const gap = gapVal(rg) === gapVal(cg) ? `${gapVal(rg)}` : `${gapVal(rg)} ${gapVal(cg)}`
-    add('Layout', [
-      display.includes('flex') ? row('Direction', v('flex-direction')) : null,
-      row('Gap', gap === '0' ? null : gap),
-      row('Align', v('align-items') === 'normal' ? null : v('align-items')),
-      row('Justify', v('justify-content') === 'normal' ? null : v('justify-content')),
-    ])
-  }
-
-  const sides = (prop: string) => ['top', 'right', 'bottom', 'left'].map((s) => parseFloat(v(`${prop}-${s}`)) || 0)
-  const pad = sides('padding')
-  const mar = sides('margin')
-  add('Spacing', [
-    sidesRow('Padding', pad),
-    sidesRow('Margin', mar),
-  ])
 
   const bw = px(v('border-top-width'))
   const bs = v('border-top-style')
@@ -141,8 +197,8 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rec
   const opacity = parseFloat(v('opacity'))
   add('Appearance', [
     row('Background', /^#[0-9A-F]{6}00$/.test(bg) || v('background-color') === 'transparent' ? null : bg),
-    row('Border', bw === 0 || bs === 'none' ? null : `${bw} ${bs} ${toHex(v('border-top-color'))}`),
     row('Radius', radii.every((n) => Math.round(n) === 0) ? null : sidesText(radii)),
+    row('Border', bw === 0 || bs === 'none' ? null : `${bw} ${bs} ${toHex(v('border-top-color'))}`),
     row('Shadow', shadow === '' ? null : shadow),
     row('Opacity', isNaN(opacity) || opacity === 1 ? null : `${Math.round(opacity * 100)}%`),
   ])

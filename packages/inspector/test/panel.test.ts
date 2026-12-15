@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readProperties, sidesText, toHex } from '../src/format'
+import { readProperties, resolveFont, sidesText, toHex } from '../src/format'
 import { placePanel } from '../src/placement'
 
 const R = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom })
@@ -12,6 +12,37 @@ describe('toHex', () => {
     expect(toHex('rgb(255, 0, 0)')).toBe('#FF0000')
     expect(toHex('rgba(255, 0, 0, 0.5)')).toBe('#FF000080')
     expect(toHex('rgb(255 0 0 / 50%)')).toBe('#FF000080')
+  })
+})
+
+describe('resolveFont — the font you actually see', () => {
+  const installed = new Set(['Inter', 'Arial', 'Helvetica Neue'])
+  const has = (name: string) => installed.has(name)
+
+  it('turns the system-font keyword into the real name for the computer', () => {
+    const stack = '-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+    expect(resolveFont(stack, has, 'mac')).toBe('SF Pro (system)')
+    expect(resolveFont(stack, has, 'windows')).toBe('Segoe UI (system)')
+    expect(resolveFont('system-ui, sans-serif', has, 'other')).toBe('System font')
+  })
+
+  it('skips fonts that are not installed or loaded', () => {
+    expect(resolveFont('"Brand Font", Arial, sans-serif', has, 'mac')).toBe('Arial')
+    expect(resolveFont('"Segoe UI", Roboto, "Helvetica Neue", Arial', has, 'mac')).toBe('Helvetica Neue')
+  })
+
+  it('shows a loaded web font by name', () => {
+    expect(resolveFont('"Inter", system-ui, sans-serif', has, 'mac')).toBe('Inter')
+  })
+
+  it('names the browser default when only a generic family is left', () => {
+    expect(resolveFont('"Brand Font", sans-serif', has, 'mac')).toBe('Default sans-serif')
+    expect(resolveFont('Georgia, serif', has, 'mac')).toBe('Default serif')
+    expect(resolveFont('"Brand Mono", monospace', has, 'mac')).toBe('Default monospace')
+  })
+
+  it('falls back to the first name if nothing can be confirmed', () => {
+    expect(resolveFont('"Brand Font", "Other Font"', has, 'mac')).toBe('Brand Font')
   })
 })
 
@@ -34,7 +65,19 @@ describe('placePanel — where the panel goes', () => {
   it('shifts left to stay on screen', () => {
     expect(placePanel(R(1300, 100, 1400, 150), panel, vp).x).toBe(1192)
   })
-  it('docks to the bottom-left corner when neither fits (e.g. a full-height section)', () => {
+  it('goes to the right of a tall element when there is no room above or below', () => {
+    expect(placePanel(R(100, 50, 400, 850), panel, vp)).toEqual({ x: 408, y: 50, docked: false })
+  })
+  it('goes to the left when the right is full too', () => {
+    expect(placePanel(R(600, 50, 1300, 850), panel, vp)).toEqual({ x: 352, y: 50, docked: false })
+  })
+  it('never covers a small element: picks a corner away from it', () => {
+    // tall-ish element at the bottom-left, where the panel used to dock
+    const p = placePanel(R(30, 50, 1300, 850), { w: 240, h: 700 }, vp)
+    expect(p.docked).toBe(true)
+    expect(p.x).toBeGreaterThan(20) // not the bottom-left corner
+  })
+  it('docks to the bottom-left corner when the element fills the screen', () => {
     expect(placePanel(R(0, 0, 1440, 900), panel, vp)).toEqual({ x: 20, y: 900 - 124 - 200, docked: true })
   })
 })
@@ -60,27 +103,29 @@ describe('readProperties — what the panel lists', () => {
   it('starts with the element only (size is in the blue label, not the panel)', () => {
     const el = document.createElement('div'); el.className = 'card shadow'
     const g = readProperties(el, fakeStyle({ display: 'grid' }), R(0, 0, 340.6, 100.4))
-    expect(g[0].rows).toEqual([{ label: 'Element', value: 'div (Container)' }])
+    expect(g[0].rows).toEqual([{ label: 'Element', value: 'div', note: 'Container' }])
   })
 
   it('describes common elements in plain words, and leaves rare ones as they are', () => {
-    const el = (tag: string) => readProperties(document.createElement(tag), fakeStyle({}), R(0, 0, 1, 1))[0].rows[0].value
-    expect(el('h3')).toBe('h3 (Heading 3)')
-    expect(el('p')).toBe('p (Paragraph)')
-    expect(el('a')).toBe('a (Link)')
-    expect(el('figcaption')).toBe('figcaption')
+    const el = (tag: string) => readProperties(document.createElement(tag), fakeStyle({}), R(0, 0, 1, 1))[0].rows[0]
+    expect(el('h3')).toMatchObject({ value: 'h3', note: 'Heading 3' })
+    expect(el('p')).toMatchObject({ value: 'p', note: 'Paragraph' })
+    expect(el('a')).toMatchObject({ value: 'a', note: 'Link' })
+    expect(el('figcaption').note).toBeUndefined()
   })
 
-  it('hides values that mean "nothing" (opacity 1, no padding, no border…)', () => {
+  it('hides values that mean "nothing" (opacity 1, no border…), but always lists margin and padding', () => {
     const el = document.createElement('div')
     const r = rows(readProperties(el, fakeStyle({}), R(0, 0, 10, 10)))
-    for (const label of ['Opacity', 'Padding', 'Margin', 'Border', 'Radius', 'Shadow', 'Background', 'Gap']) expect(r[label]).toBeUndefined()
+    for (const label of ['Opacity', 'Border', 'Radius', 'Shadow', 'Background', 'Gap']) expect(r[label]).toBeUndefined()
+    expect(r).toMatchObject({ Margin: '0', Padding: '0' })
   })
 
   it('shows typography for text, with only the first font and hex colour', () => {
     const p = document.createElement('p'); p.textContent = 'Hello'
     const r = rows(readProperties(p, fakeStyle({ 'font-family': '"Inter", system-ui, sans-serif', 'font-size': '18px', 'font-weight': '500', 'line-height': '27px', color: 'rgb(85, 85, 85)' }), R(0, 0, 10, 10)))
-    expect(r).toMatchObject({ Font: 'Inter', Size: '18', Weight: '500', 'Line height': '27', Color: '#555555' })
+    expect(r).toMatchObject({ Font: 'Inter', Weight: '500', Size: '18', Color: '#555555' })
+    expect(r['Line height']).toBeUndefined() // left out on purpose: font size only
     expect(r['Letter spacing']).toBeUndefined()
   })
 
@@ -94,15 +139,26 @@ describe('readProperties — what the panel lists', () => {
     expect(r).toMatchObject({ Background: '#FFFFFF', Radius: '12', Border: '1 solid #E5E5E5', Opacity: '80%' })
   })
 
-  it('padding and margin as horizontal (left, right) and vertical (top, bottom), like Figma', () => {
+  it('margin and padding: "0" when every side is 0, otherwise all four sides (top, right, bottom, left)', () => {
     const el = document.createElement('div')
-    const sidesOf = (values: Record<string, string>) => Object.fromEntries(readProperties(el, fakeStyle(values), R(0, 0, 10, 10)).flatMap((g) => g.rows).map((r) => [r.label, r.sides]))
-    // card: 24 top/bottom, 32 left/right
-    expect(sidesOf({ 'padding-top': '24px', 'padding-right': '32px', 'padding-bottom': '24px', 'padding-left': '32px' }).Padding).toEqual({ h: '32', v: '24' })
-    // title: 8 at the bottom only
-    expect(sidesOf({ 'margin-bottom': '8px' }).Margin).toEqual({ h: '0', v: '0, 8' })
-    // left 4, right 12, top 12, bottom 16
-    expect(sidesOf({ 'padding-top': '12px', 'padding-right': '12px', 'padding-bottom': '16px', 'padding-left': '4px' }).Padding).toEqual({ h: '4, 12', v: '12, 16' })
+    const of = (values: Record<string, string>) => Object.fromEntries(readProperties(el, fakeStyle(values), R(0, 0, 10, 10)).flatMap((g) => g.rows).map((r) => [r.label, r]))
+    expect(of({}).Margin).toEqual({ label: 'Margin', value: '0' })
+    expect(of({ 'margin-bottom': '6px' }).Margin).toEqual({ label: 'Margin', value: '0 0 6 0', sides: [0, 0, 6, 0] })
+    expect(of({ 'padding-top': '24px', 'padding-right': '32px', 'padding-bottom': '24px', 'padding-left': '32px' }).Padding.sides).toEqual([24, 32, 24, 32])
+  })
+
+  it('orders everything by how often it is off vs Figma: spacing, typography, appearance (no layout section)', () => {
+    const p = document.createElement('p'); p.textContent = 'Hi'
+    const g = readProperties(p, fakeStyle({
+      display: 'flex', 'row-gap': '16px', 'column-gap': '16px', 'align-items': 'center', 'letter-spacing': '0.5px',
+      'background-color': 'rgb(255, 255, 255)', 'border-top-width': '1px', 'border-top-style': 'solid',
+      'border-top-left-radius': '8px', 'border-top-right-radius': '8px', 'border-bottom-right-radius': '8px', 'border-bottom-left-radius': '8px',
+    }), R(0, 0, 10, 10))
+    expect(g.map((x) => x.title)).toEqual(['', 'Spacing', 'Typography', 'Appearance'])
+    const labels = (t: string) => g.find((x) => x.title === t)!.rows.map((r) => r.label)
+    expect(labels('Spacing')).toEqual(['Padding', 'Margin', 'Gap'])
+    expect(labels('Typography')).toEqual(['Font', 'Size', 'Weight', 'Color', 'Letter spacing'])
+    expect(labels('Appearance')).toEqual(['Background', 'Radius', 'Border'])
   })
 
   it('drops invisible shadow layers (Tailwind adds several)', () => {
@@ -113,10 +169,12 @@ describe('readProperties — what the panel lists', () => {
     expect(rows(readProperties(el, fakeStyle({ 'box-shadow': none }), R(0, 0, 10, 10))).Shadow).toBeUndefined()
   })
 
-  it('shows flex/grid layout details', () => {
+  it('shows Gap for flex/grid, but no direction or alignment rows', () => {
     const el = document.createElement('div')
     const r = rows(readProperties(el, fakeStyle({ display: 'flex', 'flex-direction': 'column', 'row-gap': '16px', 'column-gap': '16px', 'align-items': 'center' }), R(0, 0, 10, 10)))
-    expect(r).toMatchObject({ Direction: 'column', Gap: '16', Align: 'center' })
+    expect(r.Gap).toBe('16')
+    expect(r.Direction).toBeUndefined()
+    expect(r.Align).toBeUndefined()
     expect(r.Justify).toBeUndefined()
   })
 })
@@ -136,19 +194,61 @@ describe('createPanel — hiding the panel', () => {
   })
 })
 
-describe('createPanel — padding and margin icons', () => {
-  it('padding uses "lines inside" icons, margin uses "lines outside" icons', () => {
+describe('createPanel — the panel itself', () => {
+  const setup = () => {
     const host = document.createElement('div'); document.body.append(host)
     const shadow = host.attachShadow({ mode: 'open' })
     const panel = createPanel(shadow, createStore({ ...initialState(), active: true }))
-    const el = document.createElement('div')
-    el.style.padding = '24px 32px'
-    el.style.margin = '0 0 8px 0'
-    document.body.append(el)
+    return { host, shadow, panel }
+  }
+
+  it('heads with the tag, then its plain name', () => {
+    const { host, shadow, panel } = setup()
+    const h = document.createElement('h3'); h.textContent = 'Card one'; document.body.append(h)
+    panel.update(h, R(0, 0, 100, 20), true)
+    expect(shadow.querySelector('.tag')!.textContent).toBe('h3')
+    expect(shadow.querySelector('.name')!.textContent).toBe('Heading 3')
+    panel.destroy(); h.remove(); host.remove()
+  })
+
+  it('marks each margin/padding number with its side; all-zero rows are a single 0 without marks', () => {
+    const { host, shadow, panel } = setup()
+    const el = document.createElement('div'); el.style.margin = '0 0 6px 0'; document.body.append(el)
     panel.update(el, R(0, 0, 100, 50), true)
-    const icons = (label: string) => [...shadow.querySelectorAll('.row')].find((r) => r.textContent!.startsWith(label))!.querySelectorAll('svg')
-    expect([...icons('Padding')].map((i) => i.getAttribute('aria-label'))).toEqual(['Inside left, right', 'Inside top, bottom'])
-    expect([...icons('Margin')].map((i) => i.getAttribute('aria-label'))).toEqual(['Outside left, right', 'Outside top, bottom'])
+    const cell = (label: string) => [...shadow.querySelectorAll('.row')].find((r) => r.querySelector('.label')!.textContent === label)!
+    expect([...cell('Margin').querySelectorAll('.side')].map((s) => `${s.className.replace('side ', '')}:${s.textContent}`)).toEqual(['t:0', 'r:0', 'b:6', 'l:0'])
+    expect(cell('Padding').querySelectorAll('.side').length).toBe(0)
+    expect(cell('Padding').querySelector('.value')!.textContent).toBe('0')
+    panel.destroy(); el.remove(); host.remove()
+  })
+
+  it('puts each shadow on its own line', () => {
+    const { host, shadow, panel } = setup()
+    const el = document.createElement('div'); el.style.boxShadow = 'rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px'; document.body.append(el)
+    panel.update(el, R(0, 0, 100, 50), true)
+    const v = [...shadow.querySelectorAll('.row')].find((r) => r.querySelector('.label')!.textContent === 'Shadow')!.querySelector('.value') as HTMLElement
+    expect([...v.querySelectorAll('.shadow-line')].map((l) => l.textContent)).toEqual(['#0000001A 0px 1px 3px 0px,', '#0000001A 0px 1px 2px -1px'])
+    panel.destroy(); el.remove(); host.remove()
+  })
+
+  it('is read-only: clicking a value copies nothing', () => {
+    const { host, shadow, panel } = setup()
+    const el = document.createElement('div'); document.body.append(el)
+    panel.update(el, R(0, 0, 100, 50), true)
+    const v = shadow.querySelector('.value') as HTMLElement
+    const before = v.textContent
+    v.click()
+    expect(v.textContent).toBe(before) // no "Copied"
+    expect(shadow.querySelector('[data-copy]')).toBe(null)
+    panel.destroy(); el.remove(); host.remove()
+  })
+
+  it('footer shows only the Pin shortcut', () => {
+    const { host, shadow, panel } = setup()
+    const el = document.createElement('div'); document.body.append(el)
+    panel.update(el, R(0, 0, 100, 50), true)
+    expect(shadow.querySelector('.foot')!.textContent).toMatch(/^Pin/)
+    expect(shadow.querySelector('.foot')!.textContent).not.toMatch(/Parent|Child/)
     panel.destroy(); el.remove(); host.remove()
   })
 })

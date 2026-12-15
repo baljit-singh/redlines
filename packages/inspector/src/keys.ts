@@ -8,7 +8,7 @@ import type { State } from './state'
  * Keys are matched by PHYSICAL key (event.code, e.g. "KeyI"), never by the
  * typed character: on a Mac, Option + I types "ˆ".
  */
-export type Action = 'toggle' | 'pin' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | 'hugOn' | 'hugOff' | null
+export type Action = 'toggle' | 'pin' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | 'shiftDown' | 'shiftUp' | null
 
 export type Shortcuts = {
   toggle: string // pressed together with Option
@@ -46,6 +46,11 @@ export function keyAction(e: KeyInput, s: State, custom: Partial<Shortcuts> = {}
     return { action: e.type === 'keydown' ? 'altDown' : 'altUp', consume: false }
   }
 
+  // Shift: remember it's held (Option + Shift = nearest neighbour), never block it.
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+    return { action: e.type === 'keydown' ? 'shiftDown' : 'shiftUp', consume: false }
+  }
+
   if (e.type !== 'keydown') return NOTHING
 
   // The on/off shortcut works whether the inspector is on or off.
@@ -60,9 +65,6 @@ export function keyAction(e: KeyInput, s: State, custom: Partial<Shortcuts> = {}
 
   // Pin is Option + P: P for Pin, and plain P/S stay free for Agentation.
   if (e.altKey && e.code === keys.pin) return { action: 'pin', consume: true }
-  // While measuring (Option held): [ = measure text from its words, ] = back to its box.
-  if (e.altKey && e.code === keys.parent) return { action: 'hugOn', consume: true }
-  if (e.altKey && e.code === keys.child) return { action: 'hugOff', consume: true }
   if (e.altKey) return NOTHING // don't steal other Option + letter combos
   if (e.code === keys.parent) return { action: 'parent', consume: true }
   if (e.code === keys.child) return { action: 'child', consume: true }

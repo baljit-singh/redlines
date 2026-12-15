@@ -1,7 +1,7 @@
 import { boxRect, type Line, type Rect } from './geometry'
 import { measurementFor } from './measurement'
 import type { State } from './state'
-import { measureRect, textRect } from './textbox'
+import { textRect } from './textbox'
 
 /**
  * Draws on the sealed box: outline, text outline, size label, and
@@ -103,6 +103,8 @@ export function createOverlay(shadow: ShadowRoot) {
   const pillEls: HTMLElement[] = []
   const lineAt = (i: number) => lineEls[i] ?? (lineEls[i] = make('line'))
   const pillAt = (i: number) => pillEls[i] ?? (pillEls[i] = make('pill'))
+  const nbEls: HTMLElement[] = []
+  const nbAt = (i: number) => nbEls[i] ?? (nbEls[i] = make('ref'))
   shadow.append(style, layer)
 
   const clear = () => (layer.hidden = true)
@@ -124,8 +126,8 @@ export function createOverlay(shadow: ShadowRoot) {
     const vw = innerWidth
     const vh = innerHeight
     const pin = s.pinned && s.pinned.isConnected ? s.pinned.getBoundingClientRect() : null
-    // Text is measured from its box (like Figma's text box), or from its words in hug-text mode (Option + [).
-    const m = measurementFor(s, boxRect, measureRect)
+    // Text is measured from its box, like Figma's text box.
+    const m = measurementFor(s, boxRect)
 
     // 2. THEN write.
     layer.hidden = false
@@ -138,10 +140,14 @@ export function createOverlay(shadow: ShadowRoot) {
       place(pinnedBox, { left: pin.left - 1, top: pin.top - 1, right: pin.right + 1, bottom: pin.bottom + 1 })
       pinnedBox.hidden = false
     } else pinnedBox.hidden = true
-    if (m && !(s.pinned && s.pinned.isConnected && s.pinned !== el)) {
+    if (m?.ref && !(s.pinned && s.pinned.isConnected && s.pinned !== el)) {
       place(ref, m.ref) // Option alone: outline the container being measured to
       ref.hidden = false
     } else ref.hidden = true
+    // Option + Shift: outline each neighbour being measured to.
+    const nbs = m?.neighbours ?? []
+    nbs.forEach((r, i) => (place(nbAt(i), r), (nbAt(i).hidden = false)))
+    for (let i = nbs.length; i < nbEls.length; i++) nbEls[i].hidden = true
     drawLines(m ? m.lines : [])
     if (words && (words.left > box.left + 0.5 || words.right < box.right - 0.5 || words.top > box.top + 0.5 || words.bottom < box.bottom - 0.5)) {
       place(text, words)

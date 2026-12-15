@@ -2,6 +2,7 @@ import { deepActiveElement, isTypingTarget } from './keys'
 import { createLoop } from './loop'
 import { createOverlay } from './overlay'
 import { createPanel } from './panel'
+import { isPinned } from './measurement'
 import { ancestorAt, depthToBody, pickElement } from './picker'
 import type { Root } from './root'
 import type { Store } from './state'
@@ -27,8 +28,8 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
       panel.update(null, null, false)
       return overlay.clear()
     }
-    // While the mouse is on our panel (or on its way there), hover stays frozen.
-    if (!s.panelHover && !panel.inBridge(x, y)) {
+    // While the mouse is on our panel, hover stays frozen (so a long panel can be scrolled).
+    if (!s.panelHover) {
       const picked = x < 0 ? null : pickElement(x, y, root.host, ignore)
       let depth = s.depth
       if (picked !== base) {
@@ -49,13 +50,17 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
       watchedPin = pinned
     }
     const now = store.get()
+    // While you type anywhere — e.g. in Agentation's comment box, which opens when you click
+    // an element — hide everything we draw, so nothing covers the box you're typing in.
+    if (isTypingTarget(deepActiveElement())) {
+      panel.update(null, null, false)
+      return overlay.clear()
+    }
     overlay.render(now)
     const el = now.hovered
     const r = el?.isConnected ? el.getBoundingClientRect() : null
-    // Hidden while measuring (so it never covers the red lines) and while you type
-    // anywhere — e.g. in Agentation's comment box — so it never covers what you're typing in.
-    const typing = isTypingTarget(deepActiveElement())
-    panel.update(el, r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, now.active && !now.altHeld && !typing)
+    // The panel also hides while measuring (Option held, or something pinned), so it never covers the red lines.
+    panel.update(el, r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, now.active && !now.altHeld && !isPinned(now))
   }
   const loop = createLoop(frame)
 

@@ -4,6 +4,7 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "build": "pnpm -C packages/inspector build",
-    "test": "pnpm -C packages/inspector test"
+    "test": "pnpm -C packages/inspector test",
+    "install-redlines": "sh scripts/install-redlines.sh"
   }
 }

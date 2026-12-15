@@ -52,8 +52,3 @@ export function textRect(el: Element): Rect | null {
   }
   return figmaTextBox(words, content, cs.display)
 }
-
-/** What to measure for an element: its words if it's text, otherwise its box. */
-export function measureRect(el: Element): Rect | null {
-  return textRect(el) ?? boxRect(el)
-}

@@ -5,48 +5,46 @@ import type { Store } from './state'
 
 /**
  * The properties panel. Sits under the hovered element. While the mouse is
- * on the panel — or crossing the gap between element and panel — hover is
- * frozen so the panel stays put and values can be clicked to copy.
+ * on the panel, hover is
+ * frozen so the panel stays put (and can be scrolled). The panel is read-only.
  */
+// Grows to fit its longest value so every value stays on one line (up to the screen width).
+// Dark mono table. Colours: values #E4E4E7, labels #8B8B94, quiet text (band titles,
+// plain name, footer, side marks) #66666E. Sizes: 12px everywhere, keys 10px.
 const CSS = `
   .panel {
-    position: fixed; pointer-events: auto; width: 248px; max-height: 70vh; overflow: auto;
-    background: #121316; border: 1px solid #4B5594; border-radius: 6px;
-    padding: 14px 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
-    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #F3F4F6;
+    position: fixed; pointer-events: auto; width: max-content; min-width: 280px; max-width: calc(100vw - 40px); max-height: 70vh; overflow: auto;
+    background: #121214; color: #E4E4E7; border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 48px -16px rgba(0,0,0,.7);
+    font: 400 12px/1 ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
   }
-  .head .label { display: block; margin-top: 10px; }
-  .head .label:first-child { margin-top: 0; }
-  .head .value { display: block; margin: 2px 0 0 -3px; text-align: left; width: fit-content; }
-  .label { color: #7C86C7; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
-  .group { margin-top: 14px; padding-top: 12px; border-top: 1px solid #23252D; }
-  .title { color: #7C86C7; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; margin-bottom: 6px; }
-  .row { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; }
-  .row .label { text-transform: none; letter-spacing: 0; font-size: 12px; color: #9CA3AF; }
-  .value { cursor: copy; border-radius: 3px; padding: 0 3px; margin: 0 -3px; text-align: right; overflow-wrap: anywhere; }
-  .value:hover { background: #23252D; }
-  .value.copied { background: #1E3A8A; }
-  .sides { display: flex; gap: 12px; }
-  .icon { color: #7C86C7; margin-right: 5px; vertical-align: -1px; }
-  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; }
+  .name { color: #66666E; }
+  .band { height: 32px; display: flex; align-items: center; padding: 0 14px; background: #1A1A1D; border-top: 1px solid #222226;
+          color: #66666E; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+  .row { display: grid; grid-template-columns: 104px auto; border-top: 1px solid #222226; }
+  .row > * { padding: 8px 14px; min-width: 0; }
+  .label { color: #8B8B94; border-right: 1px solid #222226; }
+  .value { white-space: nowrap; line-height: 1.3; margin: -2px 0; }
+  .shadow-line { display: block; }
+  .shadow-line + .shadow-line { margin-top: 4px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .sides { display: inline-flex; gap: 14px; white-space: nowrap; }
+  .side { position: relative; display: inline-block; padding: 4px 5px; line-height: 12px; margin: -4px 0; }
+  .side::after { content: ""; position: absolute; background: #66666E; }
+  .side.t::after, .side.b::after { width: 10px; height: 1.5px; left: 50%; translate: -50% 0; }
+  .side.l::after, .side.r::after { width: 1.5px; height: 10px; top: 50%; translate: 0 -50%; }
+  .side.t::after { top: 0; } .side.b::after { bottom: 0; } .side.l::after { left: 0; } .side.r::after { right: 0; }
+  .foot { display: flex; justify-content: flex-end; align-items: center; padding: 9px 14px; border-top: 1px solid #222226; color: #66666E; font-weight: 300; }
+  .foot .keyname { margin-right: 8px; }
+  kbd { font-family: inherit; font-weight: 500; font-size: 10px; line-height: 1; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; border-radius: 4px;
+        display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.07); color: #A1A1AA; }
+  kbd.opt { font-size: 14px; }
 `
 
 const isColor = (v: string) => /^#[0-9A-F]{6,8}$/.test(v)
-
-// Figma-style icons. Padding = lines INSIDE the box; margin = lines OUTSIDE the box.
-// Lines on the left & right = horizontal; lines on top & bottom = vertical.
-const svg = (label: string, body: string) =>
-  `<svg class="icon" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-label="${label}">${body}</svg>`
-const ICONS = {
-  Padding: {
-    h: svg('Inside left, right', '<rect x="0.5" y="0.5" width="11" height="11" rx="2"/><path d="M3.5 3v6M8.5 3v6"/>'),
-    v: svg('Inside top, bottom', '<rect x="0.5" y="0.5" width="11" height="11" rx="2"/><path d="M3 3.5h6M3 8.5h6"/>'),
-  },
-  Margin: {
-    h: svg('Outside left, right', '<rect x="3.5" y="2.5" width="5" height="7" rx="1"/><path d="M0.75 1.5v9M11.25 1.5v9"/>'),
-    v: svg('Outside top, bottom', '<rect x="2.5" y="3.5" width="7" height="5" rx="1"/><path d="M1.5 0.75h9M1.5 11.25h9"/>'),
-  },
-}
+const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
+const SIDES = ['t', 'r', 'b', 'l'] as const // CSS order: top, right, bottom, left
 
 export function createPanel(shadow: ShadowRoot, store: Store) {
   const style = document.createElement('style')
@@ -57,44 +55,41 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
   shadow.append(style, panel)
 
   let shownFor: Element | null = null
-  let bridge: Rect | null = null // the gap between element and panel
 
   panel.addEventListener('pointerenter', () => store.set({ panelHover: true }))
   panel.addEventListener('pointerleave', () => store.set({ panelHover: false }))
   // Clicks inside the panel are ours: don't let the website or Agentation see them.
   for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click'] as const) panel.addEventListener(type, (e) => e.stopPropagation())
-  panel.addEventListener('click', (e) => {
-    const target = (e.target as Element).closest<HTMLElement>('.value')
-    if (!target) return
-    navigator.clipboard?.writeText(target.dataset.copy ?? target.textContent ?? '').catch(() => {})
-    target.classList.add('copied')
-    const before = target.innerHTML
-    target.textContent = 'Copied'
-    setTimeout(() => {
-      target.innerHTML = before
-      target.classList.remove('copied')
-    }, 700)
-  })
 
   function fill(el: Element, box: Rect) {
-    const groups = readProperties(el, getComputedStyle(el), box)
+    const [head, ...groups] = readProperties(el, getComputedStyle(el), box)
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-    const value = (v: string) => `<span class="value" data-copy="${esc(v)}">${isColor(v) ? `<span class="swatch" style="background:${v}"></span>` : ''}${esc(v)}</span>`
-    panel.innerHTML = groups
-      .map((g, i) =>
-        i === 0
-          ? `<div class="head">${g.rows.map((r) => `<span class="label">${r.label}</span>${value(r.value)}`).join('')}</div>`
-          : `<div class="group"><div class="title">${g.title}</div>${g.rows
+    const value = (v: string, inner?: string) =>
+      `<span class="value">${inner ?? `${isColor(v) ? `<span class="swatch" style="background:${v}"></span>` : ''}${esc(v)}`}</span>`
+    const el0 = head.rows[0]
+    const pinKey = isMac() ? '<kbd class="opt">⌥</kbd>' : '<kbd>Alt</kbd>'
+    panel.innerHTML =
+      `<div class="head"><span class="tag">${esc(el0.value)}</span>${el0.note ? `<span class="name">${esc(el0.note)}</span>` : ''}</div>` +
+      groups
+        .map(
+          (g) =>
+            `<div class="band">${g.title}</div>` +
+            g.rows
               .map((r) => {
-                const icon = ICONS[r.label as keyof typeof ICONS] ?? ICONS.Padding
+                // Margin/padding: a short line beside each number shows its side.
+                // Shadow: one line per layer (a new line after each comma).
+                const layers = r.label === 'Shadow' ? r.value.split(/,\s*(?=#)/) : []
                 const shown = r.sides
-                  ? `<span class="sides"><span class="value" data-copy="${esc(r.sides.h)}">${icon.h}${esc(r.sides.h)}</span><span class="value" data-copy="${esc(r.sides.v)}">${icon.v}${esc(r.sides.v)}</span></span>`
-                  : value(r.value)
+                  ? value(r.value, `<span class="sides">${r.sides.map((n, i) => `<span class="side ${SIDES[i]}">${n}</span>`).join('')}</span>`)
+                  : layers.length > 1
+                    ? value(r.value, layers.map((l, i) => `<span class="shadow-line">${esc(l)}${i < layers.length - 1 ? ',' : ''}</span>`).join(''))
+                    : value(r.value)
                 return `<div class="row"><span class="label">${r.label}</span>${shown}</div>`
               })
-              .join('')}</div>`,
-      )
-      .join('')
+              .join(''),
+        )
+        .join('') +
+      `<div class="foot"><span class="keyname">Pin</span>${pinKey}<kbd>P</kbd></div>`
   }
 
   return {
@@ -103,7 +98,6 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
       if (!active || !el || !box) {
         panel.hidden = true
         shownFor = null
-        bridge = null
         // A hidden panel never reports "mouse left", so release the hover freeze ourselves.
         if (store.get().panelHover) store.set({ panelHover: false })
         return
@@ -114,19 +108,9 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
       }
       panel.hidden = false
       // The size label sits under the box, so leave room for it (≈ 30px).
-      const { x, y, docked } = placePanel(box, { w: panel.offsetWidth, h: panel.offsetHeight }, { w: innerWidth, h: innerHeight }, 30)
+      const { x, y } = placePanel(box, { w: panel.offsetWidth, h: panel.offsetHeight }, { w: innerWidth, h: innerHeight }, 30)
       panel.style.left = `${x}px`
       panel.style.top = `${y}px`
-      const right = x + panel.offsetWidth
-      bridge = docked
-        ? null
-        : y >= box.bottom
-          ? { left: x, right, top: box.bottom - 2, bottom: y + 2 }
-          : { left: x, right, top: y + panel.offsetHeight - 2, bottom: box.top + 2 }
-    },
-    /** Is the mouse crossing the gap between element and panel? Then don't change hover. */
-    inBridge(px: number, py: number) {
-      return !!bridge && px >= bridge.left && px <= bridge.right && py >= bridge.top && py <= bridge.bottom
     },
     destroy() {
       panel.remove()

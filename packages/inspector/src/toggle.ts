@@ -11,10 +11,11 @@ const CSS = `
     display: grid; place-items: center;
     border: 1px solid #2a2d35; background: #111214; color: #9ca3af;
     box-shadow: 0 2px 8px rgba(0,0,0,.25);
-    cursor: pointer; pointer-events: auto;
+    cursor: pointer; pointer-events: auto; touch-action: none;
     transition: background .15s, color .15s, border-color .15s;
   }
   .toggle:hover { color: #e5e7eb; }
+  .toggle.dragging { cursor: grabbing; }
   .toggle[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
   .toggle:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
 `
@@ -32,7 +33,41 @@ export function createToggle(shadow: ShadowRoot, store: { get: Store['get']; set
   button.setAttribute('aria-label', 'Toggle inspector')
 
   const render = () => button.setAttribute('aria-pressed', String(store.get().active))
-  button.addEventListener('click', () => store.set({ active: !store.get().active }))
+  // Drag to move. A press that moves less than 4px is a normal click;
+  // anything more is a drag, and the click that follows is ignored.
+  let start: { x: number; y: number; left: number; top: number } | null = null
+  let dragged = false
+  button.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return
+    const r = button.getBoundingClientRect()
+    start = { x: e.clientX, y: e.clientY, left: r.left, top: r.top }
+    dragged = false
+    button.setPointerCapture?.(e.pointerId)
+  })
+  button.addEventListener('pointermove', (e) => {
+    if (!start) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    if (!dragged && Math.hypot(dx, dy) < 4) return
+    dragged = true
+    button.classList.add('dragging')
+    const size = button.offsetWidth || 40
+    const left = Math.min(Math.max(0, start.left + dx), window.innerWidth - size)
+    const top = Math.min(Math.max(0, start.top + dy), window.innerHeight - size)
+    button.style.left = `${left}px`
+    button.style.top = `${top}px`
+    button.style.bottom = 'auto'
+  })
+  const end = () => {
+    start = null
+    button.classList.remove('dragging')
+  }
+  button.addEventListener('pointerup', end)
+  button.addEventListener('pointercancel', end)
+  button.addEventListener('click', () => {
+    if (dragged) { dragged = false; return }
+    store.set({ active: !store.get().active })
+  })
   const unsubscribe = store.subscribe(render)
   render()
 

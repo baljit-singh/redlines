@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Properties panel — all variations</title>
+<style>
+  body { margin:0; background:#F4F4F5; font:13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif; }
+  nav { position:sticky; top:0; z-index:1; display:flex; gap:6px; padding:12px 48px; background:rgba(244,244,245,.85); backdrop-filter:blur(12px); border-bottom:1px solid #E4E4E7; }
+  nav a { color:#18181B; text-decoration:none; padding:6px 10px; border-radius:8px; background:#fff; box-shadow:0 0 0 1px #E4E4E7; }
+  iframe { display:block; width:100%; border:0; border-bottom:1px solid #E4E4E7; }
+</style></head><body>
+<nav><a href="#r1">Round 1</a><a href="#r2">Round 2</a><a href="#r3">Round 3</a><a href="#r4">Round 4</a><a href="#r5">Round 5</a><a href="#r6">Round 6</a></nav>
+<a id="r1"></a><iframe title="Round 1 — first 5 ideas" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot; /&gt;
+&lt;title&gt;Properties panel — 5 variations&lt;/title&gt;
+&lt;style&gt;
+  :root { --blue:#0D99FF; --red:#F24822; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/1.4 -apple-system, BlinkMacSystemFont, &quot;SF Pro Text&quot;, &quot;Segoe UI&quot;, sans-serif; background:#F4F4F5; color:#18181B; -webkit-font-smoothing:antialiased; }
+  header { padding:40px 48px 8px; }
+  header h1 { margin:0 0 6px; font-size:22px; letter-spacing:-.02em; }
+  header p { margin:0; color:#71717A; max-width:720px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(520px,1fr)); gap:28px; padding:28px 48px 64px; }
+  .stage { background:#FAFAFA; border:1px solid #E4E4E7; border-radius:16px; padding:28px; position:relative; min-height:470px; overflow:hidden;
+           background-image:radial-gradient(#E4E4E7 1px,transparent 1px); background-size:16px 16px; }
+  .stage.dark { background-color:#0B0B0C; border-color:#1F1F22; background-image:radial-gradient(#1C1C1F 1px,transparent 1px); }
+  .tag { position:absolute; top:16px; left:20px; font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.04em; text-transform:uppercase; color:#71717A; }
+  .tag b { color:#18181B; } .dark .tag b { color:#FAFAFA; }
+  .ref { position:absolute; bottom:16px; left:20px; font-size:11px; color:#A1A1AA; }
+  .ref a { color:inherit; }
+  /* the inspected element */
+  .card { position:absolute; top:64px; left:28px; width:200px; padding:20px; background:#fff; border:1px solid #E5E5E5; border-radius:12px; }
+  .card h3 { margin:0 0 6px; font-size:15px; font-weight:600; outline:1px solid var(--blue); outline-offset:1px; width:max-content; }
+  .card p { margin:0; color:#737373; font-size:12px; }
+  .size { position:absolute; top:40px; left:48px; background:var(--blue); color:#fff; font:600 10px/1 ui-monospace,Menlo,monospace; padding:3px 5px; border-radius:4px; }
+  .dark .card { background:#18181B; border-color:#27272A; } .dark .card h3 { color:#FAFAFA; } .dark .card p { color:#A1A1AA; }
+  .panel { position:absolute; top:56px; left:244px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); vertical-align:-2px; }
+
+  /* ---------- 1. Framer: quiet light card, label / value rows ---------- */
+  .v1 { width:252px; background:#fff; border-radius:12px; box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 24px -6px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.04); overflow:hidden; }
+  .v1 .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid #F1F1F3; }
+  .v1 .hd .ic { width:20px; height:20px; border-radius:6px; background:#EEF6FF; color:var(--blue); display:grid; place-items:center; font:700 10px/1 ui-monospace,monospace; }
+  .v1 .hd b { font-weight:600; } .v1 .hd span { color:#A1A1AA; }
+  .v1 section { padding:10px 14px 12px; border-bottom:1px solid #F1F1F3; } .v1 section:last-child { border:0; }
+  .v1 h4 { margin:0 0 6px; font-size:11px; font-weight:600; color:#18181B; }
+  .v1 .row { display:grid; grid-template-columns:84px 1fr; align-items:center; height:26px; }
+  .v1 .row span:first-child { color:#71717A; }
+  .v1 .val { justify-self:start; background:#F4F4F5; border-radius:6px; padding:3px 8px; }
+  .v1 .pair { display:flex; gap:4px; }
+
+  /* ---------- 2. Dark, dense, developer (Raycast / Linear feel) ---------- */
+  .v2 { width:268px; background:rgba(24,24,27,.86); backdrop-filter:blur(20px) saturate(1.4); color:#E4E4E7; border-radius:14px;
+        box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 20px 40px -12px rgba(0,0,0,.6); padding:6px; }
+  .v2 .hd { display:flex; justify-content:space-between; align-items:center; padding:8px 10px 10px; }
+  .v2 .hd b { font:600 13px/1 ui-monospace,Menlo,monospace; color:#fff; } .v2 .hd b i { font-style:normal; color:#7DD3FC; }
+  .v2 .hd span { font-size:11px; color:#71717A; }
+  .v2 .grp { background:rgba(255,255,255,.03); border-radius:9px; padding:4px 0; margin-top:4px; }
+  .v2 .row { display:flex; justify-content:space-between; align-items:center; padding:5px 10px; font-size:12px; }
+  .v2 .row span:first-child { color:#8B8B94; }
+  .v2 .row .mono { color:#F4F4F5; font-size:11.5px; }
+  .v2 .cap { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#52525B; padding:6px 10px 2px; }
+  .v2 kbd { font:500 10px/1 -apple-system,sans-serif; color:#A1A1AA; background:rgba(255,255,255,.06); border-radius:4px; padding:3px 5px; margin-left:3px; }
+  .v2 .ft { display:flex; justify-content:flex-end; padding:8px 8px 4px; font-size:11px; color:#71717A; gap:10px; }
+
+  /* ---------- 3. Subframe / MagicPath: field chips with icons ---------- */
+  .v3 { width:276px; background:#fff; border-radius:14px; box-shadow:0 1px 0 rgba(0,0,0,.04),0 0 0 1px #ECECEE,0 12px 32px -10px rgba(0,0,0,.14); padding:14px; }
+  .v3 .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .v3 .hd b { font-weight:600; } .v3 .chip { font:500 11px/1 ui-monospace,monospace; color:#52525B; background:#F4F4F5; border:1px solid #E4E4E7; padding:4px 6px; border-radius:6px; }
+  .v3 h4 { margin:14px 0 6px; font-size:11px; font-weight:500; color:#A1A1AA; }
+  .v3 .f { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .v3 .fld { display:flex; align-items:center; gap:6px; height:30px; padding:0 8px; background:#F7F7F8; border:1px solid transparent; border-radius:8px; }
+  .v3 .fld.full { grid-column:1/-1; }
+  .v3 .fld svg { flex:none; color:#A1A1AA; }
+  .v3 .fld em { margin-left:auto; font-style:normal; color:#A1A1AA; font-size:11px; }
+
+  /* ---------- 4. Webflow: box-model diagram for spacing ---------- */
+  .v4 { width:272px; background:#fff; border-radius:12px; box-shadow:0 0 0 1px rgba(0,0,0,.07),0 10px 30px -8px rgba(0,0,0,.15); }
+  .v4 .hd { padding:12px 14px; display:flex; align-items:baseline; gap:8px; border-bottom:1px solid #F1F1F3; }
+  .v4 .hd b { font-weight:600; } .v4 .hd span { color:#A1A1AA; font-size:12px; }
+  .v4 .body { padding:12px 14px 14px; }
+  .v4 .box { position:relative; border-radius:8px; background:#FFF4E8; padding:18px 26px; font:500 10.5px/1 ui-monospace,monospace; color:#B45309; text-align:center; }
+  .v4 .box .lbl { position:absolute; top:5px; left:7px; font:600 9px/1 -apple-system,sans-serif; letter-spacing:.06em; text-transform:uppercase; opacity:.7; }
+  .v4 .box .n { position:absolute; } .v4 .t { top:5px; left:50%; transform:translateX(-50%); } .v4 .b { bottom:5px; left:50%; transform:translateX(-50%); }
+  .v4 .l { left:9px; top:50%; transform:translateY(-50%); } .v4 .r { right:9px; top:50%; transform:translateY(-50%); }
+  .v4 .pad { position:relative; background:#E8F7EE; color:#15803D; border-radius:6px; padding:18px 26px; }
+  .v4 .core { background:#fff; border:1px dashed #D4D4D8; border-radius:4px; padding:7px 0; color:#52525B; }
+  .v4 .rows { margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .v4 .rows div span { display:block; font-size:11px; color:#A1A1AA; margin-bottom:2px; }
+
+  /* ---------- 5. Minimal tabs + typography specimen (Claude / Manus feel) ---------- */
+  .v5 { width:272px; background:rgba(255,255,255,.82); backdrop-filter:blur(24px) saturate(1.6); border-radius:16px;
+        box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 48px -16px rgba(0,0,0,.18); overflow:hidden; }
+  .v5 .hd { padding:12px 14px 0; display:flex; justify-content:space-between; align-items:center; }
+  .v5 .hd b { font-weight:600; } .v5 .crumb { font-size:11px; color:#A1A1AA; }
+  .v5 .tabs { display:flex; gap:2px; margin:10px 10px 0; background:#F1F1F3; padding:2px; border-radius:8px; }
+  .v5 .tabs span { flex:1; text-align:center; font-size:11.5px; padding:5px 0; border-radius:6px; color:#71717A; }
+  .v5 .tabs .on { background:#fff; color:#18181B; font-weight:500; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .v5 .spec { margin:12px 14px 4px; padding:14px; border-radius:10px; background:linear-gradient(180deg,#FAFAFA,#F4F4F5); }
+  .v5 .spec .aa { font-size:30px; font-weight:600; letter-spacing:-.02em; line-height:1; }
+  .v5 .spec .meta { margin-top:8px; font-size:12px; color:#52525B; }
+  .v5 dl { margin:0; padding:6px 14px 14px; display:grid; grid-template-columns:auto 1fr; gap:8px 12px; }
+  .v5 dt { color:#A1A1AA; } .v5 dd { margin:0; text-align:right; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;Properties panel — 5 variations&lt;/h1&gt;
+  &lt;p&gt;Same element in each: the “Card one” title (&lt;code&gt;h3&lt;/code&gt;). Every panel shows the same facts: element, typography and spacing. Only the look and layout change.&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;div class=&quot;grid&quot;&gt;
+
+&lt;!-- 1 --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;1 · Quiet card&lt;/b&gt; — label / value rows&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;
+  &lt;div class=&quot;panel v1&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;div class=&quot;ic&quot;&gt;H3&lt;/div&gt;&lt;b&gt;Heading 3&lt;/b&gt;&lt;span&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;section&gt;&lt;h4&gt;Typography&lt;/h4&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;600 Semibold&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;pair&quot;&gt;&lt;span class=&quot;val mono&quot;&gt;15&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;21&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Color&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt; &lt;span class=&quot;mono&quot;&gt;#171717&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section&gt;&lt;h4&gt;Spacing&lt;/h4&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Margin&lt;/span&gt;&lt;span class=&quot;pair&quot;&gt;&lt;span class=&quot;val mono&quot;&gt;↔ 0&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;↕ 0 6&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Padding&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ref&quot;&gt;Ref: &lt;a href=&quot;https://mobbin.com/screens/437d5030-772d-46b7-8ba3-bfc75064b0c5&quot;&gt;Framer&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 2 --&gt;
+&lt;div class=&quot;stage dark&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;2 · Dark dev&lt;/b&gt; — dense, mono, with shortcuts&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;
+  &lt;div class=&quot;panel v2&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;b&gt;&amp;lt;&lt;i&gt;h3&lt;/i&gt;&amp;gt;&lt;/b&gt;&lt;span&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;grp&quot;&gt;
+      &lt;div class=&quot;cap&quot;&gt;Type&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Font&lt;/span&gt;&lt;span&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Weight&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;600&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Size&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Color&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt; #FAFAFA&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;grp&quot;&gt;
+      &lt;div class=&quot;cap&quot;&gt;Box&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Margin&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;0 0 6 0&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span&gt;Padding&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ft&quot;&gt;&lt;span&gt;Parent&lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin&lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ref&quot;&gt;Ref: &lt;a href=&quot;https://mobbin.com/screens/2047908b-d839-4ef6-999a-d22ad95eeb8d&quot;&gt;Manus&lt;/a&gt; (dark treatment is original)&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 3 --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;3 · Field chips&lt;/b&gt; — icon-led, two columns&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;
+  &lt;div class=&quot;panel v3&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;b&gt;Heading 3&lt;/b&gt;&lt;span class=&quot;chip&quot;&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;h4&gt;Typography&lt;/h4&gt;
+    &lt;div class=&quot;f&quot;&gt;
+      &lt;div class=&quot;fld full&quot;&gt;SF Pro (system)&lt;em&gt;600&lt;/em&gt;&lt;/div&gt;
+      &lt;div class=&quot;fld&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;path d=&quot;M2 3V2h8v1M6 2v8M4.5 10h3&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;mono&quot;&gt;15&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;fld&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;path d=&quot;M1 2h10M1 10h10M6 4v4&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;mono&quot;&gt;21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;fld full&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;&lt;span class=&quot;mono&quot;&gt;#171717&lt;/span&gt;&lt;em&gt;100%&lt;/em&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;h4&gt;Spacing&lt;/h4&gt;
+    &lt;div class=&quot;f&quot;&gt;
+      &lt;div class=&quot;fld&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;6&quot; height=&quot;6&quot; rx=&quot;1&quot;/&gt;&lt;path d=&quot;M1 1v10M11 1v10&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;mono&quot;&gt;0&lt;/span&gt;&lt;em&gt;H&lt;/em&gt;&lt;/div&gt;
+      &lt;div class=&quot;fld&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;6&quot; height=&quot;6&quot; rx=&quot;1&quot;/&gt;&lt;path d=&quot;M1 1h10M1 11h10&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;mono&quot;&gt;0 · 6&lt;/span&gt;&lt;em&gt;V&lt;/em&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ref&quot;&gt;Ref: &lt;a href=&quot;https://mobbin.com/screens/6a4f2009-56bc-477a-9d2c-c751690ef054&quot;&gt;Subframe&lt;/a&gt;, &lt;a href=&quot;https://mobbin.com/screens/68c7f036-c612-4bcf-a870-a7b3029180b3&quot;&gt;MagicPath&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 4 --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;4 · Box model&lt;/b&gt; — spacing as a diagram&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;
+  &lt;div class=&quot;panel v4&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;b&gt;Heading 3&lt;/b&gt;&lt;span&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;body&quot;&gt;
+      &lt;div class=&quot;box&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;n t&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;n b&quot;&gt;6&lt;/span&gt;&lt;span class=&quot;n l&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;n r&quot;&gt;0&lt;/span&gt;
+        &lt;div class=&quot;pad&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;n t&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;n b&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;n l&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;n r&quot;&gt;0&lt;/span&gt;
+          &lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;rows&quot;&gt;
+        &lt;div&gt;&lt;span&gt;Font&lt;/span&gt;SF Pro (system)&lt;/div&gt;
+        &lt;div&gt;&lt;span&gt;Weight&lt;/span&gt;600&lt;/div&gt;
+        &lt;div&gt;&lt;span&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;mono&quot; style=&quot;display:inline;color:inherit;font-size:13px&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span&gt;Color&lt;/span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt; &lt;span class=&quot;mono&quot; style=&quot;display:inline;color:inherit;font-size:13px&quot;&gt;#171717&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ref&quot;&gt;Ref: &lt;a href=&quot;https://mobbin.com/screens/c69d200c-61d9-442e-8dae-5b29aada46fd&quot;&gt;Webflow&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 5 --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;5 · Specimen&lt;/b&gt; — tabs + type preview&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;
+  &lt;div class=&quot;panel v5&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;b&gt;Heading 3&lt;/b&gt;&lt;span class=&quot;crumb&quot;&gt;div › h3&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;tabs&quot;&gt;&lt;span class=&quot;on&quot;&gt;Type&lt;/span&gt;&lt;span&gt;Spacing&lt;/span&gt;&lt;span&gt;Style&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;spec&quot;&gt;&lt;div class=&quot;aa&quot;&gt;Ag&lt;/div&gt;&lt;div class=&quot;meta&quot;&gt;SF Pro (system) · Semibold&lt;/div&gt;&lt;/div&gt;
+    &lt;dl&gt;
+      &lt;dt&gt;Size&lt;/dt&gt;&lt;dd class=&quot;mono&quot;&gt;15&lt;/dd&gt;
+      &lt;dt&gt;Line height&lt;/dt&gt;&lt;dd class=&quot;mono&quot;&gt;21&lt;/dd&gt;
+      &lt;dt&gt;Color&lt;/dt&gt;&lt;dd&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt; &lt;span class=&quot;mono&quot;&gt;#171717&lt;/span&gt;&lt;/dd&gt;
+    &lt;/dl&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ref&quot;&gt;Ref: &lt;a href=&quot;https://mobbin.com/screens/6c708830-a3e3-46ca-8acd-bf41b5d68ede&quot;&gt;Claude&lt;/a&gt;, &lt;a href=&quot;https://mobbin.com/screens/8b3ae633-ddcf-4dde-822e-22396d9c04ac&quot;&gt;Lovable&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<a id="r2"></a><iframe title="Round 2 — hierarchy + shortcuts + diagram" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot; /&gt;
+&lt;title&gt;Properties panel — round 2&lt;/title&gt;
+&lt;style&gt;
+  :root { --blue:#0D99FF; --pad:#22A55A; --mar:#E8841A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.4 -apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;Segoe UI&quot;,sans-serif; background:#F4F4F5; color:#18181B; -webkit-font-smoothing:antialiased; }
+  header { padding:40px 48px 8px; } header h1 { margin:0 0 6px; font-size:22px; letter-spacing:-.02em; }
+  header p { margin:0; color:#71717A; max-width:760px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(540px,1fr)); gap:28px; padding:28px 48px 64px; }
+  .stage { position:relative; min-height:600px; border-radius:16px; border:1px solid #E4E4E7; background:#FAFAFA radial-gradient(#E4E4E7 1px,transparent 1px) 0 0/16px 16px; overflow:hidden; }
+  .stage.dark { background:#0B0B0C radial-gradient(#1C1C1F 1px,transparent 1px) 0 0/16px 16px; border-color:#1F1F22; }
+  .tag { position:absolute; top:16px; left:20px; font:600 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.04em; text-transform:uppercase; color:#71717A; }
+  .tag b { color:#18181B; } .dark .tag b { color:#FAFAFA; }
+  .note { position:absolute; bottom:16px; left:20px; right:20px; font-size:11.5px; color:#A1A1AA; }
+  .card { position:absolute; top:72px; left:28px; width:196px; padding:20px; background:#fff; border:1px solid #E5E5E5; border-radius:12px; }
+  .card h3 { margin:0 0 6px; font-size:15px; font-weight:600; width:max-content; outline:1px solid var(--blue); outline-offset:1px; }
+  .card p { margin:0; color:#737373; font-size:12px; }
+  .dark .card { background:#18181B; border-color:#27272A; } .dark .card h3 { color:#FAFAFA; } .dark .card p { color:#A1A1AA; }
+  .size { position:absolute; top:48px; left:48px; background:var(--blue); color:#fff; font:600 10px/1 ui-monospace,Menlo,monospace; padding:3px 5px; border-radius:4px; }
+  .panel { position:absolute; top:56px; left:244px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:3px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); vertical-align:-1px; margin-right:5px; }
+  .dark .sw { box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
+
+  /* shared: keyboard footer (from option 2) */
+  .keys { display:flex; gap:12px; justify-content:flex-end; font-size:11px; color:#A1A1AA; }
+  .keys span { display:inline-flex; align-items:center; gap:3px; }
+  kbd { font:500 10px/1 -apple-system,sans-serif; min-width:16px; text-align:center; padding:3px 4px; border-radius:4px; background:#F1F1F3; color:#52525B; box-shadow:inset 0 -1px 0 #E4E4E7; }
+  .dark kbd { background:rgba(255,255,255,.07); color:#A1A1AA; box-shadow:inset 0 -1px 0 rgba(255,255,255,.06); }
+
+  /* shared: box-model diagram (from option 4); colours match the page tints */
+  .bm { position:relative; border-radius:8px; padding:20px 28px; font:500 10.5px/1 ui-monospace,Menlo,monospace; text-align:center;
+        background:color-mix(in srgb,var(--mar) 12%,transparent); color:var(--mar); }
+  .bm .in { position:relative; border-radius:6px; padding:20px 28px; background:color-mix(in srgb,var(--pad) 13%,transparent); color:var(--pad); }
+  .bm .core { border-radius:4px; padding:8px 0; background:#fff; color:#52525B; box-shadow:0 0 0 1px #E4E4E7; }
+  .dark .bm .core { background:#27272A; color:#D4D4D8; box-shadow:none; }
+  .bm .lbl { position:absolute; top:6px; left:8px; font:600 8.5px/1 -apple-system,sans-serif; letter-spacing:.07em; text-transform:uppercase; opacity:.8; }
+  .bm i { position:absolute; font-style:normal; }
+  .bm .t { top:6px; left:50%; translate:-50% 0; } .bm .b { bottom:6px; left:50%; translate:-50% 0; }
+  .bm .l { left:10px; top:50%; translate:0 -50%; } .bm .r { right:10px; top:50%; translate:0 -50%; }
+  .bm .z { opacity:.4; }
+
+  /* hierarchy: title &gt; value &gt; label */
+  .title { font-size:14px; font-weight:600; letter-spacing:-.01em; }
+  .sub { font-size:11.5px; color:#A1A1AA; }
+  .cap { font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#A1A1AA; }
+  .lab { color:#8A8A93; } .val { color:#18181B; font-weight:500; }
+  .dark .val { color:#F4F4F5; } .dark .title { color:#fff; }
+
+  /* A. Light, clear hierarchy */
+  .A { width:272px; background:#fff; border-radius:14px; box-shadow:0 0 0 1px rgba(0,0,0,.06),0 12px 32px -10px rgba(0,0,0,.16); }
+  .A .hd { padding:14px 16px 12px; } .A .hd .sub { margin-top:2px; }
+  .A section { padding:12px 16px; border-top:1px solid #F1F1F3; }
+  .A .row { display:flex; justify-content:space-between; align-items:center; height:24px; }
+  .A .cap { margin-bottom:6px; } .A .ft { padding:10px 16px; border-top:1px solid #F1F1F3; background:#FCFCFC; border-radius:0 0 14px 14px; }
+
+  /* B. Dark version of A */
+  .B { width:276px; background:rgba(24,24,27,.9); backdrop-filter:blur(20px); color:#E4E4E7; border-radius:14px; padding:6px;
+       box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.7); }
+  .B .hd { padding:10px 10px 12px; display:flex; justify-content:space-between; align-items:baseline; }
+  .B .hd .tagname { font:600 12px/1 ui-monospace,Menlo,monospace; color:#7DD3FC; }
+  .B .grp { background:rgba(255,255,255,.035); border-radius:10px; padding:10px; margin-top:4px; }
+  .B .row { display:flex; justify-content:space-between; height:24px; align-items:center; } .B .lab { color:#8B8B94; }
+  .B .cap { color:#5B5B64; margin-bottom:6px; } .B .ft { padding:10px 6px 4px; }
+  .B .bm { margin-top:2px; }
+
+  /* C. Diagram first, type on one line */
+  .C { width:268px; background:#fff; border-radius:14px; padding:14px; box-shadow:0 0 0 1px rgba(0,0,0,.06),0 12px 32px -10px rgba(0,0,0,.16); }
+  .C .hd { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .C .type { margin-top:12px; padding:10px 12px; border-radius:10px; background:#F7F7F8; }
+  .C .type .big { font-size:13px; font-weight:600; } .C .type .line { margin-top:3px; color:#52525B; font-size:12px; }
+  .C .ft { margin-top:12px; }
+
+  /* D. Two-tone: dark header strip, light body */
+  .D { width:280px; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.07),0 16px 40px -12px rgba(0,0,0,.2); }
+  .D .hd { background:#18181B; color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .D .hd .title { color:#fff; } .D .hd .chip { font:600 10.5px/1 ui-monospace,monospace; color:#7DD3FC; background:rgba(125,211,252,.12); padding:4px 6px; border-radius:5px; }
+  .D .body { padding:14px; }
+  .D .tg { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; margin-top:14px; }
+  .D .tg .lab { font-size:11px; display:block; margin-bottom:1px; }
+  .D .ft { padding:10px 14px; border-top:1px solid #F1F1F3; }
+
+  /* E. Minimal HUD: no section headings, hairlines only */
+  .E { width:256px; background:rgba(255,255,255,.86); backdrop-filter:blur(24px) saturate(1.6); border-radius:16px; padding:14px 14px 10px;
+       box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 48px -16px rgba(0,0,0,.2); }
+  .E .hd { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .E .hd .dot { width:8px; height:8px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 3px rgba(13,153,255,.18); }
+  .E .font { font-size:13px; } .E .font b { font-weight:600; }
+  .E .nums { display:flex; gap:14px; margin:4px 0 12px; color:#52525B; font-size:12px; }
+  .E .ft { margin-top:10px; padding-top:9px; border-top:1px solid rgba(0,0,0,.06); }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;Properties panel — round 2&lt;/h1&gt;
+  &lt;p&gt;Built from your picks: clear text hierarchy (fixing option 1), the shortcut footer (option 2) and the box-model diagram (option 4). Same element in all five: Card one&#x27;s title (h3). The diagram uses the same orange (margin) and green (padding) as the tints on the page, and dims zeros.&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;div class=&quot;grid&quot;&gt;
+
+&lt;!-- A --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;A · Light, clear hierarchy&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel A&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;div class=&quot;title&quot;&gt;Heading 3&lt;/div&gt;&lt;div class=&quot;sub mono&quot;&gt;h3&lt;/div&gt;&lt;/div&gt;
+    &lt;section&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+      &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;
+        &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Option 1 fixed: bold title, uppercase section labels, grey labels vs dark values. Values no longer sit in grey boxes.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- B --&gt;
+&lt;div class=&quot;stage dark&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;B · Dark, grouped&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel B&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;tagname&quot;&gt;&amp;lt;h3&amp;gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+      &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;
+        &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Option 2&#x27;s look and footer, with the diagram in place of the &quot;0 0 6 0&quot; text.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- C --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;C · Diagram first&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel C&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;sub mono&quot;&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;
+      &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;type&quot;&gt;
+      &lt;div class=&quot;big&quot;&gt;SF Pro (system) · Semibold&lt;/div&gt;
+      &lt;div class=&quot;line mono&quot;&gt;15 / 21 &amp;nbsp;·&amp;nbsp; &lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Most compact. Typography collapses to two lines, so the diagram leads.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- D --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;D · Two-tone header&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel D&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;body&quot;&gt;
+      &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;
+        &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tg&quot;&gt;
+        &lt;div&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Dark header makes the element name the strongest thing; body stays light and readable. Typography in a 2×2 grid.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- E --&gt;
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;E · Minimal HUD&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel E&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;sub mono&quot;&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;font&quot;&gt;&lt;b&gt;SF Pro (system)&lt;/b&gt; · Semibold&lt;/div&gt;
+    &lt;div class=&quot;nums mono&quot;&gt;&lt;span&gt;15 / 21&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;
+      &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;No section titles at all. Smallest panel; reads like a caption under the cursor.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<a id="r3"></a><iframe title="Round 3 — no diagram, sans and mono" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot; /&gt;
+&lt;title&gt;Properties panel — round 3&lt;/title&gt;
+&lt;style&gt;
+  :root { --blue:#0D99FF; --pad:#22A55A; --mar:#E8841A; --mono:ui-monospace,&quot;SF Mono&quot;,SFMono-Regular,Menlo,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.4 -apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;Segoe UI&quot;,sans-serif; background:#F4F4F5; color:#18181B; -webkit-font-smoothing:antialiased; }
+  header { padding:40px 48px 8px; } header h1 { margin:0 0 6px; font-size:22px; letter-spacing:-.02em; }
+  header p { margin:0; color:#71717A; max-width:760px; }
+  h2 { margin:24px 48px 0; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#71717A; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(540px,1fr)); gap:28px; padding:16px 48px 32px; }
+  .stage { position:relative; min-height:480px; border-radius:16px; border:1px solid #E4E4E7; background:#FAFAFA radial-gradient(#E4E4E7 1px,transparent 1px) 0 0/16px 16px; overflow:hidden; }
+  .stage.dark { background:#0B0B0C radial-gradient(#1C1C1F 1px,transparent 1px) 0 0/16px 16px; border-color:#1F1F22; }
+  .tag { position:absolute; top:16px; left:20px; font:600 11px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:#71717A; }
+  .tag b { color:#18181B; } .dark .tag b { color:#FAFAFA; }
+  .note { position:absolute; bottom:16px; left:20px; right:20px; font-size:11.5px; color:#A1A1AA; }
+  .card { position:absolute; top:72px; left:28px; width:196px; padding:20px; background:#fff; border:1px solid #E5E5E5; border-radius:12px; }
+  .card h3 { margin:0 0 6px; font-size:15px; font-weight:600; width:max-content; outline:1px solid var(--blue); outline-offset:1px; }
+  .card p { margin:0; color:#737373; font-size:12px; }
+  .dark .card { background:#18181B; border-color:#27272A; } .dark .card h3 { color:#FAFAFA; } .dark .card p { color:#A1A1AA; }
+  .size { position:absolute; top:48px; left:48px; background:var(--blue); color:#fff; font:600 10px/1 var(--mono); padding:3px 5px; border-radius:4px; }
+  .panel { position:absolute; top:56px; left:244px; }
+  .mono { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:3px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); vertical-align:-1px; margin-right:5px; }
+  .dark .sw { box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
+  .keys { display:flex; gap:12px; justify-content:flex-end; font-size:11px; color:#A1A1AA; }
+  .keys span { display:inline-flex; align-items:center; gap:3px; }
+  kbd { font:500 10px/1 -apple-system,sans-serif; min-width:16px; text-align:center; padding:3px 4px; border-radius:4px; background:#F1F1F3; color:#52525B; box-shadow:inset 0 -1px 0 #E4E4E7; }
+  .dark kbd { background:rgba(255,255,255,.07); color:#A1A1AA; box-shadow:inset 0 -1px 0 rgba(255,255,255,.06); }
+  .title { font-size:14px; font-weight:600; letter-spacing:-.01em; } .sub { font-size:11.5px; color:#A1A1AA; }
+  .cap { font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#A1A1AA; margin-bottom:6px; }
+  .lab { color:#8A8A93; } .val { color:#18181B; font-weight:500; } .dark .val { color:#F4F4F5; } .dark .title { color:#fff; }
+  .row { display:flex; justify-content:space-between; align-items:center; height:24px; }
+  .z { color:#C4C4CC; font-weight:400; } .dark .z { color:#4A4A52; }
+  .light { width:272px; background:#fff; border-radius:14px; box-shadow:0 0 0 1px rgba(0,0,0,.06),0 12px 32px -10px rgba(0,0,0,.16); }
+  .light .hd { padding:14px 16px 12px; } .light section { padding:12px 16px; border-top:1px solid #F1F1F3; }
+  .light .ft { padding:10px 16px; border-top:1px solid #F1F1F3; background:#FCFCFC; border-radius:0 0 14px 14px; }
+
+  /* F: sides as four numbers under ↑ → ↓ ← headings */
+  .F .sides { display:grid; grid-template-columns:64px repeat(4,1fr); align-items:center; height:24px; text-align:right; }
+  .F .sides.h { height:18px; font-size:10px; color:#B4B4BC; }
+  .F .sides span:first-child { text-align:left; }
+  .F .dot { display:inline-block; width:6px; height:6px; border-radius:2px; margin-right:6px; vertical-align:1px; }
+
+  /* G: Figma-style icons, horizontal / vertical pairs */
+  .G .pair { display:flex; gap:14px; }
+  .G .pair span { display:inline-flex; align-items:center; gap:5px; }
+  .G svg { color:#A1A1AA; }
+
+  /* H: dark, sentence-like spacing */
+  .H { width:276px; background:rgba(24,24,27,.9); backdrop-filter:blur(20px); color:#E4E4E7; border-radius:14px; padding:6px;
+       box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.7); }
+  .H .hd { padding:10px 10px 12px; display:flex; justify-content:space-between; align-items:baseline; }
+  .H .hd .tn { font:600 12px/1 var(--mono); color:#7DD3FC; }
+  .H .grp { background:rgba(255,255,255,.035); border-radius:10px; padding:10px; margin-top:4px; }
+  .H .lab { color:#8B8B94; } .H .cap { color:#5B5B64; } .H .ft { padding:10px 6px 4px; }
+  .H .chip { display:inline-flex; align-items:center; gap:5px; } .H .chip i { width:7px; height:7px; border-radius:2px; }
+
+  /* MONO */
+  .M { font-family:var(--mono); font-size:12px; }
+  .M kbd { font-family:var(--mono); }
+  /* M1: light terminal, key: value */
+  .M1 { width:284px; background:#fff; border-radius:12px; box-shadow:0 0 0 1px rgba(0,0,0,.07),0 12px 32px -10px rgba(0,0,0,.16); }
+  .M1 .hd { padding:12px 14px; border-bottom:1px solid #F1F1F3; display:flex; justify-content:space-between; }
+  .M1 .hd b { font-weight:600; } .M1 .hd b em { font-style:normal; color:var(--blue); }
+  .M1 .body { padding:10px 14px; line-height:1.9; }
+  .M1 .k { color:#A1A1AA; } .M1 .gap { height:8px; }
+  .M1 .ft { padding:9px 14px; border-top:1px solid #F1F1F3; }
+  /* M2: dark CSS snippet */
+  .M2 { width:300px; background:#121214; border-radius:12px; color:#D4D4D8; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.7); }
+  .M2 .hd { padding:11px 14px; display:flex; justify-content:space-between; border-bottom:1px solid #222226; }
+  .M2 .sel { color:#7DD3FC; font-weight:600; } .M2 .hd span:last-child { color:#5B5B64; }
+  .M2 pre { margin:0; padding:12px 14px; font:12px/1.8 var(--mono); white-space:pre; }
+  .M2 .p { color:#8B8B94; } .M2 .n { color:#FBBF77; } .M2 .s { color:#A5E3B8; } .M2 .c { color:#4A4A52; }
+  .M2 .ft { padding:9px 14px; border-top:1px solid #222226; }
+  /* M3: sans title, mono table with column rules */
+  .M3 { width:280px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.07),0 12px 32px -10px rgba(0,0,0,.16); }
+  .M3 .hd { padding:12px 14px; display:flex; justify-content:space-between; align-items:baseline; }
+  .M3 table { width:100%; border-collapse:collapse; font:12px/1 var(--mono); font-variant-numeric:tabular-nums; }
+  .M3 td { padding:8px 14px; border-top:1px solid #F1F1F3; }
+  .M3 td:first-child { color:#A1A1AA; width:84px; border-right:1px solid #F1F1F3; }
+  .M3 .grpcell { background:#FAFAFA; color:#A1A1AA; font:600 10px/1 -apple-system,sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:7px 14px; }
+  .M3 .ft { padding:9px 14px; border-top:1px solid #F1F1F3; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;Properties panel — round 3&lt;/h1&gt;
+  &lt;p&gt;No diagram. Spacing is shown as text in a different way in each one. Same element as before: Card one&#x27;s title (h3), margin 0 0 6 0, padding 0. All keep the clear hierarchy and the shortcut footer.&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;h2&gt;Sans-serif&lt;/h2&gt;
+&lt;div class=&quot;grid&quot;&gt;
+
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;F · Side columns&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel light F&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;div class=&quot;title&quot;&gt;Heading 3&lt;/div&gt;&lt;div class=&quot;sub mono&quot;&gt;h3&lt;/div&gt;&lt;/div&gt;
+    &lt;section&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+      &lt;div class=&quot;sides h&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;Top&lt;/span&gt;&lt;span&gt;Right&lt;/span&gt;&lt;span&gt;Bottom&lt;/span&gt;&lt;span&gt;Left&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;sides mono&quot;&gt;&lt;span class=&quot;lab&quot; style=&quot;font-family:-apple-system,sans-serif&quot;&gt;&lt;i class=&quot;dot&quot; style=&quot;background:var(--mar)&quot;&gt;&lt;/i&gt;Margin&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;6&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;sides mono&quot;&gt;&lt;span class=&quot;lab&quot; style=&quot;font-family:-apple-system,sans-serif&quot;&gt;&lt;i class=&quot;dot&quot; style=&quot;background:var(--pad)&quot;&gt;&lt;/i&gt;Padding&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Spacing as a little table: one column per side, zeros faded. Orange / green dots match the page tints.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;G · Side icons&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel light G&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;div class=&quot;title&quot;&gt;Heading 3&lt;/div&gt;&lt;div class=&quot;sub mono&quot;&gt;h3&lt;/div&gt;&lt;/div&gt;
+    &lt;section&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;pair mono&quot;&gt;
+        &lt;span&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;rect x=&quot;3.5&quot; y=&quot;3.5&quot; width=&quot;5&quot; height=&quot;5&quot; rx=&quot;1&quot;/&gt;&lt;path d=&quot;M1 2v8M11 2v8&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/span&gt;
+        &lt;span&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;rect x=&quot;3.5&quot; y=&quot;3.5&quot; width=&quot;5&quot; height=&quot;5&quot; rx=&quot;1&quot;/&gt;&lt;path d=&quot;M2 1h8M2 11h8&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;val&quot;&gt;0, 6&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;pair mono&quot;&gt;
+        &lt;span&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/&gt;&lt;path d=&quot;M4 4v4M8 4v4&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/span&gt;
+        &lt;span&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/&gt;&lt;path d=&quot;M4 4h4M4 8h4&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Closest to today&#x27;s panel (left-right / top-bottom icons), with the new hierarchy and footer.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;H · Dark, colour chips&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel H&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;tn&quot;&gt;&amp;lt;h3&amp;gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab chip&quot;&gt;&lt;i style=&quot;background:var(--mar)&quot;&gt;&lt;/i&gt;Margin&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;&lt;span class=&quot;z&quot;&gt;0 0&lt;/span&gt; &lt;span class=&quot;val&quot;&gt;6&lt;/span&gt; &lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab chip&quot;&gt;&lt;i style=&quot;background:var(--pad)&quot;&gt;&lt;/i&gt;Padding&lt;/span&gt;&lt;span class=&quot;mono z&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;CSS order (top right bottom left), the non-zero value lit up. Colour chips tie rows to the page tints.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;h2&gt;Mono&lt;/h2&gt;
+&lt;div class=&quot;grid&quot;&gt;
+
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;M1 · Light terminal&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel M M1&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;b&gt;&amp;lt;&lt;em&gt;h3&lt;/em&gt;&amp;gt; Heading 3&lt;/b&gt;&lt;span class=&quot;k&quot;&gt;78×21&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;body&quot;&gt;
+      &lt;div&gt;&lt;span class=&quot;k&quot;&gt;font    &lt;/span&gt; SF Pro (system)&lt;/div&gt;
+      &lt;div&gt;&lt;span class=&quot;k&quot;&gt;weight  &lt;/span&gt; 600&lt;/div&gt;
+      &lt;div&gt;&lt;span class=&quot;k&quot;&gt;size    &lt;/span&gt; 15 / 21&lt;/div&gt;
+      &lt;div&gt;&lt;span class=&quot;k&quot;&gt;color   &lt;/span&gt; &lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/div&gt;
+      &lt;div class=&quot;gap&quot;&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span class=&quot;k&quot;&gt;margin  &lt;/span&gt; &lt;span class=&quot;z&quot;&gt;0 0&lt;/span&gt; 6 &lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span class=&quot;k&quot;&gt;padding &lt;/span&gt; &lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Everything mono, no section titles: a blank line separates type from spacing. Lowercase keys, like a config file.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;M2 · CSS snippet&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel M M2&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;sel&quot;&gt;h3&lt;/span&gt;&lt;span&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+&lt;pre&gt;&lt;span class=&quot;p&quot;&gt;font-family&lt;/span&gt;: &lt;span class=&quot;s&quot;&gt;SF Pro&lt;/span&gt;; &lt;span class=&quot;c&quot;&gt;/* system */&lt;/span&gt;
+&lt;span class=&quot;p&quot;&gt;font-weight&lt;/span&gt;: &lt;span class=&quot;n&quot;&gt;600&lt;/span&gt;;
+&lt;span class=&quot;p&quot;&gt;font-size&lt;/span&gt;:   &lt;span class=&quot;n&quot;&gt;15px&lt;/span&gt;;
+&lt;span class=&quot;p&quot;&gt;line-height&lt;/span&gt;: &lt;span class=&quot;n&quot;&gt;21px&lt;/span&gt;;
+&lt;span class=&quot;p&quot;&gt;color&lt;/span&gt;:       &lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;&lt;span class=&quot;s&quot;&gt;#FAFAFA&lt;/span&gt;;
+&lt;span class=&quot;p&quot;&gt;margin&lt;/span&gt;:      &lt;span class=&quot;c&quot;&gt;0 0&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;6px&lt;/span&gt; &lt;span class=&quot;c&quot;&gt;0&lt;/span&gt;;
+&lt;span class=&quot;p&quot;&gt;padding&lt;/span&gt;:     &lt;span class=&quot;c&quot;&gt;0&lt;/span&gt;;&lt;/pre&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Reads like real CSS, coloured like a code editor. Familiar to developers; less so to designers.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;stage&quot;&gt;
+  &lt;div class=&quot;tag&quot;&gt;&lt;b&gt;M3 · Mono table&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;panel M3&quot;&gt;
+    &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;sub mono&quot;&gt;h3&lt;/span&gt;&lt;/div&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Typography&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;size&lt;/td&gt;&lt;td&gt;15 / 21&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Spacing&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;margin&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;z&quot;&gt;0 0&lt;/span&gt; 6 &lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;padding&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;div class=&quot;ft keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;note&quot;&gt;Sans title for hierarchy, mono table below with a column rule: very scannable, like a spec sheet.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<a id="r4"></a><iframe title="Round 4" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+:root{--blue:#0D99FF;--pad:#22A55A;--mar:#E8841A;--mono:ui-monospace,&quot;SF Mono&quot;,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 -apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,sans-serif;background:#F4F4F5;color:#18181B;-webkit-font-smoothing:antialiased}
+header{padding:40px 48px 8px}header h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}header p{margin:0;color:#71717A;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:28px;padding:28px 48px 64px}
+.stage{position:relative;min-height:540px;border-radius:16px;border:1px solid #E4E4E7;background:#FAFAFA radial-gradient(#E4E4E7 1px,transparent 1px) 0 0/16px 16px;overflow:hidden}
+.tag{position:absolute;top:16px;left:20px;font:600 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#71717A}.tag b{color:#18181B}
+.note{position:absolute;bottom:16px;left:20px;right:20px;font-size:11.5px;color:#A1A1AA}
+.card{position:absolute;top:72px;left:28px;width:196px;padding:20px;background:#fff;border:1px solid #E5E5E5;border-radius:12px}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:600;width:max-content;outline:1px solid var(--blue);outline-offset:1px}.card p{margin:0;color:#737373;font-size:12px}
+.size{position:absolute;top:48px;left:48px;background:var(--blue);color:#fff;font:600 10px/1 var(--mono);padding:3px 5px;border-radius:4px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);vertical-align:-2px;margin-right:6px}
+kbd{font:500 10px/1 -apple-system,sans-serif;min-width:16px;text-align:center;padding:3px 4px;border-radius:4px;background:#F1F1F3;color:#52525B;box-shadow:inset 0 -1px 0 #E4E4E7}
+/* panel */
+.E{position:absolute;top:56px;left:244px;width:264px;background:rgba(255,255,255,.9);backdrop-filter:blur(24px) saturate(1.6);border-radius:16px;
+   box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 48px -16px rgba(0,0,0,.2)}
+.E .hd{display:flex;align-items:center;gap:8px;padding:14px 16px}
+.E .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(13,153,255,.18)}
+.E .title{font-size:14px;font-weight:600;letter-spacing:-.01em}.E .sub{font:11.5px var(--mono);color:#A1A1AA;margin-left:auto}
+.E .blk{padding:14px 16px;border-top:1px solid rgba(0,0,0,.06)}
+.E .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}
+.E .cell .k{display:block;font-size:10.5px;color:#A1A1AA;margin-bottom:3px}
+.E .cell .v{font-size:13px;font-weight:500;color:#18181B}
+.E .span3{grid-column:1/-1}
+/* diagram */
+.bm{position:relative;border-radius:8px;padding:20px 28px;font:500 10.5px/1 var(--mono);text-align:center;background:color-mix(in srgb,var(--mar) 12%,transparent);color:var(--mar)}
+.bm .in{position:relative;border-radius:6px;padding:20px 28px;background:color-mix(in srgb,var(--pad) 13%,transparent);color:var(--pad)}
+.bm .core{border-radius:4px;padding:8px 0;background:#fff;color:#52525B;box-shadow:0 0 0 1px #E4E4E7}
+.bm .lbl{position:absolute;top:6px;left:8px;font:600 8.5px/1 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
+.bm i{position:absolute;font-style:normal}.bm .t{top:6px;left:50%;translate:-50% 0}.bm .b{bottom:6px;left:50%;translate:-50% 0}
+.bm .l{left:10px;top:50%;translate:0 -50%}.bm .r{right:10px;top:50%;translate:0 -50%}.bm .z{opacity:.4}
+.E .ft{display:flex;gap:12px;justify-content:flex-end;font-size:11px;color:#A1A1AA;padding:10px 16px;border-top:1px solid rgba(0,0,0,.06)}
+.E .ft span{display:inline-flex;align-items:center;gap:3px}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Round 4 — option E, less cluttered&lt;/h1&gt;
+&lt;p&gt;Based on Round 2 · E. Each value now has its own cell with a small label above it, and the three parts (type, spacing, shortcuts) are split by thin lines with more space around them.&lt;/p&gt;&lt;/header&gt;
+&lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;stage&quot;&gt;
+&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;E2 · Labelled cells&lt;/b&gt;&lt;/div&gt;
+&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;E&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;title&quot;&gt;Heading 3&lt;/span&gt;&lt;span class=&quot;sub&quot;&gt;h3&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;blk cells&quot;&gt;
+    &lt;div class=&quot;cell span3&quot;&gt;&lt;span class=&quot;k&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;cell&quot;&gt;&lt;span class=&quot;k&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;600&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;cell&quot;&gt;&lt;span class=&quot;k&quot;&gt;Size&lt;/span&gt;&lt;span class=&quot;v mono&quot;&gt;15&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;cell&quot;&gt;&lt;span class=&quot;k&quot;&gt;Line&lt;/span&gt;&lt;span class=&quot;v mono&quot;&gt;21&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;cell span3&quot;&gt;&lt;span class=&quot;k&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;v mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;blk&quot;&gt;
+    &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;
+      &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l z&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r z&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Was: &quot;SF Pro (system) · Semibold&quot; and &quot;15 / 21 #171717&quot; squeezed onto two lines. Now: one value per cell, each named.&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<a id="r5"></a><iframe title="Round 5" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+:root{--blue:#0D99FF;--mono:ui-monospace,&quot;SF Mono&quot;,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 -apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,sans-serif;background:#F4F4F5;color:#18181B;-webkit-font-smoothing:antialiased}
+header{padding:40px 48px 8px}header h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}header p{margin:0;color:#71717A;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:28px;padding:28px 48px 64px}
+.stage{position:relative;min-height:500px;border-radius:16px;border:1px solid #E4E4E7;background:#FAFAFA radial-gradient(#E4E4E7 1px,transparent 1px) 0 0/16px 16px;overflow:hidden}
+.stage.dark{background:#0B0B0C radial-gradient(#1C1C1F 1px,transparent 1px) 0 0/16px 16px;border-color:#1F1F22}
+.tag{position:absolute;top:16px;left:20px;font:600 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#71717A}.tag b{color:#18181B}.dark .tag b{color:#FAFAFA}
+.note{position:absolute;bottom:16px;left:20px;right:20px;font-size:11.5px;color:#A1A1AA}
+.card{position:absolute;top:72px;left:28px;width:196px;padding:20px;background:#fff;border:1px solid #E5E5E5;border-radius:12px}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:600;width:max-content;outline:1px solid var(--blue);outline-offset:1px}.card p{margin:0;color:#737373;font-size:12px}
+.dark .card{background:#18181B;border-color:#27272A}.dark .card h3{color:#FAFAFA}.dark .card p{color:#A1A1AA}
+.size{position:absolute;top:48px;left:48px;background:var(--blue);color:#fff;font:600 10px/1 var(--mono);padding:3px 5px;border-radius:4px}
+.panel{position:absolute;top:56px;left:244px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);vertical-align:-1px;margin-right:5px}.dark .sw{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.keys{display:flex;gap:12px;justify-content:flex-end;font-size:11px;color:#A1A1AA}.keys span{display:inline-flex;align-items:center;gap:3px}
+kbd{font:500 10px/1 -apple-system,sans-serif;min-width:16px;text-align:center;padding:3px 4px;border-radius:4px;background:#F1F1F3;color:#52525B;box-shadow:inset 0 -1px 0 #E4E4E7}
+.dark kbd{background:rgba(255,255,255,.07);color:#A1A1AA;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+.row{display:flex;justify-content:space-between;align-items:center;height:24px}
+.z{color:#4A4A52}
+/* shared dark grouped panel */
+.dk{width:276px;background:rgba(24,24,27,.9);backdrop-filter:blur(20px);color:#E4E4E7;border-radius:14px;padding:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.7)}
+.dk .hd{padding:10px 10px 12px;display:flex;justify-content:space-between;align-items:baseline}
+.dk .tn{font:600 13px/1 var(--mono);color:#fff}.dk .tn.blue{color:#7DD3FC;}.dk .nm{font-size:11.5px;color:#8B8B94}
+.dk .grp{background:rgba(255,255,255,.035);border-radius:10px;padding:10px;margin-top:4px}
+.dk .cap{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A1A1AA;margin-bottom:6px}
+.dk .lab{color:#8B8B94}.dk .val{color:#F4F4F5;font-weight:500}
+.dk .ft{padding:10px 6px 4px}
+/* R1-2: denser rows */
+.r12 .grp{padding:4px 0}.r12 .cap{padding:6px 10px 2px;margin:0}.r12 .row{padding:0 10px;height:26px;font-size:12px}.r12 .val{font-weight:400}
+/* M3 light + dark */
+.M3{font-size:12px;width:280px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 12px 32px -10px rgba(0,0,0,.16)}
+.M3 .hd{padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline}
+.M3 .hd .tn{font:600 14px/1 var(--mono)}.M3 .hd .nm{font:12px var(--mono);color:#71717A}
+.M3 table{width:100%;border-collapse:collapse;font:12px/1 var(--mono);font-variant-numeric:tabular-nums}
+.M3 td{padding:8px 14px;border-top:1px solid #F1F1F3}
+.M3 td:first-child{color:#71717A;width:104px;border-right:1px solid #F1F1F3}
+.M3 td.grpcell{background:#F7F7F8;color:#929299;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:0 14px;height:32px;vertical-align:middle}
+.M3 .mz{color:#B4B4BC}
+.M3 .ft{padding:9px 14px;border-top:1px solid #F1F1F3}
+.M3 .keys{font-size:12px;font-family:var(--mono);font-weight:300}
+.M3 kbd{font-family:var(--mono);box-shadow:none;min-width:20px;height:20px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;background:#E8E8EB}
+.M3.d kbd{background:rgba(255,255,255,.07)}
+.M3.d .keys{color:#71717A}
+.M3.d{background:#121214;color:#E4E4E7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.7)}
+.M3.d .hd .nm{color:#71717A}
+.M3.d td{border-top-color:#222226}.M3.d td:first-child{color:#8B8B94;border-right-color:#222226}
+.M3.d td.grpcell{background:#1A1A1D;color:#66666E}.M3.d .mz{color:#4A4A52}.M3.d .ft{border-top-color:#222226}
+.bm{position:relative;border-radius:8px;padding:20px 28px;font:500 10.5px/1 var(--mono);text-align:center;background:color-mix(in srgb,#E8841A 12%,transparent);color:#E8841A}
+.bm .in{position:relative;border-radius:6px;padding:20px 28px;background:color-mix(in srgb,#22A55A 13%,transparent);color:#22A55A}
+.bm .core{border-radius:4px;padding:8px 0;background:#27272A;color:#D4D4D8}
+.bm .lbl{position:absolute;top:6px;left:8px;font:600 8.5px/1 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
+.bm i{position:absolute;font-style:normal}.bm .t{top:6px;left:50%;translate:-50% 0}.bm .b{bottom:6px;left:50%;translate:-50% 0}
+.bm .l{left:10px;top:50%;translate:0 -50%}.bm .r{right:10px;top:50%;translate:0 -50%}.bm .zz{opacity:.4}
+.M3.po .hd .tn{font:400 12px/1 var(--mono);color:#E4E4E7}
+.M3.po .mz{color:inherit}
+.M3.po .hd .nm,.M3.po .keys{color:#66666E}
+.M3.po .pin{gap:4px}.M3.po .pin&gt;span{margin-right:4px}
+.M3.po kbd.opt{font-size:14px}
+.M3.po td.dg{padding:12px 14px}.M3.po .bm .core{font-size:12px}
+.M3 td.grpcell.thin{height:8px;padding:0;font-size:0;line-height:0}
+.M3.po .sd{display:inline-flex;gap:14px}
+.M3.po .sd b{font-weight:400;position:relative;display:inline-block;padding:4px 5px;line-height:12px}
+.M3.po .sd b::after{content:&quot;&quot;;position:absolute;background:#66666E}
+.M3.po .sd .st::after,.M3.po .sd .sb::after{width:10px;height:1.5px;left:50%;translate:-50% 0}
+.M3.po .sd .sl::after,.M3.po .sd .sr::after{width:1.5px;height:10px;top:50%;translate:0 -50%}
+.M3.po .sd .st::after{top:0}.M3.po .sd .sb::after{bottom:0}.M3.po .sd .sl::after{left:0}.M3.po .sd .sr::after{right:0}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Round 5 — your picks, refined&lt;/h1&gt;
+&lt;p&gt;Round 1 · 2, Round 2 · B, Round 3 · H and Mono table (light and dark), with your changes. Parent / Child stay in the footers because [ and ] still work while hovering.&lt;/p&gt;&lt;/header&gt;
+&lt;div class=&quot;grid&quot;&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;From Round 1 · 2&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel dk r12&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;&amp;lt;h3&amp;gt;&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Type&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;600&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Line height&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;21&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Box&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;0 0 6 0&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;h3 tag now white, not blue. &quot;Type&quot; / &quot;Box&quot; brighter. Size and Line height split. Child added.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;From Round 2 · B&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel dk&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn blue&quot;&gt;&amp;lt;h3&amp;gt;&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+    &lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t zz&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l zz&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r zz&quot;&gt;0&lt;/i&gt;
+      &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t zz&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b zz&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l zz&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r zz&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Tag first, name second. &quot;Typography&quot; / &quot;Spacing&quot; brighter. Spacing diagram kept.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;From Round 3 · H&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel dk&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn blue&quot;&gt;&amp;lt;h3&amp;gt;&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Typography&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;Semibold 600&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Size / Line&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;15 / 21&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;val mono&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;grp&quot;&gt;&lt;div class=&quot;cap&quot;&gt;Spacing&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;mono&quot;&gt;&lt;span class=&quot;z&quot;&gt;0 0&lt;/span&gt; &lt;span class=&quot;val&quot;&gt;6&lt;/span&gt; &lt;span class=&quot;z&quot;&gt;0&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;mono z&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Tag first, name second. Headings brighter. Orange / green dots removed. Zeros still faded.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;Mono table · light&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel M3&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;h3&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Typography&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Size&lt;/td&gt;&lt;td&gt;15 / 21&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#171717&quot;&gt;&lt;/i&gt;#171717&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Spacing&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Margin&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0 0&lt;/span&gt; 6 &lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Padding&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Tag first. Taller Typography / Spacing bands. Sentence-case names. Grey text darker.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;Mono table · dark&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel M3 d&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;h3&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Typography&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Size&lt;/td&gt;&lt;td&gt;15 / 21&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Spacing&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Margin&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0 0&lt;/span&gt; 6 &lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Padding&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span&gt;Parent &lt;kbd&gt;[&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Child &lt;kbd&gt;]&lt;/kbd&gt;&lt;/span&gt;&lt;span&gt;Pin &lt;kbd&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Dark version of the updated mono table.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;Mono table · dark, pin only&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel M3 d po&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;h3&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Typography&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Size&lt;/td&gt;&lt;td&gt;15px&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Spacing&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Margin&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0 0&lt;/span&gt; 6 &lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Padding&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span class=&quot;pin&quot;&gt;&lt;span&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Same as the dark mono table, with only the Pin shortcut in the footer.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;Pin only + diagram&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel M3 d po&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;h3&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Typography&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Size&lt;/td&gt;&lt;td&gt;15px&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Spacing&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;dg&quot;&gt;&lt;div class=&quot;bm&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Margin&lt;/span&gt;&lt;i class=&quot;t&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;6&lt;/i&gt;&lt;i class=&quot;l&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r&quot;&gt;0&lt;/i&gt;
+      &lt;div class=&quot;in&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Padding&lt;/span&gt;&lt;i class=&quot;t&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;b&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;l&quot;&gt;0&lt;/i&gt;&lt;i class=&quot;r&quot;&gt;0&lt;/i&gt;&lt;div class=&quot;core&quot;&gt;78 × 21&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span class=&quot;pin&quot;&gt;&lt;span&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Pin-only version, with the spacing diagram in place of the Margin / Padding rows.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;Pin only, 8px dividers&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel M3 d po&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;h3&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell thin&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Size&lt;/td&gt;&lt;td&gt;15px&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell thin&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Margin&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0 0&lt;/span&gt; 6 &lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Padding&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;mz&quot;&gt;0&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span class=&quot;pin&quot;&gt;&lt;span&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Pin-only version, with TYPOGRAPHY / SPACING replaced by 8px bands.&lt;/div&gt;&lt;/div&gt;
+
+
+
+&lt;div class=&quot;stage dark&quot;&gt;&lt;div class=&quot;tag&quot;&gt;&lt;b&gt;Pin only, side lines&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;size&quot;&gt;78 × 21&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Card one&lt;/h3&gt;&lt;p&gt;Padding 24 / 32, gap 16.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;panel M3 d po&quot;&gt;
+  &lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;tn&quot;&gt;h3&lt;/span&gt;&lt;span class=&quot;nm&quot;&gt;Heading 3&lt;/span&gt;&lt;/div&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Typography&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Font&lt;/td&gt;&lt;td&gt;SF Pro (system)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Weight&lt;/td&gt;&lt;td&gt;600&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Size&lt;/td&gt;&lt;td&gt;15px&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Color&lt;/td&gt;&lt;td&gt;&lt;i class=&quot;sw&quot; style=&quot;background:#FAFAFA&quot;&gt;&lt;/i&gt;#FAFAFA&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;grpcell&quot;&gt;Spacing&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Margin&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;sd&quot;&gt;&lt;b class=&quot;st&quot;&gt;0&lt;/b&gt;&lt;b class=&quot;sr&quot;&gt;0&lt;/b&gt;&lt;b class=&quot;sb&quot;&gt;6&lt;/b&gt;&lt;b class=&quot;sl&quot;&gt;0&lt;/b&gt;&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Padding&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+  &lt;div class=&quot;ft&quot;&gt;&lt;div class=&quot;keys&quot;&gt;&lt;span class=&quot;pin&quot;&gt;&lt;span&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;Pin-only version. A short line beside each number shows its side; all-zero rows just say 0.&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<a id="r6"></a><iframe title="Round 6 — Display row" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+body{margin:0;padding:32px 48px 48px;background:#F4F4F5;font:13px/1.4 -apple-system,sans-serif;color:#18181B}
+h1{font-size:20px;margin:0 0 4px} .lead{color:#52525B;margin:0 0 24px;max-width:760px}
+.grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.cell h3{margin:0 0 2px;font-size:13px} .cell p{margin:0 0 10px;color:#71717A;font-size:12px;max-width:360px}
+
+  .panel {
+    position: relative; pointer-events: auto; width: max-content; min-width: 280px; max-width: calc(100vw - 40px); 
+    background: #121214; color: #E4E4E7; border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 48px -16px rgba(0,0,0,.7);
+    font: 400 12px/1 ui-monospace, &quot;SF Mono&quot;, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
+  }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; }
+  .name { color: #66666E; }
+  .band { height: 32px; display: flex; align-items: center; padding: 0 14px; background: #1A1A1D; border-top: 1px solid #222226;
+          color: #66666E; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+  .row { display: grid; grid-template-columns: 104px auto; border-top: 1px solid #222226; }
+  .row &gt; * { padding: 8px 14px; min-width: 0; }
+  .label { color: #8B8B94; border-right: 1px solid #222226; }
+  .value { white-space: nowrap; line-height: 1.3; margin: -2px 0; }
+  .shadow-line { display: block; }
+  .shadow-line + .shadow-line { margin-top: 4px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .sides { display: inline-flex; gap: 14px; white-space: nowrap; }
+  .side { position: relative; display: inline-block; padding: 4px 5px; line-height: 12px; margin: -4px 0; }
+  .side::after { content: &quot;&quot;; position: absolute; background: #66666E; }
+  .side.t::after, .side.b::after { width: 10px; height: 1.5px; left: 50%; translate: -50% 0; }
+  .side.l::after, .side.r::after { width: 1.5px; height: 10px; top: 50%; translate: 0 -50%; }
+  .side.t::after { top: 0; } .side.b::after { bottom: 0; } .side.l::after { left: 0; } .side.r::after { right: 0; }
+  .foot { display: flex; justify-content: flex-end; align-items: center; padding: 9px 14px; border-top: 1px solid #222226; color: #66666E; font-weight: 300; }
+  .foot .keyname { margin-right: 8px; }
+  kbd { font-family: inherit; font-weight: 500; font-size: 10px; line-height: 1; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; border-radius: 4px;
+        display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.07); color: #A1A1AA; }
+  kbd.opt { font-size: 14px; }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;Round 6 — Display row instead of the Layout section&lt;/h1&gt;
+&lt;p class=&quot;lead&quot;&gt;Same dark mono panel as the live one. The 3-row Layout section is replaced by one Display row at the end of Spacing (after Gap). Display is always shown, including block and inline.&lt;/p&gt;
+&lt;div class=&quot;grid&quot;&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;Before (today)&lt;/h3&gt;&lt;p&gt;The A box from Case 9: Layout section with 3 rows.&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;div&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Container&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Typography&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Size&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;16&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;500&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#171717&quot;&gt;&lt;/span&gt;#171717&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Layout&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Direction&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;row&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Align&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;center&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Justify&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;center&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Appearance&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Background&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#FFFFFF&quot;&gt;&lt;/span&gt;#FFFFFF&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Radius&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;8&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Shadow&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;shadow-line&quot;&gt;#0000001A 0px 1px 3px 0px,&lt;/span&gt;&lt;span class=&quot;shadow-line&quot;&gt;#0000001A 0px 1px 2px -1px&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;After&lt;/h3&gt;&lt;p&gt;Same A box: one Display row. 3 rows shorter.&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;div&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Container&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Display&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;flex · row · center&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Typography&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;SF Pro (system)&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Size&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;16&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;500&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#171717&quot;&gt;&lt;/span&gt;#171717&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Appearance&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Background&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#FFFFFF&quot;&gt;&lt;/span&gt;#FFFFFF&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Radius&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;8&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Shadow&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;shadow-line&quot;&gt;#0000001A 0px 1px 3px 0px,&lt;/span&gt;&lt;span class=&quot;shadow-line&quot;&gt;#0000001A 0px 1px 2px -1px&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;Navbar&lt;/h3&gt;&lt;p&gt;Different justify and align: written as justify / align.&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;nav&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Navigation&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;sides&quot;&gt;&lt;span class=&quot;side t&quot;&gt;16&lt;/span&gt;&lt;span class=&quot;side r&quot;&gt;24&lt;/span&gt;&lt;span class=&quot;side b&quot;&gt;16&lt;/span&gt;&lt;span class=&quot;side l&quot;&gt;24&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Gap&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;24&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Display&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;flex · row · space-between / center&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Appearance&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Background&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#FFFFFF&quot;&gt;&lt;/span&gt;#FFFFFF&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Border&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;1 solid #E5E5E5&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;Paragraph&lt;/h3&gt;&lt;p&gt;Plain text block: Display says block (no auto layout).&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;p&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Paragraph&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;sides&quot;&gt;&lt;span class=&quot;side t&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;side r&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;side b&quot;&gt;16&lt;/span&gt;&lt;span class=&quot;side l&quot;&gt;0&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Display&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;block&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Typography&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;Inter&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Size&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;16&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;400&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#52525B&quot;&gt;&lt;/span&gt;#52525B&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;Link inside text&lt;/h3&gt;&lt;p&gt;Inline: part of the text, not its own box.&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Link&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Display&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;inline&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Typography&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Font&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;Inter&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Size&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;16&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Weight&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;500&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Color&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;&lt;span class=&quot;swatch&quot; style=&quot;background:#2563EB&quot;&gt;&lt;/span&gt;#2563EB&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;Card grid&lt;/h3&gt;&lt;p&gt;Grid: no direction part.&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;div&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Container&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Gap&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;16&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Display&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;grid&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cell&quot;&gt;&lt;h3&gt;Tags that wrap&lt;/h3&gt;&lt;p&gt;Flex with wrap on.&lt;/p&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;span class=&quot;tag&quot;&gt;div&lt;/span&gt;&lt;span class=&quot;name&quot;&gt;Container&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;band&quot;&gt;Spacing&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Padding&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Margin&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;0&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Gap&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;8&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;label&quot;&gt;Display&lt;/span&gt;&lt;span class=&quot;value&quot;&gt;flex · row · wrap&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;&lt;span class=&quot;keyname&quot;&gt;Pin&lt;/span&gt;&lt;kbd class=&quot;opt&quot;&gt;⌥&lt;/kbd&gt;&lt;kbd&gt;P&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<script>
+  // Each round keeps its own styles inside a frame; size each frame to its content.
+  for (const f of document.querySelectorAll('iframe')) {
+    const fit = () => (f.style.height = f.contentDocument.documentElement.scrollHeight + 'px')
+    f.addEventListener('load', fit); addEventListener('resize', fit)
+  }
+</script>
+</body></html>

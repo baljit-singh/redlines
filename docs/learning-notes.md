@@ -379,3 +379,89 @@ end of the words to the card's edge).
 
 **New idea — the same key, two jobs.** Without Option, **[** and **]** step to the parent/child. With Option
 held they had no job, so we gave them one. The tool checks whether Option is down to decide which.
+
+## Change — the panel shows the font you actually see
+
+**Why.** CSS gives a *list* of fonts: "use the first one available". The panel used to show the first name in
+the list, even if it wasn't available — and some entries aren't fonts at all: `-apple-system` is a keyword
+meaning "the Mac's system font" (SF Pro).
+
+**Now.**
+- System keywords become real names: **SF Pro (system)** on Mac, **Segoe UI (system)** on Windows.
+- Fonts that aren't installed or loaded are skipped. E.g. `"Brand Font", Georgia, serif` → **Georgia**.
+- Generic families show as e.g. **Default sans-serif**.
+
+**New idea — detecting a font.** Web pages can't ask "which font did you draw with?". So we draw a test word
+on a hidden canvas twice: in "Brand Font, monospace" and in plain "monospace". Same width → Brand Font isn't
+there (the browser fell back). Different width → it's there.
+
+**Found along the way.** The plain HTML and React test sites ask for `Inter`, but it isn't installed or loaded
+— the old panel wrongly said "Inter". Chrome confirms it actually draws SF Pro, which the panel now shows.
+
+
+## Change: walking the red lines with arrow keys, and showing zeros
+
+**What changed.** Holding Option now always shows four red lines, one per side, even when a distance is 0
+(Card one's top, bottom and left touch the grid, so they show 0). While holding Option, the arrow keys move
+a line from edge to edge: ← moves the side-to-side line leftwards, → back; ↑ / ↓ do the same up and down.
+
+**How it picks the edges.** It starts from the container (the same box as before). It collects the edges
+of the container, plus the edges of the other elements inside that container that are *in line* with the
+hovered one (for ← →: they share some of its height; for ↑ ↓: some of its width). It lines them up in the
+order you'd sweep past them, so each press goes to the next one. The element you've reached gets a dashed
+red outline, so you can see what you're measuring to.
+
+**Reset.** Letting go of Option, or moving to another element, takes the lines back to the container.
+
+
+## Change: removed Option + arrows and Option + [ ]
+
+These made measuring confusing. Holding Option now does one thing: four red lines from the hovered element
+to its container, with 0 shown where they touch. To measure between two specific elements, pin one
+(Option + P) and hover the other. Plain [ and ] (parent / child while hovering) are unchanged.
+
+## Change: zeros hidden again when measuring to the container
+
+Holding Option with nothing pinned hides any side that is 0, the same as pin + hover already did.
+Card one now shows only 672 (its right side); top, left and bottom touch the grid, so nothing is drawn there.
+New tests cover: two separate cards (only the 16 gap), a pinned title with its card hovered and the reverse
+(four distances to the card's edges), hovering the pinned element itself, and hidden zero sides.
+
+## Change: new properties panel design ("Pin only, side lines")
+
+Picked from the mockups in docs/panel-variations.html (Round 5). What changed in the real panel:
+- Header: the tag on the left ("h3"), its plain name on the right ("Heading 3").
+- Sections (Typography, Spacing, Layout, Appearance) are grey bands; each property is a row with a thin column line.
+- Typography: Font, Weight, Size (just the number, e.g. "15"), Color. Line height is no longer shown.
+- Spacing is always shown, Margin first. All sides 0 → "0". Otherwise all four numbers in CSS order (top, right,
+  bottom, left), each with a short line on the side it belongs to.
+- Footer: only "Pin ⌥ P" (shows "Alt P" on Windows). [ and ] still work, they're just not listed.
+- One mono font, 12px; only three text colours (values, labels, quiet text).
+
+## Change: panel order follows what's most often off vs Figma
+
+Spacing (Padding, Margin, Gap) → Typography (Font, Size, Weight, Color, Letter spacing) → Layout (Direction,
+Align, Justify) → Appearance (Background, Radius, Border, Shadow, Opacity). Gap moved from Layout into Spacing,
+like Figma's auto-layout gap sits next to padding.
+
+## Change: pinning measures on its own
+
+Once something is pinned (Option + P), the red lines show wherever you hover — no need to hold Option. The
+properties panel stays hidden while pinned so it never covers the lines. Esc (or Option + P on the pin) unpins
+and the panel comes back. With nothing pinned, holding Option still measures to the container.
+
+## Change: Option + Shift measures to the nearest neighbour
+
+Option alone: element → container (as before). Option + Shift: element → the closest sibling on each side
+that's in line with it (no diagonals). Neighbours get a thin red outline. Full rules and edge cases:
+docs/option-shift-rules.md; live cases on the Next site.
+
+## Change: panel is read-only
+
+Removed click-to-copy and the hover highlight on values. The mouse can still move onto the panel (hover stays
+frozen there, so it doesn't jump away and long panels can scroll), but nothing in it reacts.
+
+## Removed the Layout section (15 Dec)
+- The panel no longer shows Direction, Align or Justify. Gap still shows in Spacing.
+- Why: redlines checks "does it match the design?". Layout answers "how is it built?", which DevTools already covers.
+- Rule of thumb for new rows: would a designer comparing the page to Figma check this?

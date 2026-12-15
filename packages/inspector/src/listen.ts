@@ -24,14 +24,14 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
         if (!s.altHeld) store.set({ altHeld: true })
         break
       case 'altUp':
-        // Letting go of Option ends the measurement; hug-text mode resets with it.
-        store.set({ altHeld: false, hugText: false })
+        // Letting go of Option ends the measurement.
+        store.set({ altHeld: false })
         break
-      case 'hugOn':
-        store.set({ hugText: true })
+      case 'shiftDown':
+        if (!s.shiftHeld) store.set({ shiftHeld: true })
         break
-      case 'hugOff':
-        store.set({ hugText: false })
+      case 'shiftUp':
+        store.set({ shiftHeld: false })
         break
       case 'pin':
         // Option + P on the pinned element unpins it; on any other element, the pin moves there.
@@ -49,7 +49,7 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
     }
   }
   // If you Cmd-Tab away while holding Option, we never see it released.
-  const onBlur = () => (store.get().altHeld || store.get().hugText) && store.set({ altHeld: false, hugText: false })
+  const onBlur = () => (store.get().altHeld || store.get().shiftHeld) && store.set({ altHeld: false, shiftHeld: false })
 
   // Capture phase (true): we see keys before the website does.
   window.addEventListener('keydown', onKey, true)

@@ -84,15 +84,15 @@ To remove it again: `const inspector = initInspector(); inspector.destroy()`.
 | **Option + I** (or the button, bottom-left) | Inspector on / off |
 | Hover | Outline, size, padding (green) and margin (orange), properties panel |
 | **[** / **]** | Select parent / go back to child |
-| Hold **Option** | Distances to the container |
-| While holding **Option**: **[** / **]** | Measure text from its words (hug) / from its box (default). Resets when you let go of Option |
+| Hold **Option** | Distances to the container (sides that are 0 are hidden) |
+| Hold **Option + Shift** | Distances to the nearest neighbour on each side (e.g. card to card). Release Shift to go back to the container |
 | **Option + P** | Pin the hovered element (purple). Again on the pinned element: unpin. On another element: move the pin there |
-| Pin, then hover another and hold **Option** | Distance between the two |
+| Pin, then hover another element | Distance between the two — no need to hold Option. The panel hides while something is pinned |
 | **Esc** | Unpin |
 
 - Keys are ignored while you type in a text field, and the panel hides while you type (e.g. in Agentation's comment box).
 - **Esc** only belongs to the inspector while something is pinned, so your site's modals still close.
-- Click a value in the panel to copy it.
+- All numbers are in pixels (like Figma). Sizes written in `rem`, `em` or `%` are shown as the pixels the browser actually draws.
 
 ## Options
 
