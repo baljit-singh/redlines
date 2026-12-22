@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>redlines — button (FAB) variations, round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; color: #18181B; background: #F4F4F5; }
+  header { padding: 40px 48px 8px; max-width: 1200px; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  header p { margin: 0 0 6px; color: #52525B; max-width: 760px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 24px; padding: 24px 48px 64px; }
+  .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .card p { margin: 0 0 16px; color: #52525B; font-size: 14px; }
+  .stage { position: relative; height: 560px; border-radius: 12px; overflow: hidden; background: #FAFAFA; border: 1px solid #E4E4E7; }
+  .stage .site { padding: 28px; color: #A1A1AA; font-size: 13px; }
+  .stage .site b { display: block; height: 14px; width: 60%; background: #E4E4E7; border-radius: 4px; margin: 10px 0; }
+  .stage .site b.s { width: 40%; } .stage .site b.l { width: 80%; height: 28px; }
+  .hint { position: absolute; right: 12px; top: 10px; font-size: 12px; color: #A1A1AA; }
+  .rl { font: 400 13px/1 "Geist Mono", ui-monospace, Menlo, monospace; color: #E4E4E7; }
+  .fab { position: absolute; left: 20px; bottom: 20px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+         border: 1px solid #2A2D35; background: #121214; color: #9CA3AF; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; padding: 0; }
+  .fab:hover { color: #E5E7EB; }
+  .fab.on { background: #2563EB; border-color: #2563EB; color: #fff; }
+  .surface { background: #121214; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 48px -16px rgba(0,0,0,.6); }
+  .muted { color: #66666E; } .label { color: #8B8B94; }
+  kbd { font: 500 11px/1 "Geist Mono", ui-monospace, monospace; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(255,255,255,.07); color: #A1A1AA; margin-left: 3px; }
+  .keys { display: inline-flex; }
+  .sw { width: 28px; height: 16px; border-radius: 8px; background: #3F3F46; position: relative; flex: none; cursor: pointer; border: 0; padding: 0; transition: background .15s; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .sw.on { background: #2563EB; } .sw.on::after { transform: translateX(12px); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9.5px 14px; }
+  .row + .row { border-top: 1px solid #222226; }
+  .band { height: 28px; display: flex; align-items: center; padding: 0 14px; background: #252322; color: #706B66; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  [hidden] { display: none !important; }
+  .tip { position: absolute; left: 70px; bottom: 20px; padding: 10px 0 6px; min-width: 260px; }
+  .tip .row { padding: 7px 14px; border: 0; }
+  .ibtn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: none; border: 0; color: #9CA3AF; cursor: pointer; padding: 0; }
+  .ibtn:hover { background: rgba(255,255,255,.06); color: #E5E7EB; }
+  .ibtn.on { background: rgba(37,99,235,.18); color: #60A5FA; }
+</style>
+</head>
+<body>
+<header>
+  <h1>redlines button — round 1</h1>
+  <p>Six ways to do the floating button. Each one has the same things in it: turn redlines on or off, show or hide the properties panel (for spacing-only testing), pin, and the shortcuts.</p>
+  <p>Click the button in each box to try it.</p>
+</header>
+<div class="grid" id="grid"></div>
+
+<script>
+const ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h3M4 14h3M9 4v3M14 4v3"/></svg>'
+const I = {
+  panel: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M6 6v7.5"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M10 2l4 4-3 1-2.5 2.5L8 13 3 8l3.5-.5L9 5z"/><path d="M5.5 10.5L2 14"/></svg>',
+  keys: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M4 7h1M7 7h1M10 7h2M5 9.5h6"/></svg>',
+  power: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 2v5"/><path d="M4.5 4.5a5 5 0 1 0 7 0"/></svg>',
+  chev: '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 6.5L5 4l2.5 2.5"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>',
+}
+const K = (...k) => `<span class="keys">${k.map(x => `<kbd>${x}</kbd>`).join('')}</span>`
+const SHORTCUTS = [
+  ['Turn on / off', K('⌥', 'I')],
+  ['Distance to an element', 'hold ' + K('⌥')],
+  ['Nearest neighbours', 'hold ' + K('⌥', '⇧')],
+  ['Pin', K('⌥', 'P')],
+  ['Parent / child', K('[') + K(']')],
+  ['Clear pin', K('Esc')],
+]
+const shortcutRows = () => SHORTCUTS.map(([a, k]) => `<div class="row"><span class="label">${a}</span><span class="muted">${k}</span></div>`).join('')
+const SITE = '<div class="site"><b class="l"></b><b></b><b class="s"></b><b></b><b class="s"></b></div>'
+
+const versions = [
+  ['A. Toggle + shortcuts on hover',
+   'Closest to today. Click turns redlines on and off. Hovering the button shows every shortcut. No panel switch or pin here: those stay keyboard-only.',
+   s => `<button class="fab" data-act="on">${ICON}</button>
+     <div class="tip surface rl" data-show="hover">${shortcutRows()}</div>`],
+  ['B. Toggle + menu above it',
+   'Click turns redlines on. Once it’s on, a small menu opens above the button: the panel switch, pin, and the shortcuts. Click the button again to turn everything off.',
+   s => `<div class="surface rl" data-show="on" style="position:absolute;left:20px;bottom:72px;width:280px;overflow:hidden">
+       <div class="row"><span>Properties panel</span><button class="sw on" data-sw></button></div>
+       <div class="row"><span>Pin</span><span class="muted">${K('⌥', 'P')}</span></div>
+       <div class="band">Shortcuts</div>${shortcutRows()}</div>
+     <button class="fab" data-act="on">${ICON}</button>`],
+  ['C. Expanding toolbar (like Agentation)',
+   'Click the button and it stretches into a small bar of icon buttons: on/off, properties panel, pin, shortcuts. The shortcuts icon opens the full list. The × folds it back into the round button.',
+   s => `<div class="surface rl" data-show="open" style="position:absolute;left:20px;bottom:20px;height:40px;border-radius:20px;display:flex;align-items:center;gap:2px;padding:0 4px">
+       <button class="ibtn" data-tgl title="On / off (⌥ I)">${I.power}</button>
+       <button class="ibtn on" data-tgl title="Properties panel">${I.panel}</button>
+       <button class="ibtn" data-tgl title="Pin (⌥ P)">${I.pin}</button>
+       <button class="ibtn" data-pop title="Shortcuts">${I.keys}</button>
+       <span style="width:1px;height:18px;background:#2A2D35;margin:0 2px"></span>
+       <button class="ibtn" data-act="open" title="Close">${I.x}</button></div>
+     <div class="surface rl" data-show="pop" style="position:absolute;left:20px;bottom:72px;min-width:280px;padding:6px 0"><div class="band" style="margin-top:-6px;border-radius:12px 12px 0 0">Shortcuts</div>${shortcutRows()}</div>
+     <button class="fab" data-act="open" data-hide="open">${ICON}</button>`],
+  ['D. Split button',
+   'One pill, two parts. The left part turns redlines on and off. The small arrow on the right opens the options: the panel switch, pin, and the shortcuts.',
+   s => `<div class="surface rl" data-show="menu" style="position:absolute;left:20px;bottom:72px;width:280px;overflow:hidden">
+       <div class="row"><span>Properties panel</span><button class="sw on" data-sw></button></div>
+       <div class="row"><span>Pin</span><span class="muted">${K('⌥', 'P')}</span></div>
+       <div class="band">Shortcuts</div>${shortcutRows()}</div>
+     <div style="position:absolute;left:20px;bottom:20px;height:40px;display:flex;border-radius:20px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)">
+       <button class="fab" data-act="on" style="position:static;border-radius:20px 0 0 20px;width:44px;box-shadow:none">${ICON}</button>
+       <button class="fab" data-act="menu" style="position:static;border-radius:0 20px 20px 0;width:28px;box-shadow:none;border-left-color:#2A2D35">${I.chev}</button></div>`],
+  ['E. Control card',
+   'Click opens one card with everything: a main on/off switch at the top, then the panel switch and pin, then the shortcuts. Nothing changes until you flip a switch.',
+   s => `<div class="surface rl" data-show="open" style="position:absolute;left:20px;bottom:72px;width:290px;overflow:hidden">
+       <div class="row" style="padding:12px 14px"><span style="color:#fff">redlines</span><button class="sw" data-sw data-master></button></div>
+       <div class="band">Options</div>
+       <div class="row"><span>Properties panel</span><button class="sw on" data-sw></button></div>
+       <div class="row"><span>Pin hovered element</span><span class="muted">${K('⌥', 'P')}</span></div>
+       <div class="band">Shortcuts</div>${shortcutRows()}</div>
+     <button class="fab" data-act="open">${ICON}</button>`],
+  ['F. Stacked mini buttons',
+   'Click the button and three small round buttons fan out above it: properties panel, pin, and shortcuts. The main button stays the on/off switch.',
+   s => `<div data-show="open" style="position:absolute;left:24px;bottom:72px;display:flex;flex-direction:column-reverse;gap:8px">
+       ${[['panel', 'Properties panel', '', true], ['pin', 'Pin', K('⌥', 'P'), false], ['keys', 'Shortcuts', '', false]].map(([ic, name, k, on]) =>
+         `<div style="display:flex;align-items:center;gap:8px"><button class="fab ${on ? 'on' : ''}" data-tgl${ic === 'keys' ? ' data-pop' : ''} style="position:static;width:32px;height:32px">${I[ic]}</button>
+          <span class="surface rl" style="padding:6px 10px;border-radius:6px;font-size:12px;white-space:nowrap">${name} ${k}</span></div>`).join('')}</div>
+     <div class="surface rl" data-show="pop" style="position:absolute;left:180px;bottom:72px;min-width:280px;padding:6px 0"><div class="band" style="margin-top:-6px;border-radius:12px 12px 0 0">Shortcuts</div>${shortcutRows()}</div>
+     <button class="fab" data-act="open">${ICON}</button>`],
+]
+
+const grid = document.getElementById('grid')
+for (const [title, desc, render] of versions) {
+  const card = document.createElement('section')
+  card.className = 'card'
+  card.innerHTML = `<h2>${title}</h2><p>${desc}</p><div class="stage">${SITE}<span class="hint">click the button ↙</span>${render()}</div>`
+  grid.append(card)
+  const stage = card.querySelector('.stage')
+  const state = {}
+  const sync = () => {
+    stage.querySelectorAll('[data-show]').forEach(el => { const k = el.dataset.show; if (k !== 'hover') el.hidden = !state[k] })
+    stage.querySelectorAll('[data-hide]').forEach(el => { el.hidden = !!state[el.dataset.hide] })
+    stage.querySelectorAll('[data-act="on"]').forEach(el => el.classList.toggle('on', !!state.on))
+  }
+  stage.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'); if (a) { state[a.dataset.act] = !state[a.dataset.act]; if (!state.open) state.pop = false }
+    const sw = e.target.closest('[data-sw]'); if (sw) sw.classList.toggle('on')
+    const t = e.target.closest('[data-tgl]'); if (t && !t.hasAttribute('data-pop')) t.classList.toggle('on')
+    if (e.target.closest('[data-pop]')) state.pop = !state.pop
+    sync()
+  })
+  const hov = stage.querySelector('[data-show="hover"]')
+  if (hov) { hov.hidden = true; const f = stage.querySelector('.fab'); f.addEventListener('mouseenter', () => hov.hidden = false); f.addEventListener('mouseleave', () => hov.hidden = true) }
+  sync()
+}
+</script>
+</body>
+</html>

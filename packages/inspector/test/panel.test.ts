@@ -53,6 +53,11 @@ describe('sidesText — padding/margin shorthand', () => {
     expect(sidesText([8, 4, 0, 4])).toBe('8 4 0 4')
     expect(sidesText([23.6, 32, 23.6, 32])).toBe('24 32')
   })
+
+  it('shows the browser\'s stand-in for CSS infinity as "infinity", real big values as they are', () => {
+    expect(sidesText([16777200, 16777200, 16777200, 16777200])).toBe('infinity')
+    expect(sidesText([999, 999, 999, 999])).toBe('999')
+  })
 })
 
 describe('placePanel — where the panel goes', () => {
@@ -78,7 +83,7 @@ describe('placePanel — where the panel goes', () => {
     expect(p.x).toBeGreaterThan(20) // not the bottom-left corner
   })
   it('docks to the bottom-left corner when the element fills the screen', () => {
-    expect(placePanel(R(0, 0, 1440, 900), panel, vp)).toEqual({ x: 20, y: 900 - 124 - 200, docked: true })
+    expect(placePanel(R(0, 0, 1440, 900), panel, vp)).toEqual({ x: 20, y: 900 - 20 - 200, docked: true })
   })
 })
 
@@ -154,7 +159,7 @@ describe('readProperties — what the panel lists', () => {
       'background-color': 'rgb(255, 255, 255)', 'border-top-width': '1px', 'border-top-style': 'solid',
       'border-top-left-radius': '8px', 'border-top-right-radius': '8px', 'border-bottom-right-radius': '8px', 'border-bottom-left-radius': '8px',
     }), R(0, 0, 10, 10))
-    expect(g.map((x) => x.title)).toEqual(['', 'Spacing', 'Typography', 'Appearance'])
+    expect(g.map((x) => x.title)).toEqual(['', 'Typography', 'Spacing', 'Appearance'])
     const labels = (t: string) => g.find((x) => x.title === t)!.rows.map((r) => r.label)
     expect(labels('Spacing')).toEqual(['Padding', 'Margin', 'Gap'])
     expect(labels('Typography')).toEqual(['Font', 'Size', 'Weight', 'Color', 'Letter spacing'])
@@ -179,7 +184,7 @@ describe('readProperties — what the panel lists', () => {
   })
 })
 
-import { createPanel } from '../src/panel'
+import { axesCell, createPanel } from '../src/panel'
 import { createStore, initialState } from '../src/state'
 
 describe('createPanel — hiding the panel', () => {
@@ -211,31 +216,58 @@ describe('createPanel — the panel itself', () => {
     panel.destroy(); h.remove(); host.remove()
   })
 
-  it('marks each margin/padding number with its side; all-zero rows are a single 0 without marks', () => {
+  it('groups margin/padding by direction and leaves out a direction that is 0; an all-zero row is hidden', () => {
     const { host, shadow, panel } = setup()
     const el = document.createElement('div'); el.style.margin = '0 0 6px 0'; document.body.append(el)
     panel.update(el, R(0, 0, 100, 50), true)
     const cell = (label: string) => [...shadow.querySelectorAll('.row')].find((r) => r.querySelector('.label')!.textContent === label)!
-    expect([...cell('Margin').querySelectorAll('.side')].map((s) => `${s.className.replace('side ', '')}:${s.textContent}`)).toEqual(['t:0', 'r:0', 'b:6', 'l:0'])
-    expect(cell('Padding').querySelectorAll('.side').length).toBe(0)
-    expect(cell('Padding').querySelector('.value')!.textContent).toBe('0')
+    expect([...cell('Margin').querySelectorAll('.axis')].map((a) => a.textContent)).toEqual(['6']) // bottom only
+    expect(cell('Margin').querySelectorAll('path')[1].getAttribute('d')).toMatch(/^M14 13.5/) // box + bottom bar
+    expect(cell('Padding')).toBeUndefined()
     panel.destroy(); el.remove(); host.remove()
   })
 
-  it('puts each shadow on its own line', () => {
+  it('hides the whole Spacing section when padding and margin are both 0', () => {
+    const { host, shadow, panel } = setup()
+    const el = document.createElement('span'); el.textContent = 'Hi'; document.body.append(el)
+    panel.update(el, R(0, 0, 100, 20), true)
+    expect([...shadow.querySelectorAll('.band')].map((b) => b.textContent)).not.toContain('Spacing')
+    expect(shadow.querySelectorAll('.band').length).toBe(0) // only Typography left, so no title
+    panel.destroy(); el.remove(); host.remove()
+  })
+
+  it('two different names in one direction get one line each, under one icon', () => {
+    const d = document.createElement('div')
+    d.innerHTML = axesCell([24, 0, 16, 0], ['space-6', null, 'space-4', null], 'Padding')
+    expect(d.querySelectorAll('.axis svg').length).toBe(1)
+    expect([...d.querySelectorAll('.side')].map((x) => x.textContent)).toEqual(['space-6(24)', 'space-4(16)'])
+  })
+
+  it('shows both directions when both have space: top & bottom first, then left & right', () => {
+    const { host, shadow, panel } = setup()
+    const el = document.createElement('div'); el.style.padding = '8px 16px 24px 0'; document.body.append(el)
+    panel.update(el, R(0, 0, 100, 50), true)
+    const row = [...shadow.querySelectorAll('.row')].find((r) => r.querySelector('.label')!.textContent === 'Padding')!
+    expect([...row.querySelectorAll('.axis')].map((a) => a.textContent)).toEqual(['8, 24', '16']) // right only
+    panel.destroy(); el.remove(); host.remove()
+  })
+
+  it('a shadow with several layers lists every layer in the panel, no hover needed', () => {
     const { host, shadow, panel } = setup()
     const el = document.createElement('div'); el.style.boxShadow = 'rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px'; document.body.append(el)
     panel.update(el, R(0, 0, 100, 50), true)
-    const v = [...shadow.querySelectorAll('.row')].find((r) => r.querySelector('.label')!.textContent === 'Shadow')!.querySelector('.value') as HTMLElement
-    expect([...v.querySelectorAll('.shadow-line')].map((l) => l.textContent)).toEqual(['#0000001A 0px 1px 3px 0px,', '#0000001A 0px 1px 2px -1px'])
+    const table = shadow.querySelector('.layers') as HTMLElement
+    expect([...table.querySelectorAll('tr')].map((r) => [...r.children].map((c) => c.textContent).join(' '))).toEqual([
+      'X Y Blur Spread Color', '0 1 3 0 #000000 10%', '0 1 2 -1 #000000 10%',
+    ])
     panel.destroy(); el.remove(); host.remove()
   })
 
   it('is read-only: clicking a value copies nothing', () => {
     const { host, shadow, panel } = setup()
-    const el = document.createElement('div'); document.body.append(el)
+    const el = document.createElement('div'); el.style.padding = '8px'; document.body.append(el)
     panel.update(el, R(0, 0, 100, 50), true)
-    const v = shadow.querySelector('.value') as HTMLElement
+    const v = shadow.querySelector('.row > :last-child') as HTMLElement
     const before = v.textContent
     v.click()
     expect(v.textContent).toBe(before) // no "Copied"
@@ -252,3 +284,48 @@ describe('createPanel — the panel itself', () => {
     panel.destroy(); el.remove(); host.remove()
   })
 })
+
+describe('panel rows carry the design token', () => {
+  it('adds the token to a row; all sides must share it; zeros never get one', () => {
+    const el = document.createElement('div')
+    const tok: Record<string, string> = { 'background-color': 'surface', 'padding-top': 'space-6', 'padding-right': 'space-6', 'padding-bottom': 'space-6', 'padding-left': 'space-4', 'margin-top': 'space-1' }
+    const g = readProperties(el, fakeStyle({ 'background-color': 'rgb(255, 255, 255)', 'padding-top': '24px', 'padding-right': '24px', 'padding-bottom': '24px', 'padding-left': '16px' }), R(0, 0, 10, 10), (p) => tok[p] ?? null)
+    const byLabel = Object.fromEntries(g.flatMap((x) => x.rows.map((r) => [r.label, r])))
+    expect(byLabel.Background.token).toBe('surface')
+    expect(byLabel.Padding.token).toBeUndefined() // sides use different tokens
+    expect(byLabel.Margin.token).toBeUndefined() // margin is 0
+  })
+})
+
+describe('padding and margin names', () => {
+  const sidesStyle = (t: number, r: number, b: number, l: number) => fakeStyle({ 'padding-top': `${t}px`, 'padding-right': `${r}px`, 'padding-bottom': `${b}px`, 'padding-left': `${l}px` })
+  const padding = (style: CSSStyleDeclaration, names: Record<string, string>) =>
+    readProperties(document.createElement('div'), style, R(0, 0, 10, 10), (p) => names[p] ?? null).flatMap((g) => g.rows).find((r) => r.label === 'Padding')!
+
+  it('one shared name and value: a single "p-6 (24)"', () => {
+    const r = padding(sidesStyle(24, 24, 24, 24), { 'padding-top': 'p-6', 'padding-right': 'p-6', 'padding-bottom': 'p-6', 'padding-left': 'p-6' })
+    expect(r).toMatchObject({ value: '24', token: 'p-6' })
+    expect(r.sides).toBeUndefined()
+  })
+
+  it('names that differ: the numbers, plus the name of each side', () => {
+    const r = padding(sidesStyle(24, 32, 24, 32), { 'padding-top': 'py-6', 'padding-bottom': 'py-6', 'padding-right': 'px-8', 'padding-left': 'px-8' })
+    expect(r.sides).toEqual([24, 32, 24, 32])
+    expect(r.sideNames).toEqual(['py-6', 'px-8', 'py-6', 'px-8'])
+  })
+
+  it('a side with no name is null', () => {
+    const r = padding(sidesStyle(24, 0, 16, 0), { 'padding-top': 'space-6', 'padding-bottom': 'space-4' })
+    expect(r.sideNames).toEqual(['space-6', null, 'space-4', null])
+  })
+})
+
+describe('colour opacity', () => {
+  it('shows "#71717A 80%" instead of the 8-digit hex', async () => {
+    const { withOpacity } = await import('../src/format')
+    expect(withOpacity('#71717ACC')).toBe('#71717A 80%')
+    expect(withOpacity('#0000001A')).toBe('#000000 10%')
+    expect(withOpacity('#18181B')).toBe('#18181B')
+  })
+})
+

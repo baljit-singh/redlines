@@ -10,7 +10,7 @@ import { hasOwnText } from './textbox'
  * `note`: plain-words name shown beside the element's tag ("Heading 3").
  * `sides`: margin/padding as [top, right, bottom, left], only when not all 0.
  */
-export type Row = { label: string; value: string; note?: string; sides?: number[] }
+export type Row = { label: string; value: string; note?: string; sides?: number[]; token?: string; sideNames?: (string | null)[] }
 export type Group = { title: string; rows: Row[] }
 
 const hex2 = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0').toUpperCase()
@@ -114,9 +114,20 @@ const platform = (): Platform => {
 
 const px = (v: string) => Math.round(parseFloat(v) || 0)
 
+/** "#71717ACC" → "#71717A 80%", like Figma's colour + opacity. Solid colours stay "#71717A". */
+export function withOpacity(hex: string): string {
+  const m = /^(#[0-9A-F]{6})([0-9A-F]{2})$/.exec(hex)
+  if (!m) return hex
+  return `${m[1]} ${Math.round((parseInt(m[2], 16) / 255) * 100)}%`
+}
+
 /** [top, right, bottom, left] → the shortest CSS-style text: "16", "24 32", or "8 4 0 4". */
+// CSS "infinity" (e.g. Tailwind's rounded-full: calc(infinity * 1px)) comes back from the
+// browser as its largest size (16777200px in Chrome). Anything this big can only be that.
+const INFINITY_PX = 1e7
+
 export function sidesText(s: number[]): string {
-  const [t, r, b, l] = s.map((n) => Math.round(n))
+  const [t, r, b, l] = s.map((n) => (n >= INFINITY_PX ? 'infinity' : `${Math.round(n)}`))
   if (t === r && r === b && b === l) return `${t}`
   if (t === b && r === l) return `${t} ${r}`
   return `${t} ${r} ${b} ${l}`
@@ -146,7 +157,11 @@ function elementRow(el: Element): Row {
   return note ? { label: 'Element', value: tag, note } : { label: 'Element', value: tag }
 }
 
-export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rect): Group[] {
+/**
+ * tokenOf(prop): the name the code used for that CSS property (a Tailwind class
+ * on Tailwind sites, else a design token), or null.
+ */
+export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rect, tokenOf?: (prop: string) => string | null): Group[] {
   const v = (p: string) => cs.getPropertyValue(p).trim()
   const display = v('display')
   const groups: Group[] = []
@@ -155,15 +170,47 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rec
     if (real.length) groups.push({ title, rows: real })
   }
   const row = (label: string, value: string | null): Row | null => (value === null ? null : { label, value })
+  // One token for a row: every property behind it must use the same token, else none.
+  const same = (...props: string[]) => {
+    if (!tokenOf) return undefined
+    const t = props.map((p) => tokenOf(p))
+    return t[0] && t.every((x) => x === t[0]) ? t[0] : undefined
+  }
+  const withToken = (r: Row | null, token: string | undefined): Row | null => (r && token && r.value !== '0' ? { ...r, token } : r)
+  const SIDES = ['top', 'right', 'bottom', 'left']
+  /** Padding/margin: one shared name and value → "p-6 (24)". Otherwise the name of each side, as sideNames. */
+  const sidesNamed = (label: string, prop: string): Row => {
+    const r = sidesRow(label, sides(prop))
+    if (!tokenOf || r.value === '0') return r
+    const names = SIDES.map((x) => tokenOf(`${prop}-${x}`))
+    if (!names.some(Boolean)) return r
+    const vals = r.sides!
+    if (names.every((n) => n && n === names[0])) {
+      if (vals.every((v) => v === vals[0])) return { label, value: `${vals[0]}`, token: names[0]! }
+    }
+    return { ...r, sideNames: names } // [top, right, bottom, left]
+  }
 
   add('', [
     elementRow(el),
     // Size isn't listed here: the blue label next to the element already shows it.
   ])
 
-  // Order = how often each value is off when comparing a page to Figma:
-  // Spacing, Typography, Appearance. (No Layout section: it answers "how is
+  // Section order:
+  // Typography, Spacing, Appearance. (No Layout section: it answers "how is
   // it built?", not "does it match the design?". Gap stays in Spacing.)
+  // Typography only for elements that hold text, like Figma's text layers.
+  if (hasOwnText(el)) {
+    const ls = v('letter-spacing')
+    add('Typography', [
+      withToken(row('Font', resolveFont(v('font-family'), fontAvailable, platform())), same('font-family')),
+      withToken(row('Size', `${px(v('font-size'))}`), same('font-size')),
+      withToken(row('Weight', v('font-weight')), same('font-weight')),
+      withToken(row('Color', withOpacity(toHex(v('color')))), same('color')),
+      withToken(row('Letter spacing', ls === 'normal' || parseFloat(ls) === 0 ? null : `${Math.round(parseFloat(ls) * 100) / 100}`), same('letter-spacing')),
+    ])
+  }
+
   const flexOrGrid = /flex|grid/.test(display)
   const gapVal = (g: string) => (g === 'normal' ? 0 : px(g))
   const rg = gapVal(v('row-gap'))
@@ -171,22 +218,10 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rec
   const gap = rg === cg ? `${rg}` : `${rg} ${cg}`
   const sides = (prop: string) => ['top', 'right', 'bottom', 'left'].map((s) => parseFloat(v(`${prop}-${s}`)) || 0)
   add('Spacing', [
-    sidesRow('Padding', sides('padding')),
-    sidesRow('Margin', sides('margin')),
-    row('Gap', !flexOrGrid || gap === '0' ? null : gap), // space between children (Figma auto-layout gap)
+    sidesNamed('Padding', 'padding'),
+    sidesNamed('Margin', 'margin'),
+    withToken(row('Gap', !flexOrGrid || gap === '0' ? null : gap), same('row-gap', 'column-gap')), // space between children (Figma auto-layout gap)
   ])
-
-  // Typography only for elements that hold text, like Figma's text layers.
-  if (hasOwnText(el)) {
-    const ls = v('letter-spacing')
-    add('Typography', [
-      row('Font', resolveFont(v('font-family'), fontAvailable, platform())),
-      row('Size', `${px(v('font-size'))}`),
-      row('Weight', v('font-weight')),
-      row('Color', toHex(v('color'))),
-      row('Letter spacing', ls === 'normal' || parseFloat(ls) === 0 ? null : `${Math.round(parseFloat(ls) * 100) / 100}`),
-    ])
-  }
 
   const bw = px(v('border-top-width'))
   const bs = v('border-top-style')
@@ -196,11 +231,11 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rec
   const shadow = v('box-shadow') === 'none' ? '' : colorsToHex(v('box-shadow')).split(/,\s*(?=#)/).filter((l) => !/#[0-9A-F]{6}00\b/.test(l)).join(', ')
   const opacity = parseFloat(v('opacity'))
   add('Appearance', [
-    row('Background', /^#[0-9A-F]{6}00$/.test(bg) || v('background-color') === 'transparent' ? null : bg),
-    row('Radius', radii.every((n) => Math.round(n) === 0) ? null : sidesText(radii)),
-    row('Border', bw === 0 || bs === 'none' ? null : `${bw} ${bs} ${toHex(v('border-top-color'))}`),
-    row('Shadow', shadow === '' ? null : shadow),
-    row('Opacity', isNaN(opacity) || opacity === 1 ? null : `${Math.round(opacity * 100)}%`),
+    withToken(row('Background', /^#[0-9A-F]{6}00$/.test(bg) || v('background-color') === 'transparent' ? null : withOpacity(bg)), same('background-color')),
+    withToken(row('Radius', radii.every((n) => Math.round(n) === 0) ? null : sidesText(radii)), same(...['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => `border-${c}-radius`))),
+    row('Border', bw === 0 || bs === 'none' ? null : `${bw} ${bs} ${withOpacity(toHex(v('border-top-color')))}`),
+    withToken(row('Shadow', shadow === '' ? null : shadow), same('box-shadow')),
+    withToken(row('Opacity', isNaN(opacity) || opacity === 1 ? null : `${Math.round(opacity * 100)}%`), same('opacity')),
   ])
 
   return groups

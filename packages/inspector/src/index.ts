@@ -2,6 +2,7 @@ import { shouldRun } from './guard'
 import type { Shortcuts } from './keys'
 import { listenToKeys } from './listen'
 import { createHover } from './hover'
+import { recall } from './memory'
 import { DEFAULT_IGNORE } from './picker'
 import { createRoot } from './root'
 import { createStore, initialState } from './state'
@@ -25,11 +26,11 @@ export function initInspector(options: InspectorOptions = {}): Inspector {
   // Safety switch: on a real website, do nothing at all.
   if (!shouldRun(location.hostname, options)) return { destroy() {} }
 
-  const store = createStore(initialState())
+  const store = createStore({ ...initialState(), showPanel: recall().panel !== false })
   const root = createRoot()
-  const toggle = createToggle(root.shadow, store)
   const stopKeys = listenToKeys(store, options.shortcuts)
   const hover = createHover(root, store, [...DEFAULT_IGNORE, ...(options.ignore ?? [])])
+  const toggle = createToggle(root.shadow, store, options.shortcuts) // after hover: the button is drawn over the panel
 
   return {
     destroy() {

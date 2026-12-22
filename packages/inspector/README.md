@@ -81,11 +81,12 @@ To remove it again: `const inspector = initInspector(); inspector.destroy()`.
 
 | Key | Action |
 |---|---|
-| **Option + I** (or the button, bottom-left) | Inspector on / off |
+| **Option + I** (or the round button, bottom-right) | Inspector on / off. While it's on, the button widens into a bar: Styles (properties panel on/off, remembered), Shortcuts, and × to turn off |
 | Hover | Outline, size, padding (green) and margin (orange), properties panel |
 | **[** / **]** | Select parent / go back to child |
 | Hold **Option** | Distances to the container (sides that are 0 are hidden) |
 | Hold **Option + Shift** | Distances to the nearest neighbour on each side (e.g. card to card). Release Shift to go back to the container |
+| **Option + S** | Styles (properties panel) on / off, same as the Styles button. Remembered |
 | **Option + P** | Pin the hovered element (purple). Again on the pinned element: unpin. On another element: move the pin there |
 | Pin, then hover another element | Distance between the two — no need to hold Option. The panel hides while something is pinned |
 | **Esc** | Unpin |
@@ -93,6 +94,11 @@ To remove it again: `const inspector = initInspector(); inspector.destroy()`.
 - Keys are ignored while you type in a text field, and the panel hides while you type (e.g. in Agentation's comment box).
 - **Esc** only belongs to the inspector while something is pinned, so your site's modals still close.
 - All numbers are in pixels (like Figma). Sizes written in `rem`, `em` or `%` are shown as the pixels the browser actually draws.
+
+## The button
+
+- It sits in the bottom-right corner. Drag it anywhere; it stays there after a refresh.
+- **With Agentation installed**, it sits just above Agentation's button and follows it when you drag Agentation. Drag redlines away and the two are separate; drop it back near Agentation and it follows again.
 
 ## Options
 

@@ -8,11 +8,12 @@ import type { State } from './state'
  * Keys are matched by PHYSICAL key (event.code, e.g. "KeyI"), never by the
  * typed character: on a Mac, Option + I types "ˆ".
  */
-export type Action = 'toggle' | 'pin' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | 'shiftDown' | 'shiftUp' | null
+export type Action = 'toggle' | 'pin' | 'styles' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | 'shiftDown' | 'shiftUp' | null
 
 export type Shortcuts = {
   toggle: string // pressed together with Option
   pin: string // pressed together with Option
+  styles: string // pressed together with Option
   parent: string
   child: string
   clear: string
@@ -21,6 +22,7 @@ export type Shortcuts = {
 export const DEFAULT_SHORTCUTS: Shortcuts = {
   toggle: 'KeyI',
   pin: 'KeyP',
+  styles: 'KeyS',
   parent: 'BracketLeft',
   child: 'BracketRight',
   clear: 'Escape',
@@ -65,6 +67,8 @@ export function keyAction(e: KeyInput, s: State, custom: Partial<Shortcuts> = {}
 
   // Pin is Option + P: P for Pin, and plain P/S stay free for Agentation.
   if (e.altKey && e.code === keys.pin) return { action: 'pin', consume: true }
+  // Styles is Option + S: shows or hides the properties panel.
+  if (e.altKey && e.code === keys.styles) return { action: 'styles', consume: true }
   if (e.altKey) return NOTHING // don't steal other Option + letter combos
   if (e.code === keys.parent) return { action: 'parent', consume: true }
   if (e.code === keys.child) return { action: 'child', consume: true }
@@ -79,6 +83,16 @@ export function isTypingTarget(t: EventTarget | null): boolean {
 }
 
 /** The element that really has focus, looking inside shadow roots (other tools' sealed boxes). */
+/**
+ * Agentation's comment box is open. It stays open even when the click moves the
+ * keyboard cursor out of its text field, so "is someone typing?" isn't enough.
+ * Its popup lives inside Agentation's own Shadow DOM (or the page, in other versions).
+ */
+export function commentBoxOpen(doc: Document = document): boolean {
+  const sel = '[data-annotation-popup]'
+  return !!(doc.querySelector(sel) || doc.querySelector('agentation-toolbar')?.shadowRoot?.querySelector(sel))
+}
+
 export function deepActiveElement(): Element | null {
   let el = document.activeElement
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement

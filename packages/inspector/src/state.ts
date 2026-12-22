@@ -10,6 +10,8 @@ export type State = {
   altHeld: boolean // Option key held down
   shiftHeld: boolean // Shift held: with Option, measure to the nearest neighbour
   panelHover: boolean // mouse is over our properties panel
+  buttonHover: boolean // mouse is over our button or its menu
+  showPanel: boolean // the properties panel is switched on (remembered after a refresh)
   depth: number // how many steps up from the hovered element ([ and ])
 }
 
@@ -20,8 +22,14 @@ export const initialState = (): State => ({
   altHeld: false,
   shiftHeld: false,
   panelHover: false,
+  buttonHover: false,
+  showPanel: true,
   depth: 0,
 })
+
+/** Turning on or off. Off forgets everything except the panel choice (and where the mouse is), so it starts clean next time. */
+export const toggled = (s: State): Partial<State> =>
+  s.active ? { ...initialState(), showPanel: s.showPanel, buttonHover: s.buttonHover } : { active: true }
 
 export type Store = {
   get(): State

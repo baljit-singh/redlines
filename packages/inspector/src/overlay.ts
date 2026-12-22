@@ -1,3 +1,4 @@
+import { LAYER } from './root'
 import { boxRect, type Line, type Rect } from './geometry'
 import { measurementFor } from './measurement'
 import type { State } from './state'
@@ -44,6 +45,7 @@ export function tintRects(b: Rect, pad0: Sides, mar0: Sides, border0: Sides, sx 
 
 const CSS = `
   .layer, .layer * { position: fixed; pointer-events: none; box-sizing: border-box; }
+  .layer { z-index: ${LAYER.outlines}; }
   .outline { border: 1px solid ${COLORS.outline}; }
   .text { border: 1px dashed ${COLORS.text}; }
   .pad { background: ${COLORS.padding}; }

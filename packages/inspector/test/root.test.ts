@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { createRoot } from '../src/root'
+import { createRoot, LAYER } from '../src/root'
 import { createStore, initialState } from '../src/state'
-import { createToggle } from '../src/toggle'
+
+it('is marked so Agentation treats us as a tool, not as part of the page', () => {
+  const root = createRoot()
+  expect(root.host.hasAttribute('data-feedback-toolbar')).toBe(true)
+  root.destroy()
+})
 
 describe('createRoot', () => {
   it('lives outside <body>, so site rules like "body > *:last-child" never change', () => {
@@ -28,6 +33,23 @@ describe('createRoot', () => {
   })
 })
 
+describe('layers', () => {
+  it('shares the page layers with Agentation while it is there, and goes back on top when it is gone', () => {
+    const root = createRoot()
+    const agentation = document.createElement('agentation-toolbar'); document.body.append(agentation)
+    root.layerFor(document.body)
+    expect(root.host.style.display).toBe('contents')
+    agentation.remove(); root.layerFor(document.body)
+    expect(root.host.style.display).toBe('block')
+    root.destroy()
+  })
+  it('outlines behind the markers (99998); panel and button in front of them, behind the toolbar (100000)', () => {
+    expect(LAYER.outlines).toBeLessThan(99994)
+    expect(LAYER.panels).toBeGreaterThan(99998)
+    expect(LAYER.panels).toBeLessThan(100000)
+  })
+})
+
 describe('createStore', () => {
   it('updates state and tells subscribers', () => {
     const store = createStore(initialState())
@@ -36,19 +58,5 @@ describe('createStore', () => {
     store.set({ active: true })
     expect(store.get().active).toBe(true)
     expect(seen).toEqual([true])
-  })
-})
-
-describe('createToggle', () => {
-  it('clicking the button turns the inspector on and off', () => {
-    const root = createRoot()
-    const store = createStore(initialState())
-    createToggle(root.shadow, store)
-    const button = root.shadow.querySelector('button')!
-    button.click()
-    expect(store.get().active).toBe(true)
-    button.click()
-    expect(store.get().active).toBe(false)
-    root.destroy()
   })
 })

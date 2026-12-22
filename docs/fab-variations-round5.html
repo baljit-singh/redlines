@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>redlines button, round 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --red: #F24822; --ink: #18181B; --mono: "Geist Mono", ui-monospace, Menlo, monospace; --ease: cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Geist", -apple-system, sans-serif; color: var(--ink); background: #ECEDEF; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #0D99FF; outline-offset: 2px; }
+  header, section { width: min(1040px, calc(100% - 48px)); margin: 0 auto; }
+  header { padding: 40px 0 8px; } h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.02em; }
+  header p { margin: 0 0 6px; color: #52525B; max-width: 68ch; }
+  section { padding: 36px 0 12px; }
+  section h2 { font-size: 19px; line-height: 1.3; margin: 0 0 4px; letter-spacing: -.01em; }
+  section > p { margin: 0 0 14px; color: #52525B; max-width: 78ch; }
+  .try { font-size: 13px; color: #52525B; margin: 10px 0 0; }
+
+  /* The fake page being inspected */
+  .stage { position: relative; height: 540px; background: #fff; border-radius: 10px; overflow: hidden; user-select: none; -webkit-user-select: none; isolation: isolate; }
+  .site { position: absolute; inset: 0; padding: 22px 56px; cursor: default; }
+  .nav { display: flex; align-items: center; gap: 24px; font-size: 14px; color: #52525B; }
+  .nav b { color: var(--ink); margin-right: auto; font-size: 16px; }
+  .hero { margin: 44px 0 34px; }
+  .hero h3 { font-size: 38px; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 12px; width: fit-content; }
+  .hero p { margin: 0 0 20px; color: #52525B; width: fit-content; }
+  .btns { display: flex; gap: 12px; width: fit-content; }
+  .btns span { padding: 10px 18px; border-radius: 8px; font-weight: 500; background: #0F766E; color: #fff; }
+  .btns span + span { background: #F1F2F4; color: var(--ink); }
+  .cards { display: flex; gap: 20px; } .cards > div { flex: 1; padding: 18px; border-radius: 10px; background: #F1F5F4; }
+  .cards h4 { margin: 0 0 4px; font-size: 15px; } .cards p { margin: 0; font-size: 13px; color: #52525B; }
+
+  /* What redlines draws */
+  .draw, .draw * { pointer-events: none; } .draw { position: absolute; inset: 0; z-index: 2; }
+  .box { position: absolute; outline: 1px solid #0D99FF; } .box.pin { outline: 2px solid #9747FF; } .box.ref { outline: 1px dashed var(--red); }
+  .size, .num { position: absolute; font: 600 11px/18px var(--mono); color: #fff; padding: 0 5px; border-radius: 3px; white-space: nowrap; background: #0D99FF; transform: translateX(-50%); }
+  .num { background: var(--red); transform: translate(-50%, -50%); }
+  .ln { position: absolute; background: var(--red); }
+  .props { position: absolute; width: 226px; background: #121214; color: #E4E4E7; border-radius: 10px; font: 12px/1 var(--mono); padding: 5px 0; }
+  .props div { display: flex; padding: 8px 12px; } .props span { width: 88px; color: #8B8B94; }
+  .ctl { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .ctl button, .ctl .hit { pointer-events: auto; }
+
+  /* ---- shared by every variation ---- */
+  .c { --bg: #18181B; --fg: #F4F4F5; --dim: #A1A1AA; --line: #303036; --hi: #2A2A2F; --key: #2E2E34; --off: #52525B; --on: #2563EB; font-size: 13px; line-height: 1.35; color: var(--fg); }
+  .c.lt { --bg: #fff; --fg: #18181B; --dim: #62626B; --line: #E7E7EA; --hi: #F1F2F4; --key: #ECEDEF; --off: #B4B5BC; --on: var(--red); }
+  .c .sf { background: var(--bg); box-shadow: 0 0 0 1px rgba(0,0,0,.09), 0 8px 24px -4px rgba(0,0,0,.22); }
+  .c svg { display: block; flex: none; }
+  .dock { position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; }
+  .pop { position: absolute; left: 20px; bottom: 72px; width: 290px; border-radius: 14px; overflow: hidden; pointer-events: auto; opacity: 0; visibility: hidden; transform: translateY(6px) scale(.98); transform-origin: 20px 100%; transition: opacity .14s, transform .2s var(--ease), visibility .14s; }
+  .c[data-open=menu] .pop.menu, .c[data-open=set] .pop.set { opacity: 1; visibility: visible; transform: none; }
+  .hd { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 8px 0 16px; font-weight: 500; border-bottom: 1px solid var(--line); }
+  .ib { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--dim); } .ib:hover { background: var(--hi); color: var(--fg); }
+  .swrow { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 16px; text-align: left; } .swrow > span:first-child { flex: 1; } .swrow:hover { background: var(--hi); }
+  .c small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; }
+  .sw { width: 32px; height: 18px; border-radius: 9px; background: var(--off); position: relative; flex: none; transition: background .16s; } .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .18s var(--ease); }
+  [aria-checked=true] > .sw { background: var(--on); } [aria-checked=true] > .sw::after { transform: translateX(14px); }
+  .ks { padding: 12px 16px 14px; border-top: 1px solid var(--line); } .ks.bare { border: 0; } .ks h5 { margin: 0 0 6px; font-size: 13px; font-weight: 500; }
+  .ks div { display: flex; align-items: center; min-height: 28px; color: var(--dim); } .ks div > :first-child { flex: 1; }
+  .ks kbd { font: 500 11px/20px var(--mono); min-width: 20px; padding: 0 5px; text-align: center; border-radius: 5px; background: var(--key); color: var(--fg); margin-left: 4px; }
+  .fab { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--fg); transition: background .15s, color .15s; }
+  .c[data-on="1"] .fab { background: var(--on); color: #fff; }
+  .kind { font-size: 22px; line-height: 1.3; letter-spacing: -.015em; margin: 28px 0 0; padding-top: 28px; border-top: 1px solid #CFD0D5; } .kind + p { margin-bottom: 0 !important; }
+
+  /* A1 menu list */
+  .opt { display: flex; align-items: center; width: 100%; padding: 9px 16px; text-align: left; gap: 10px; } .opt:hover { background: var(--hi); } .opt > span:first-child { flex: 1; }
+  .opt .tick { opacity: 0; } .opt[aria-checked=true] .tick { opacity: 1; } .menu .sep { height: 1px; background: var(--line); margin: 6px 0; }
+  .pg { display: none; padding: 6px 0; } .c[data-page=main] .pg.main, .c[data-page=keys] .pg.keys { display: block; } .pg.keys { padding-top: 0; } .hd.bk { justify-content: flex-start; gap: 4px; padding-left: 8px; }
+  /* A2 pictures */
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; } .pic { text-align: left; padding: 8px 8px 9px; border-radius: 10px; color: var(--dim); font-weight: 500; } .pic:hover { background: var(--hi); } .pic[aria-checked=true] { background: #FFEDE8; color: var(--fg); }
+  .pic svg { width: 100%; height: auto; margin-bottom: 7px; }
+  .line { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 16px; border-top: 1px solid var(--line); text-align: left; } .line:hover { background: var(--hi); }
+  .line .chev { transition: transform .2s var(--ease); } .c[data-page=keys] .line .chev { transform: rotate(90deg); }
+  .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .24s var(--ease); } .fold > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .24s; } .c[data-page=keys] .fold { grid-template-rows: 1fr; } .c[data-page=keys] .fold > div { visibility: visible; } .fold .ks { padding-top: 0; }
+  .c[data-on="0"] .whenon { display: none; }
+  /* A4 opens into a bar */
+  .seg { display: flex; align-items: center; height: 40px; border-radius: 12px; padding: 4px; gap: 2px; } .seg .t { height: 32px; padding: 0 12px; border-radius: 8px; font-weight: 500; color: var(--dim); white-space: nowrap; } .seg .t:hover { background: var(--hi); color: var(--fg); } .seg .t[aria-checked=true] { background: var(--on); color: #fff; }
+  .barwrap { display: none; } .c[data-open=menu] .barwrap, .c[data-open=set] .barwrap { display: flex; animation: grow .24s var(--ease); transform-origin: 0 50%; } .c.bar[data-open=menu] .fab, .c.bar[data-open=set] .fab { display: none; }
+  @keyframes grow { from { clip-path: inset(0 85% 0 0 round 20px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+
+  /* B toggle bars */
+  .tb { display: flex; align-items: center; height: 40px; border-radius: 20px; } .tb .main { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px 0 16px; font-weight: 500; border-radius: 20px; } .tb .gear { margin-right: 5px; border-radius: 50%; } .c[data-open=set] .gear { background: var(--hi); color: var(--fg); }
+  /* B2 one card */
+  .card2 { position: absolute; left: 20px; bottom: 20px; width: 196px; border-radius: 12px; overflow: hidden; transition: width .28s var(--ease); pointer-events: auto; } .c[data-open=set] .card2 { width: 290px; }
+  .card2 .grow { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s var(--ease); } .c[data-open=set] .card2 .grow { grid-template-rows: 1fr; } .card2 .grow > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .28s; } .c[data-open=set] .card2 .grow > div { visibility: visible; } .card2 .in { width: 290px; border-bottom: 1px solid var(--line); }
+  .card2 .ft { display: flex; align-items: center; height: 44px; } .card2 .main { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 12px 0 16px; font-weight: 500; } .card2 .gear { margin-right: 7px; }
+  /* B3 big switch */
+  .big { position: relative; width: 132px; height: 40px; border-radius: 20px; font-weight: 500; transition: background .2s; } .big .knob { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; transition: transform .28s var(--ease); } .big .nm { position: absolute; left: 46px; top: 0; line-height: 40px; transition: transform .28s var(--ease); }
+  .c[data-on="1"] .big { background: var(--on); color: #fff; } .c[data-on="1"] .big .knob { transform: translateX(92px); background: #fff; color: var(--on); } .c[data-on="1"] .big .nm { transform: translateX(-28px); }
+  .round { width: 40px; height: 40px; border-radius: 50%; margin-left: 8px; display: grid; place-items: center; color: var(--dim); } .round:hover { color: var(--fg); }
+  /* B4 gear only when on */
+  .late { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .26s var(--ease); } .late > span { overflow: hidden; min-width: 0; visibility: hidden; transition: visibility .26s; } .c[data-on="1"] .late { grid-template-columns: 1fr; } .c[data-on="1"] .late > span { visibility: visible; } .late .ib { margin: 0 5px 0 1px; border-radius: 50%; }
+  .quiet .main { padding-right: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>redlines button, round 5</h1>
+  <p>Two types, four variations each. The contents are the same everywhere: turn on or off, choose spacing only or spacing plus properties, and see the shortcuts.</p>
+  <p>The pages respond. Turn one on, hover things, and hold ⌥ or ⌥ ⇧ with your mouse over that page. Click the page or press Esc to close an open menu.</p>
+</header>
+<main></main>
+
+<script>
+const SITE = `<div class="nav" data-n="nav"><b data-n="b">Northwind</b><span data-n="a">Product</span><span data-n="a">Pricing</span><span data-n="a">Docs</span></div>
+  <div class="hero" data-n="header"><h3 data-n="h1">Ship pages that match</h3><p data-n="p">Everything your team needs to launch on time.</p>
+  <div class="btns" data-n="div"><span data-n="button">Get started</span><span data-n="button">Read the docs</span></div></div>
+  <div class="cards" data-n="section"><div data-n="div"><h4 data-n="h3">Plan</h4><p data-n="p">See what is next.</p></div><div data-n="div"><h4 data-n="h3">Build</h4><p data-n="p">Work in one place.</p></div><div data-n="div"><h4 data-n="h3">Launch</h4><p data-n="p">Go live with one click.</p></div></div>`
+const LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h3M4 14h3M9 4v3M14 4v3"/></svg>'
+const ic = (d, w = 16) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const GEAR = ic('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>')
+const X = ic('<path d="M6 6l12 12M18 6L6 18"/>'), BACK = ic('<path d="M15 5l-7 7 7 7"/>'), TICK = ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), CHEV = `<span class="chev">${ic('<path d="M9 5l7 7-7 7"/>', 14)}</span>`
+const KEYS = [['Turn on or off', '<kbd>⌥</kbd><kbd>I</kbd>'], ['Space to container', 'hold <kbd>⌥</kbd>'], ['Space to neighbours', 'hold <kbd>⌥</kbd><kbd>⇧</kbd>'], ['Pin an element', '<kbd>⌥</kbd><kbd>P</kbd>'], ['Parent or child', '<kbd>[</kbd><kbd>]</kbd>'], ['Unpin', '<kbd>Esc</kbd>']]
+const keys = (title = true, c = '') => `<div class="ks ${c}">${title ? '<h5>Shortcuts</h5>' : ''}${KEYS.map(([a, b]) => `<div><span>${a}</span>${b}</div>`).join('')}</div>`
+// data-a = what a click does; data-p = the state shown as checked
+const panelSw = `<button class="swrow" role="switch" data-a="styles" data-p="styles"><span>Properties panel<small>Turn off to see spacing only</small></span><span class="sw"></span></button>`
+const head = t => `<div class="hd">${t}<button class="ib" data-a="close" aria-label="Close">${X}</button></div>`
+const settings = `<div class="pop set sf">${head('Settings')}${panelSw}${keys()}</div>`
+const gear = (c = 'ib gear') => `<button class="${c}" data-a="gear" aria-label="Settings">${GEAR}</button>`
+const fab = (a = 'menu') => `<button class="fab sf" data-a="${a}" aria-label="redlines">${LOGO}</button>`
+const opt = (m, t) => `<button class="opt" role="radio" data-a="${m}" data-p="${m}"><span>${t}</span><i class="tick">${TICK}</i></button>`
+const thumb = p => `<svg viewBox="0 0 120 76" aria-hidden="true"><rect x=".5" y=".5" width="119" height="75" rx="7" fill="#fff" stroke="#DADBE0"/><rect x="14" y="16" width="36" height="18" rx="3" fill="#DADBE0"/><rect x="72" y="16" width="34" height="18" rx="3" fill="#DADBE0"/><path d="M50.5 25H71.5M50.5 21v8M71.5 21v8" stroke="#F24822" stroke-width="1.5"/>${p ? '<rect x="14" y="41" width="52" height="27" rx="4" fill="#18181B"/><path d="M20 48.500h10M20 54.500h10M20 60.500h10" stroke="#85858F" stroke-width="2"/><path d="M36 48.500h22M36 54.500h16M36 60.500h19" stroke="#fff" stroke-width="2"/>' : ''}</svg>`
+
+const IDEAS = [
+  { kind: ['Type A: icon only', 'A round button, the same size as today. Everything else is in the menu it opens.'],
+    title: 'A1. Simple menu', cls: 'dk', text: 'Click the button to open a short list: Off, Spacing, or Spacing + properties. Shortcuts sit one level deeper, so the menu stays short. Picking something closes the menu.',
+    tryIt: 'Click the round button, then pick Spacing + properties.',
+    html: `<div class="pop menu sf" style="width:260px"><div class="pg main">${opt('m0', 'Off')}${opt('m1', 'Spacing')}${opt('m2', 'Spacing + properties')}<div class="sep"></div><button class="opt" data-a="keys"><span>Shortcuts</span>${CHEV}</button></div><div class="pg keys"><div class="hd bk"><button class="ib" data-a="back" aria-label="Back">${BACK}</button>Shortcuts</div>${keys(false, 'bare')}</div></div><div class="dock">${fab()}</div>` },
+  { title: 'A2. Picture menu', cls: 'lt', text: 'The two choices are small pictures of what you will see on the page, so nobody has to guess what “spacing” or “properties” means. Shortcuts unfold in the same menu.',
+    tryIt: 'Click the round button, pick a picture, then open it again and unfold Shortcuts.',
+    html: `<div class="pop menu sf">${head('redlines')}<div class="pics"><button class="pic" role="radio" data-a="m1" data-p="m1">${thumb(0)}Spacing</button><button class="pic" role="radio" data-a="m2" data-p="m2">${thumb(1)}With properties</button></div><button class="line whenon" data-a="m0">Turn off</button><button class="line" data-a="keys" data-fold>Shortcuts${CHEV}</button><div class="fold"><div>${keys(false, 'bare')}</div></div></div><div class="dock">${fab()}</div>` },
+  { title: 'A3. On with the first click', cls: 'dk', text: 'The first click turns redlines on and opens the menu together, so you can start inspecting straight away. The menu leaves by itself when you move onto the page. Click the button again to bring it back or to turn redlines off.',
+    tryIt: 'Click the round button, then move straight to the heading.',
+    html: `<div class="pop menu sf"><button class="swrow" role="switch" data-a="toggle" data-p="on" style="border-bottom:1px solid var(--line)"><span>redlines</span><span class="sw"></span></button>${panelSw}${keys()}</div><div class="dock">${fab('wake')}</div>` },
+  { title: 'A4. Opens into a bar', cls: 'lt bar', text: 'The button stretches into a bar with the choices written out, so switching between them is one click with no menu in the way. The gear holds the shortcuts. It folds back into the button when you click the page.',
+    tryIt: 'Click the round button, pick Spacing, then click the gear.',
+    html: `<div class="pop set sf">${head('Shortcuts')}${keys(false, 'bare')}</div><div class="dock">${fab()}<div class="barwrap seg sf">${[['m0', 'Off'], ['m1', 'Spacing'], ['m2', 'Spacing + properties']].map(([m, t]) => `<button class="t" role="radio" data-a="${m}" data-p="${m}" data-stay>${t}</button>`).join('')}<button class="ib" data-a="barset" aria-label="Shortcuts">${GEAR}</button></div></div>` },
+
+  { kind: ['Type B: toggle in the button', 'The name, a switch and a gear. One click turns redlines on, and settings always has the properties panel switch and the shortcuts.'],
+    title: 'B1. Standard pill', cls: 'dk', text: 'The plain version of your idea: name, switch, gear. Settings opens as a separate card above the pill. This is the closest to Agentation.',
+    tryIt: 'Flip the switch, hover the page, then open the gear and turn the properties panel off.',
+    html: `${settings}<div class="dock"><div class="tb sf"><button class="main" role="switch" data-a="toggle" data-p="on">redlines<span class="sw"></span></button>${gear()}</div></div>` },
+  { title: 'B2. One card that grows', cls: 'lt', text: 'Settings is not a separate popup. The bar itself grows upwards into a card, and the name and switch stay at the bottom, exactly where you left them. Closest to Scooch in style.',
+    tryIt: 'Click the gear, then click it again.',
+    html: `<div class="card2 sf"><div class="grow"><div><div class="in">${panelSw}${keys()}</div></div></div><div class="ft"><button class="main" role="switch" data-a="toggle" data-p="on">redlines<span class="sw"></span></button>${gear()}</div></div>` },
+  { title: 'B3. The whole button is the switch', cls: 'lt', text: 'Instead of a small switch inside a button, the button is one big switch. The redlines icon is the knob: it slides across and the button fills with red, so you can tell it is on from across the screen. The gear is its own small button.',
+    tryIt: 'Click anywhere on the big switch.',
+    html: `${settings}<div class="dock"><button class="big sf" role="switch" data-a="toggle" data-p="on" aria-label="redlines"><span class="nm">redlines</span><span class="knob">${LOGO}</span></button>${gear('round sf')}</div>` },
+  { title: 'B4. Gear appears when it is on', cls: 'dk quiet', text: 'While redlines is off, you only see the name and the switch. The gear slides in when you turn it on, because that is the only time settings matter. It takes the least space of the four when off.',
+    tryIt: 'Flip the switch on and off and watch the gear.',
+    html: `${settings}<div class="dock"><div class="tb sf"><button class="main" role="switch" data-a="toggle" data-p="on">redlines<span class="sw"></span></button><div class="late"><span>${gear()}</span></div></div></div>` },
+]
+const ACT = {
+  toggle: s => ({ on: !s.on }), styles: s => ({ styles: !s.styles }),
+  m0: () => ({ on: false, open: '' }), m1: () => ({ on: true, styles: false, open: '' }), m2: () => ({ on: true, styles: true, open: '' }),
+  menu: s => ({ open: s.open ? '' : 'menu', page: 'main' }), wake: s => ({ open: s.open ? '' : 'menu', on: true }),
+  gear: s => ({ open: s.open ? '' : 'set' }), barset: s => ({ open: s.open === 'set' ? 'menu' : 'set' }),
+  keys: s => ({ page: s.page === 'keys' ? 'main' : 'keys' }), back: () => ({ page: 'main' }), close: () => ({ open: '' }),
+}
+function build(root, idea, s, set) {
+  root.innerHTML = `<div class="c ${idea.cls}">${idea.html}</div>`
+  const el = root.firstElementChild
+  el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const p = ACT[b.dataset.a](s); if ('stay' in b.dataset) delete p.open; set(p) })
+  return () => {
+    Object.assign(el.dataset, { on: +s.on, open: s.open, page: s.page })
+    const p = { on: s.on, styles: s.styles, m0: !s.on, m1: s.on && !s.styles, m2: s.on && s.styles }
+    el.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-checked', p[b.dataset.p]))
+  }
+}
+
+let active = null // the page under the mouse gets the keyboard
+for (const idea of IDEAS) {
+  const sec = document.createElement('section')
+  sec.innerHTML = `${idea.kind ? `<h2 class="kind">${idea.kind[0]}</h2><p>${idea.kind[1]}</p><br>` : ''}<h2>${idea.title}</h2><p>${idea.text}</p><div class="stage"><div class="site">${SITE}</div><div class="draw"></div><div class="ctl"></div></div><p class="try">${idea.tryIt}</p>`
+  document.querySelector('main').append(sec)
+  const stage = sec.querySelector('.stage'), site = sec.querySelector('.site'), draw = sec.querySelector('.draw')
+  const s = { on: false, styles: true, alt: false, shift: false, stick: false, pin: null, hover: null, base: null, stack: [], open: '', page: 'main' }
+  const set = p => { Object.assign(s, p); if (!s.on) Object.assign(s, { pin: null, hover: null, base: null, alt: false, shift: false, stick: false }); render() }
+  const update = build(sec.querySelector('.ctl'), idea, s, set)
+  const rect = el => { const a = el.getBoundingClientRect(), o = stage.getBoundingClientRect(); return { l: a.left - o.left, t: a.top - o.top, r: a.right - o.left, b: a.bottom - o.top } }
+  const boxH = (r, c) => `<div class="box ${c || ''}" style="left:${r.l}px;top:${r.t}px;width:${r.r - r.l}px;height:${r.b - r.t}px"></div>`
+  const line = (x1, y1, x2, y2) => { const n = Math.round(Math.abs(x2 - x1) + Math.abs(y2 - y1)); if (!n) return ''
+    const l = Math.min(x1, x2), t = Math.min(y1, y2), h = y1 === y2
+    return `<div class="ln" style="left:${l}px;top:${t}px;width:${h ? n : 1}px;height:${h ? 1 : n}px"></div><div class="num" style="left:${(x1 + x2) / 2}px;top:${(y1 + y2) / 2}px">${n}</div>` }
+  const inside = (r, o) => { const x = (r.l + r.r) / 2, y = (r.t + r.b) / 2; return line(o.l, y, r.l, y) + line(r.r, y, o.r, y) + line(x, o.t, x, r.t) + line(x, r.b, x, o.b) }
+  const apart = (a, b) => { let h = ''
+    const x = (Math.max(a.l, b.l) + Math.min(a.r, b.r)) / 2, y = (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2
+    const ox = a.l < b.r && b.l < a.r, oy = a.t < b.b && b.t < a.b, mx = ox ? x : (b.l + b.r) / 2, my = oy ? y : (a.t + a.b) / 2
+    if (a.b <= b.t) h += line(mx, a.b, mx, b.t); else if (b.b <= a.t) h += line(mx, b.b, mx, a.t)
+    if (a.r <= b.l) h += line(a.r, my, b.l, my); else if (b.r <= a.l) h += line(b.r, my, a.l, my)
+    return h }
+  const has = (o, i) => o.l <= i.l && o.t <= i.t && o.r >= i.r && o.b >= i.b
+  function render() {
+    const r = s.hover && rect(s.hover); let h = ''
+    if (s.on && r) {
+      h += boxH(r)
+      const pin = s.pin && s.pin !== s.hover
+      if (pin) { const p = rect(s.pin); h += has(p, r) ? inside(r, p) : has(r, p) ? inside(p, r) : apart(p, r) }
+      else if (s.alt && s.shift) {
+        const best = {}
+        for (const c of s.hover.parentElement.children) { if (c === s.hover) continue
+          const q = rect(c), sy = q.t < r.b && q.b > r.t, sx = q.l < r.r && q.r > r.l
+          const d = sy && q.r <= r.l ? ['l', r.l - q.r] : sy && q.l >= r.r ? ['r', q.l - r.r] : sx && q.b <= r.t ? ['t', r.t - q.b] : sx && q.t >= r.b ? ['b', q.t - r.b] : null
+          if (d && (!best[d[0]] || d[1] < best[d[0]][0])) best[d[0]] = [d[1], q] }
+        for (const d in best) h += boxH(best[d][1], 'ref') + apart(r, best[d][1])
+      } else if (s.alt) { const p = s.hover.parentElement.closest('[data-n]') || site, o = rect(p); h += boxH(o, 'ref') + inside(r, o) }
+      if (!s.alt && !pin) {
+        h += `<div class="size" style="left:${(r.l + r.r) / 2}px;top:${r.b + 5}px">${Math.round(r.r - r.l)} × ${Math.round(r.b - r.t)}</div>`
+        if (s.styles && !s.pin) { const g = getComputedStyle(s.hover), hex = v => '#' + v.match(/\d+/g).slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase()
+          const rows = [['Size', parseFloat(g.fontSize)], ['Weight', g.fontWeight], ['Color', hex(g.color)]]; if (parseFloat(g.paddingLeft)) rows.push(['Padding', `${parseFloat(g.paddingTop)}, ${parseFloat(g.paddingLeft)}`])
+          const ph = rows.length * 28 + 10, top = r.b + 32 + ph < 470 ? r.b + 32 : r.t - ph - 8
+          h += `<div class="props" style="left:${Math.max(8, Math.min(r.l, stage.clientWidth - 234))}px;top:${Math.max(8, top)}px">${rows.map(([a, b]) => `<div><span>${a}</span>${b}</div>`).join('')}</div>` }
+      }
+    }
+    if (s.on && s.pin) h += boxH(rect(s.pin), 'pin')
+    draw.innerHTML = h; update(r)
+  }
+  stage.addEventListener('pointerenter', () => { active = { s, set }; window.focus() })
+  stage.addEventListener('pointerleave', () => { if (active?.s === s) active = null; s.hover = s.base = null; if (!s.stick) s.alt = s.shift = false; render() })
+  site.addEventListener('pointermove', e => { if (!s.on) return; const t = e.target.closest('[data-n]'); if (t !== s.base) { s.base = s.hover = t; s.stack = []; render() } })
+  site.addEventListener('pointerdown', () => set({ open: '' })) // clicking the page closes whatever is open
+  if (idea.title.startsWith('A3')) site.addEventListener('pointermove', () => { if (s.open) set({ open: '' }) })
+  site.addEventListener('pointerleave', () => { s.hover = s.base = null; render() })
+  render()
+}
+addEventListener('keydown', e => { if (!active) return; const { s, set } = active
+  if (e.altKey && e.code === 'KeyI') { e.preventDefault(); return set({ on: !s.on }) }
+  if (e.key === 'Escape' && s.open) return set({ open: '' })
+  if (!s.on) return
+  if (e.key === '[' && s.hover) { const p = s.hover.parentElement.closest('[data-n]'); if (p) { s.stack.push(s.hover); set({ hover: p }) } return }
+  if (e.key === ']' && s.stack.length) return set({ hover: s.stack.pop() })
+  if (e.altKey && e.code === 'KeyP') { e.preventDefault(); return set({ pin: s.pin ? null : s.hover }) }
+  if (e.key === 'Escape') return set({ pin: null })
+  if (e.key === 'Alt' || e.key === 'Shift') { if (e.key === 'Alt') e.preventDefault(); set({ alt: e.altKey, shift: e.shiftKey, stick: false }) } })
+addEventListener('keyup', e => { if (active?.s.on && !active.s.stick && (e.key === 'Alt' || e.key === 'Shift')) active.set({ alt: e.altKey, shift: e.shiftKey }) })
+addEventListener('blur', () => { if (active?.s.on && !active.s.stick) active.set({ alt: false, shift: false }) })
+</script>
+</body>
+</html>

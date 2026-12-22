@@ -1,4 +1,4 @@
-import { deepActiveElement, isTypingTarget } from './keys'
+import { commentBoxOpen, deepActiveElement, isTypingTarget } from './keys'
 import { createLoop } from './loop'
 import { createOverlay } from './overlay'
 import { createPanel } from './panel'
@@ -25,12 +25,13 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
     const s = store.get()
     if (!s.active) {
       base = null
+      root.layerFor(null) // the button must stay behind Agentation when we're off, too
       panel.update(null, null, false)
       return overlay.clear()
     }
     // While the mouse is on our panel, hover stays frozen (so a long panel can be scrolled).
     if (!s.panelHover) {
-      const picked = x < 0 ? null : pickElement(x, y, root.host, ignore)
+      const picked = x < 0 || s.buttonHover ? null : pickElement(x, y, root.host, ignore)
       let depth = s.depth
       if (picked !== base) {
         base = picked
@@ -42,6 +43,7 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
     }
     // Redraw when the hovered or pinned element changes size.
     const { hovered, pinned } = store.get()
+    root.layerFor(hovered)
     if (hovered !== watched || pinned !== watchedPin) {
       resizes.disconnect()
       if (hovered) resizes.observe(hovered)
@@ -52,7 +54,8 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
     const now = store.get()
     // While you type anywhere — e.g. in Agentation's comment box, which opens when you click
     // an element — hide everything we draw, so nothing covers the box you're typing in.
-    if (isTypingTarget(deepActiveElement())) {
+    // Agentation's box also counts while it's open, even if a click moved the cursor out of it.
+    if (isTypingTarget(deepActiveElement()) || commentBoxOpen()) {
       panel.update(null, null, false)
       return overlay.clear()
     }
@@ -60,7 +63,7 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
     const el = now.hovered
     const r = el?.isConnected ? el.getBoundingClientRect() : null
     // The panel also hides while measuring (Option held, or something pinned), so it never covers the red lines.
-    panel.update(el, r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, now.active && !now.altHeld && !isPinned(now))
+    panel.update(el, r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, now.active && now.showPanel && !now.altHeld && !isPinned(now))
   }
   const loop = createLoop(frame)
 

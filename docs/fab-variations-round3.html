@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>redlines — button (FAB) variations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; color: #18181B; background: #F4F4F5; }
+  header { padding: 40px 48px 8px; max-width: 1100px; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  header p { margin: 0 0 6px; color: #52525B; }
+  .card { background: #fff; border-radius: 16px; padding: 24px; margin: 24px 48px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .card > p { margin: 0 0 6px; color: #52525B; font-size: 14px; max-width: 900px; }
+  .card > p.how { color: #71717A; font-size: 13px; margin-bottom: 16px; }
+  .frames { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .frames figure { margin: 0; }
+  .frames figcaption { font-size: 12px; color: #A1A1AA; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .frames figcaption button { font: inherit; color: #2563EB; background: none; border: 0; cursor: pointer; padding: 0; }
+  .stage { position: relative; overflow: hidden; background: #FAFAFA; border: 1px solid #E4E4E7; border-radius: 12px; user-select: none; }
+  .stage.desk { width: 720px; height: 520px; }
+  .stage.phone { width: 375px; height: 680px; border-radius: 36px; border: 8px solid #18181B; }
+  .site { padding: 28px; }
+  .site b { display: block; height: 14px; width: 60%; background: #E4E4E7; border-radius: 4px; margin: 10px 0; }
+  .site b.s { width: 40%; } .site b.l { width: 80%; height: 28px; margin-bottom: 18px; }
+  .phone .site { padding-top: 48px; }
+
+  /* ---- redlines look (same palette as the panel) ---- */
+  .rl { font: 400 13px/1 "Geist Mono", ui-monospace, Menlo, monospace; color: #E4E4E7; }
+  .surface { background: #121214; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px -12px rgba(0,0,0,.55); }
+  .fab { position: absolute; left: 20px; bottom: 20px; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; color: #9CA3AF; transition: background .15s, color .15s; }
+  .fab.live { background: #2563EB; color: #fff; }
+  .ib { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: #9CA3AF; cursor: pointer; flex: none; }
+  .ib:hover { background: rgba(255,255,255,.07); color: #E5E7EB; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 14px; border-top: 1px solid #222226; }
+  .row.link { cursor: pointer; }
+  .row small { display: block; color: #66666E; font-size: 12px; margin-top: 5px; line-height: 1.3; }
+  .muted { color: #66666E; } .label { color: #8B8B94; }
+  .keyrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 14px; }
+  kbd { font: 500 11px/1 "Geist Mono", ui-monospace, monospace; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(255,255,255,.07); color: #A1A1AA; margin-left: 3px; }
+  .sw { width: 28px; height: 16px; border-radius: 8px; background: #3F3F46; position: relative; flex: none; cursor: pointer; border: 0; padding: 0; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .sw.on { background: #2563EB; } .sw.on::after { transform: translateX(12px); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #22C55E; display: inline-block; flex: none; }
+
+  /* A. Island: one shape that grows in place */
+  .island { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); border-radius: 22px; overflow: hidden; transition: width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1), border-radius .28s; }
+  .island .in { position: absolute; inset: 0; }
+  .island .pill { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 5px 0 14px; white-space: nowrap; cursor: pointer; }
+
+  /* B. Edge tab + drawer */
+  .tab { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 28px; padding: 12px 0; border-radius: 10px 0 0 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; border: 0; color: #9CA3AF; }
+  .tab .v { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .04em; font-size: 12px; }
+  .tab.live { color: #fff; }
+  .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 280px; max-width: 85%; border-radius: 0; display: flex; flex-direction: column; }
+  .drawer .top { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; height: 52px; }
+
+  /* C. Command palette */
+  .scrim { position: absolute; inset: 0; background: rgba(9,9,11,.25); }
+  .palette { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 420px; max-width: calc(100% - 24px); border-radius: 12px; overflow: hidden; }
+  .phone .palette { top: auto; bottom: 0; width: 100%; max-width: 100%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+  .palette input { width: 100%; height: 46px; background: none; border: 0; outline: 0; color: #E4E4E7; font: inherit; padding: 0 14px; }
+  .cmd { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; height: 38px; cursor: pointer; }
+  .cmd.hl { background: rgba(255,255,255,.06); }
+  .group { padding: 10px 14px 6px; color: #66666E; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* D. Radial */
+  .ring { position: absolute; left: 20px; bottom: 20px; width: 40px; height: 40px; }
+  .sat { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; color: #E4E4E7; cursor: pointer; border: 0; padding: 0; transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .18s; }
+  .card .pop { position: absolute; left: 20px; bottom: 72px; width: 290px; max-width: calc(100% - 40px); border-radius: 12px; overflow: hidden; }
+  .ph { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 14px; height: 44px; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>redlines button — round 3: four different ideas</h1>
+  <p>Each idea is a different way of working, not a different layout. All four keep the same order: turn on first, settings and shortcuts only when asked, and a clear way to close.</p>
+  <p>Each one has a desktop and a phone. Click inside to try it, or use “Reset”.</p>
+</header>
+<main id="cards"></main>
+
+<script>
+const LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h3M4 14h3M9 4v3M14 4v3"/></svg>'
+const GEAR = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2"/><path d="M8 1.5v1.8M8 12.7v1.8M14.5 8h-1.8M3.3 8H1.5M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3M12.6 12.6l-1.3-1.3M4.7 4.7L3.4 3.4"/></svg>'
+const X = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>'
+const PANEL = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M6 6v7.5"/></svg>'
+const NEXT = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#66666E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>'
+const DOWN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#66666E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>'
+const SEARCH = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#66666E" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="6" r="4"/><path d="M9 9l3 3"/></svg>'
+const K = (...k) => k.map(x => `<kbd>${x}</kbd>`).join('')
+const KEYS = [
+  ['Turn on / off', K('⌥', 'I')],
+  ['Distance to an element', '<span class="muted">hold</span> ' + K('⌥')],
+  ['Nearest neighbours', '<span class="muted">hold</span> ' + K('⌥', '⇧')],
+  ['Pin', K('⌥', 'P')],
+  ['Parent / child', K('[') + K(']')],
+  ['Clear pin', K('Esc')],
+]
+const keyRows = () => KEYS.map(([a, k]) => `<div class="keyrow"><span class="label">${a}</span><span>${k}</span></div>`).join('')
+const panelRow = s => `<div class="row"><div>Properties panel<small>Off = distances only.</small></div><button class="sw ${s.panel ? 'on' : ''}" data-a="panel"></button></div>`
+
+const versions = [
+  ['A. Island: one shape that grows in place',
+   'No corner button. A small pill sits at the top centre of the page, like the iPhone’s Dynamic Island. Off, it just says “redlines”. Tap it and it turns on: a green dot, plus ⚙ and ×. Tap ⚙ and the same pill grows downwards into the settings. Nothing pops up somewhere else: it’s always one shape that grows and shrinks.',
+   'Off → tap pill (on) → ⚙ (pill grows into settings) → “Shortcuts” (grows again) · × turns it off',
+   (s, phone) => {
+     const w = !s.on ? 112 : !s.settings ? 186 : Math.min(300, phone ? 330 : 300)
+     const h = !s.settings ? 40 : s.keys ? 330 : 140
+     const top = `<div class="pill" ${s.on ? '' : 'data-a="on"'}>${s.on ? '<span class="dot"></span><span style="flex:1">redlines</span>' +
+       `<button class="ib" data-a="settings">${GEAR}</button><button class="ib" data-a="off">${X}</button>` : `<span class="muted" style="display:flex">${LOGO}</span><span>redlines</span>`}</div>`
+     const body = !s.settings ? '' : panelRow(s) +
+       (phone ? '' : `<div class="row link" data-a="keys"><span>Shortcuts</span>${s.keys ? DOWN : NEXT}</div>${s.keys ? `<div style="padding:4px 0 8px">${keyRows()}</div>` : ''}`)
+     return `<div class="island surface rl" style="width:${w}px;height:${phone && s.settings ? 96 : h}px;border-radius:${s.settings ? 16 : 22}px"><div class="in">${top}${body}</div></div>`
+   }],
+
+  ['B. Edge tab + drawer',
+   'Like a browser’s dev tools: a slim tab on the right edge of the window, out of the way of the page. Tap it to turn redlines on (it goes blue). Tap it again and a drawer slides in from the edge with the settings: an on/off switch at the top, the panel switch, and the shortcuts folded away until you open them. × closes the drawer; redlines stays on until you switch it off.',
+   'Off → tap tab (on) → tap tab again (drawer) → “Shortcuts” (opens the list) · switch at the top turns it off',
+   (s, phone) => `
+     <button class="tab surface rl ${s.on ? 'live' : ''}" data-a="${s.on ? 'drawer' : 'on'}" style="${s.on ? 'background:#2563EB' : ''}">${LOGO}<span class="v">redlines</span></button>
+     ${s.drawer ? `<div class="drawer surface rl">
+        <div class="top"><span style="flex:1;color:#fff">redlines</span><button class="sw ${s.on ? 'on' : ''}" data-a="off" title="On / off"></button><button class="ib" data-a="drawer">${X}</button></div>
+        ${panelRow(s)}
+        ${phone ? '' : `<div class="row link" data-a="keys"><span>Shortcuts</span>${s.keys ? DOWN : NEXT}</div>${s.keys ? `<div style="padding:4px 0">${keyRows()}</div>` : ''}`}
+      </div>` : ''}`],
+
+  ['C. Command palette',
+   'The button only ever does one thing: tap it to turn redlines on. Everything else lives in a search box. Once it’s on, tap the blue button (or press ⌥ K) and a palette opens: type or pick “Hide properties panel”, “Turn off redlines”, and so on, each with its shortcut beside it. You learn the shortcuts just by using it. On a phone it opens as a sheet from the bottom.',
+   'Off → tap (on) → tap again (palette) → pick an action · “Turn off redlines” or Esc to close',
+   (s, phone) => {
+     const cmds = [['Turn off redlines', K('⌥', 'I'), 'off'], [s.panel ? 'Hide properties panel' : 'Show properties panel', '', 'panel'], ['Pin the hovered element', K('⌥', 'P'), '']]
+     const q = (s.q || '').toLowerCase()
+     const list = cmds.filter(c => c[0].toLowerCase().includes(q))
+     return `<button class="fab surface ${s.on ? 'live' : ''}" data-a="${s.on ? 'pal' : 'on'}">${LOGO}</button>
+     ${s.pal ? `<div class="scrim" data-a="pal"></div><div class="palette surface rl">
+        <div style="display:flex;align-items:center;padding-left:14px">${SEARCH}<input placeholder="Search redlines…" value="${s.q || ''}" data-q></div>
+        <div class="group">Actions</div>
+        ${list.map((c, i) => `<div class="cmd ${i === 0 ? 'hl' : ''}" data-a="${c[2]}"><span>${c[0]}</span><span>${phone ? '' : c[1]}</span></div>`).join('')}
+        ${phone ? '' : `<div class="group">Shortcuts</div>${keyRows()}<div style="height:8px"></div>`}
+      </div>` : ''}`
+   }],
+
+  ['D. Press and hold for more',
+   'The button stays a single round button. A normal tap turns redlines on or off, nothing else. Press and hold it (or right-click) and three small buttons fan out around it: properties panel on/off, settings, and close. Settings holds the shortcuts. People who only want on/off never see the rest.',
+   'Off → tap (on) · press and hold → panel / ⚙ settings / × close',
+   (s, phone) => {
+     const pos = [[0, -52], [40, -38], [52, 0]]
+     const sats = [['panel', PANEL, s.panel ? 'Hide panel' : 'Show panel'], ['settings', GEAR, 'Settings'], ['off', X, 'Turn off']]
+     return `${s.settings ? `<div class="pop surface rl"><div class="ph">Settings<button class="ib" data-a="settings">${X}</button></div>${panelRow(s)}
+        ${phone ? '' : `<div style="border-top:1px solid #222226;padding:6px 0 8px">${keyRows()}</div>`}</div>` : ''}
+      <div class="ring">
+        ${sats.map(([a, ic, lab], i) => `<button class="sat surface" data-a="${a}" title="${lab}" style="transform:translate(${s.radial ? pos[i][0] : 0}px,${s.radial ? pos[i][1] : 0}px);opacity:${s.radial ? 1 : 0};pointer-events:${s.radial ? 'auto' : 'none'}">${ic}</button>`).join('')}
+      </div>
+      <button class="fab surface ${s.on ? 'live' : ''}" data-hold data-a="${s.on ? 'off' : 'on'}">${LOGO}</button>
+      ${s.radial ? '' : `<span class="rl" style="position:absolute;left:70px;bottom:32px;color:#A1A1AA;font-size:11px">${s.on ? 'hold for more' : ''}</span>`}`
+   }],
+]
+
+const cards = document.getElementById('cards')
+for (const [title, desc, how, render] of versions) {
+  const card = document.createElement('section')
+  card.className = 'card'
+  card.innerHTML = `<h2>${title}</h2><p>${desc}</p><p class="how">${how}</p><div class="frames"></div>`
+  cards.append(card)
+  for (const phone of [false, true]) {
+    const fig = document.createElement('figure')
+    fig.innerHTML = `<figcaption><span>${phone ? 'Phone' : 'Desktop'}</span><button>Reset</button></figcaption>
+      <div class="stage ${phone ? 'phone' : 'desk'}"><div class="site"><b class="l"></b><b></b><b class="s"></b><b></b><b class="s"></b></div><div class="ui rl"></div></div>`
+    card.querySelector('.frames').append(fig)
+    const ui = fig.querySelector('.ui')
+    let s, holdTimer, held = false
+    const reset = () => { s = { on: false, panel: true }; draw() }
+    const draw = () => { ui.innerHTML = render(s, phone); const i = ui.querySelector('[data-q]'); if (i && s.focus) { i.focus(); i.setSelectionRange(i.value.length, i.value.length) } }
+    fig.querySelector('figcaption button').onclick = reset
+    ui.addEventListener('input', e => { if (e.target.matches('[data-q]')) { s.q = e.target.value; s.focus = true; draw() } })
+    ui.addEventListener('pointerdown', e => {
+      if (!e.target.closest('[data-hold]')) return
+      held = false
+      holdTimer = setTimeout(() => { held = true; s.radial = true; draw() }, 450)
+    })
+    ui.addEventListener('pointerup', () => clearTimeout(holdTimer))
+    ui.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) { e.preventDefault(); s.radial = !s.radial; draw() } })
+    ui.addEventListener('click', e => {
+      const el = e.target.closest('[data-a]'); if (!el) return
+      if (el.hasAttribute('data-hold') && held) { held = false; return }
+      const a = el.dataset.a
+      if (a === 'on') { s.on = true; s.radial = false }
+      if (a === 'off') s = { on: false, panel: s.panel }
+      if (a === 'settings') { s.settings = !s.settings; s.keys = false; s.radial = false }
+      if (a === 'panel') s.panel = !s.panel
+      if (a === 'keys') s.keys = !s.keys
+      if (a === 'drawer') { s.drawer = !s.drawer; s.keys = false }
+      if (a === 'pal') { s.pal = !s.pal; s.q = ''; s.focus = s.pal }
+      draw()
+    })
+    reset()
+  }
+}
+</script>
+</body>
+</html>

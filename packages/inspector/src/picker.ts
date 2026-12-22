@@ -11,6 +11,11 @@ export function pickElement(x: number, y: number, host: Element, ignore: string[
   for (const el of document.elementsFromPoint(x, y)) {
     if (el === host || host.contains(el)) continue
     if (ignore.some((sel) => el.closest(sel))) continue
+    // The dark backdrop around a dialog counts as the dialog itself: treat it as empty space.
+    if (el.tagName === 'DIALOG') {
+      const r = el.getBoundingClientRect()
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null
+    }
     return el
   }
   return null

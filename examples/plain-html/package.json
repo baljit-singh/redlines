@@ -1,8 +1,0 @@
-{
-  "name": "example-plain-html",
-  "private": true,
-  "type": "module",
-  "scripts": { "dev": "vite --port 5173" },
-  "dependencies": { "redlines": "workspace:*" },
-  "devDependencies": { "vite": "^5.4.0" }
-}

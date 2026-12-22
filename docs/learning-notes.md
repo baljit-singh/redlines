@@ -66,7 +66,7 @@ page. Those are the easiest things to test, so we'll keep as much logic as possi
 **What we built.** Three small files:
 - `src/state.ts` — the tool's **memory** (is it on? what's hovered? what's pinned? is Option held?).
 - `src/root.ts` — the **sealed box**: one invisible, full-screen layer with a shadow root inside.
-- `src/toggle.ts` — the **on/off button**, bottom-left, just above the Next.js "N" button.
+- `src/toggle.ts` — the **round button, the bar it opens into, and its settings**. `src/dock.ts` decides where it sits: bottom-right, or just above Agentation's button.
 
 **New idea 1 — shadow root.** `host.attachShadow(...)` creates the sealed box. Everything we put inside
 it uses only our CSS. In Chrome DevTools → Elements, scroll to the bottom of `<body>` and you'll see
@@ -88,9 +88,9 @@ the outlines and panel will subscribe too, so one switch turns everything on/off
 
 **Try it yourself.**
 1. Open `packages/inspector/src/toggle.ts`.
-2. Change `background: #2563eb; border-color: #2563eb;` (the "on" colour) to `#dc2626` (red).
+2. In `.ui.on .inspect .face`, change `#3A3A3A` (the "on" colour) to `#2563EB` (blue).
 3. Run `corepack pnpm -C packages/inspector build`, reload http://localhost:5173, click the button.
-4. Or move it: change `bottom: 72px` to `bottom: 20px` (on plain HTML there's no "N" button in the way).
+4. Or move it: in `src/dock.ts`, change `EDGE = 20` to `EDGE = 40`.
 
 ## Step 4 — Keyboard
 
@@ -465,3 +465,24 @@ frozen there, so it doesn't jump away and long panels can scroll), but nothing i
 - The panel no longer shows Direction, Align or Justify. Gap still shows in Spacing.
 - Why: redlines checks "does it match the design?". Layout answers "how is it built?", which DevTools already covers.
 - Rule of thumb for new rows: would a designer comparing the page to Figma check this?
+
+## Design tokens in the panel (16 Dec)
+- When a value comes from a design token, the panel shows `token (value)`, e.g. `ink (#18181B)`. Otherwise it shows just the value.
+- How: redlines reads the page's stylesheets once and builds an index. On hover it finds the rule that wins for that element (like CSS does) and checks whether it wrote `var(--name)`.
+- Only an exact `var(--name)` counts. `#fff` or `calc(var(--spacing) * 4)` count as "no token".
+- Inherited values (colour, font) come from the parent that set them.
+- Speed: roughly the same as before; far lighter than Scootch per element (see the chat report).
+
+## Tailwind classes (17 Dec)
+- One rule: show the name the developer typed, then the value.
+  - Tailwind sites show the class (`font-bold (700)`).
+  - Design-system sites show the token (`ink (#18181B)`).
+  - Otherwise just the value.
+- A site counts as Tailwind if its CSS contains Tailwind's internal `--tw-` variables or its banner comment.
+- A class is shown only if the winning rule is that single class AND the element really has it. Otherwise it falls back to the token, then to the value.
+- Padding/margin: one shared name shows `p-6 (24)`. Different names show the numbers plus a quieter second line (`py-6 px-8`).
+
+## Removed the example sites (17 Dec)
+- Deleted `examples/` (plain-html on 5173, vite-react on 5174, next-tailwind on 3000, including /edge). They were getting confusing.
+- Testing now happens in `~/redlines-playground` (Tailwind v4, Tailwind v3, plain + tokens, plain with no tokens).
+- The old examples are still in git history (last commit 184cfa1) if we need them again.

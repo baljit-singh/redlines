@@ -3,10 +3,10 @@ import type { Rect } from './geometry'
 /**
  * Where the properties panel goes, relative to the hovered element. First that fits wins:
  * below (left edges lined up) → above → right → left. If none fits, a screen corner
- * that covers as little of the element as possible (bottom-left, above the on/off button,
- * when the element fills the screen anyway).
+ * that covers as little of the element as possible (bottom-left when the element fills
+ * the screen anyway: our button normally sits bottom-right).
  */
-export const DOCK = { left: 20, bottom: 124 } // toggle sits at bottom 72 + 40px tall + 12px space
+export const DOCK = { left: 20, bottom: 20, aboveButtons: 124 } // aboveButtons: clears our button and Agentation's under it
 
 export function placePanel(target: Rect, panel: { w: number; h: number }, vp: { w: number; h: number }, gap = 8): { x: number; y: number; docked: boolean } {
   const x = Math.max(gap, Math.min(target.left, vp.w - panel.w - gap))
@@ -19,7 +19,7 @@ export function placePanel(target: Rect, panel: { w: number; h: number }, vp: { 
   // Nothing fits beside it: pick the corner that hides the least of the element.
   const corners = [
     { x: DOCK.left, y: vp.h - DOCK.bottom - panel.h },
-    { x: vp.w - panel.w - gap, y: vp.h - panel.h - gap },
+    { x: vp.w - panel.w - gap, y: Math.max(gap, vp.h - panel.h - DOCK.aboveButtons) },
     { x: vp.w - panel.w - gap, y: gap },
     { x: gap, y: gap },
   ]

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>redlines button, round 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --red: #F24822; --ink: #18181B; --mono: "Geist Mono", ui-monospace, Menlo, monospace; --ease: cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Geist", -apple-system, sans-serif; color: var(--ink); background: #ECEDEF; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #0D99FF; outline-offset: 2px; }
+  header, main { width: min(1280px, calc(100% - 64px)); margin: 0 auto; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; padding-bottom: 64px; } @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
+  .ref { grid-column: 1 / -1; margin-top: 40px; padding-top: 28px; border-top: 1px solid #CFD0D5; } .ref h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.015em; margin: 0 0 4px; } .ref p { margin: 0; color: #52525B; max-width: 78ch; } .ref a { color: #1D4ED8; }
+  header { padding: 40px 0 8px; } h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.02em; }
+  header p { margin: 0 0 6px; color: #52525B; max-width: 68ch; }
+  section { padding: 24px 0 0; min-width: 0; }
+  section h3.t { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 0; } section p.d { font-size: 14px; line-height: 1.5; margin: 0 0 10px; min-height: 42px; color: #52525B; text-wrap: pretty; }
+  section > p { margin: 0 0 14px; color: #52525B; max-width: 78ch; }
+  .try { font-size: 13px; color: #52525B; margin: 10px 0 0; }
+
+  /* The fake page being inspected */
+  .stage { position: relative; height: 540px; background: #fff; border-radius: 10px; overflow: hidden; user-select: none; -webkit-user-select: none; isolation: isolate; }
+  .site { position: absolute; inset: 0; padding: 22px 36px; cursor: default; }
+  .nav { display: flex; align-items: center; gap: 24px; font-size: 14px; color: #52525B; }
+  .nav b { color: var(--ink); margin-right: auto; font-size: 16px; }
+  .hero { margin: 44px 0 34px; }
+  .hero h3 { font-size: 36px; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 12px; width: fit-content; }
+  .hero p { margin: 0 0 20px; color: #52525B; width: fit-content; }
+  .btns { display: flex; gap: 12px; width: fit-content; }
+  .btns span { padding: 10px 18px; border-radius: 8px; font-weight: 500; background: #0F766E; color: #fff; }
+  .btns span + span { background: #F1F2F4; color: var(--ink); }
+  .cards { display: flex; gap: 20px; } .cards > div { flex: 1; padding: 18px; border-radius: 10px; background: #F1F5F4; }
+  .cards h4 { margin: 0 0 4px; font-size: 15px; } .cards p { margin: 0; font-size: 13px; color: #52525B; }
+
+  /* What redlines draws */
+  .draw, .draw * { pointer-events: none; } .draw { position: absolute; inset: 0; z-index: 2; }
+  .box { position: absolute; outline: 1px solid #0D99FF; } .box.pin { outline: 2px solid #9747FF; } .box.ref { outline: 1px dashed var(--red); }
+  .size, .num { position: absolute; font: 600 11px/18px var(--mono); color: #fff; padding: 0 5px; border-radius: 3px; white-space: nowrap; background: #0D99FF; transform: translateX(-50%); }
+  .num { background: var(--red); transform: translate(-50%, -50%); }
+  .ln { position: absolute; background: var(--red); }
+  .props { position: absolute; width: 226px; background: #121214; color: #E4E4E7; border-radius: 10px; font: 12px/1 var(--mono); padding: 5px 0; }
+  .props div { display: flex; padding: 8px 12px; } .props span { width: 88px; color: #8B8B94; }
+  .ctl { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .ctl button, .ctl .hit { pointer-events: auto; }
+
+  /* ---- shared behaviour; each reference below only changes the look ---- */
+  .c { --on: #2563EB; --off: #D4D4D8; font: 400 13px/18px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; letter-spacing: -.003em; }
+  .c svg { display: block; flex: none; }
+  .dock { position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; }
+  .pop { position: absolute; left: 20px; bottom: 72px; pointer-events: auto; opacity: 0; visibility: hidden; transform: translateY(4px) scale(.97); transform-origin: 20px 100%; transition: opacity .12s, transform .18s var(--ease), visibility .12s; }
+  .c[data-open=menu] .pop.menu, .c[data-open=set] .pop.set { opacity: 1; visibility: visible; transform: none; }
+  .r { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; } .r > .g { flex: 1; }
+  .sw { width: 32px; height: 18px; border-radius: 9px; background: var(--off); position: relative; flex: none; transition: background .16s; } .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .18s var(--ease); }
+  [aria-checked=true] > .sw { background: var(--on); } [aria-checked=true] > .sw::after { transform: translateX(14px); }
+  kbd { font: 500 12px/21px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; min-width: 21px; height: 21px; padding: 0 5px; text-align: center; display: inline-block; margin-left: 4px; }
+  .hold { opacity: .62; } .ib { display: grid; place-items: center; } .c button { transition: background .12s, border-color .12s, color .12s; }
+
+  /* 1. Dub: white, hairline dividers, icon beside every label, bordered tiles */
+  .dub { color: #171717; font-size: 14px; line-height: 20px; }
+  .dub .sf { background: #fff; border: 1px solid #E5E5E5; box-shadow: 0 1px 2px rgba(0,0,0,.05); } .dub .pop { width: 306px; border-radius: 12px; box-shadow: 0 10px 24px -6px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.05); overflow: hidden; }
+  .dub .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; } .dub .tile { display: grid; justify-items: center; align-content: center; gap: 6px; height: 64px; border-radius: 8px; border: 1px solid transparent; color: #525252; } .dub .tile:hover { background: #FAFAFA; } .dub .tile[aria-checked=true] { background: #F5F5F5; border-color: #D4D4D4; color: #171717; }
+  .dub .r { height: 52px; padding: 0 16px; border-top: 1px solid #E5E5E5; } .dub .pop > .r:first-child { border-top: 0; } .dub button.r:hover { background: #FAFAFA; } .dub .r svg { color: #404040; }
+  .dub .ks { border-top: 1px solid #E5E5E5; padding: 14px 16px 12px; } .dub .ks h5 { margin: 0 0 6px; font: 400 13px/18px inherit; font-size: 13px; font-weight: 400; color: #6B6B6B; } .dub .k1 { display: flex; align-items: center; height: 30px; font-size: 13px; } .dub .k1 > :first-child { flex: 1; } .dub kbd { border: 1px solid #E0E0E0; border-radius: 6px; background: #F7F7F7; line-height: 19px; }
+  .dub .fab { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; } .dub .fab:hover, .dub .tb .ib:hover, .dub .tb .main:hover { background: #F7F7F7; } .dub[data-open=menu] .fab { border-color: #737373; box-shadow: 0 0 0 3px #E5E5E5; }
+  .dub .fab, .dub .ico { position: relative; } .dub .ico { display: block; } .dot::after { content: ''; position: absolute; right: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--on); box-shadow: 0 0 0 2px #fff; transform: scale(0); transition: transform .18s var(--ease); } .c[data-on="1"] .dot::after { transform: none; }
+  .dub .tb { display: flex; height: 40px; border-radius: 10px; overflow: hidden; } .dub .tb .main { display: flex; align-items: center; gap: 10px; padding: 0 12px; font-weight: 500; } .dub .tb .ib { width: 40px; border-left: 1px solid #E5E5E5; color: #525252; } .dub[data-open=set] .tb .ib { background: #F5F5F5; color: #171717; }
+
+  /* Dub iterations */
+  .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .24s var(--ease); } .fold > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .24s; }
+  .c[data-page=keys] .fold.byPage, .c[data-open=set] .fold.byOpen { grid-template-rows: 1fr; } .c[data-page=keys] .fold.byPage > div, .c[data-open=set] .fold.byOpen > div { visibility: visible; }
+  .dub .chev { transition: transform .2s var(--ease); color: #8A8A8A; } .dub[data-page=keys] .chev { transform: rotate(90deg); } .dub .fold.byPage .ks { border: 0; padding-top: 0; }
+  .dub .tiles + .ks { border-top: 1px solid #E5E5E5; }
+  .dub .mode { display: none; align-items: center; gap: 8px; padding: 0 12px; border-left: 1px solid #E5E5E5; color: #404040; } .dub[data-on="1"] .mode { display: flex; } .dub .mode:hover, .dub[data-open=set] .mode { background: #F5F5F5; } .dub[data-on="1"] .gearoff { display: none; }
+  .m-s, .m-p { display: none; } .c[data-on="1"][data-styles="0"] .m-s, .c[data-on="1"][data-styles="1"] .m-p { display: block; } .c[data-on="1"] .m-o { display: none; }
+  .dub .joined { position: absolute; left: 20px; bottom: 20px; width: 190px; border-radius: 12px; overflow: hidden; pointer-events: auto; transition: width .24s var(--ease), box-shadow .2s; } .dub[data-open=set] .joined { width: 306px; box-shadow: 0 10px 24px -6px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.05); }
+  .dub .joined .inner { width: 304px; border-bottom: 1px solid #E5E5E5; } .dub .joined .inner .r { border-top: 0; } .dub .joined .tb { border-radius: 0; height: 42px; } .dub .joined .main { flex: 1; } .dub .joined .main .g { flex: 1; text-align: left; }
+  .dub.night { color: #F4F4F5; --off: #52525B; } .night .sf { background: #18181B; border-color: #323238; } .night .pop { box-shadow: 0 14px 30px -8px rgba(0,0,0,.45); } .night .r, .night .ks, .night .tb .ib { border-color: #2C2C32; } .dub.night .r svg, .dub.night .tb .ib { color: #B4B4BC; } .dub.night button.r:hover, .dub.night .tb .ib:hover, .dub.night .tb .main:hover, .dub.night[data-open=set] .tb .ib { background: #26262B; } .dub.night .ks h5 { color: #9A9AA3; } .dub.night kbd { background: #26262B; border-color: #3A3A41; }
+
+  /* 3. Portrait: black outer ring, lit grey surface inside, bright edge on the chosen row */
+  .por { --on: #F24822; --off: #6B6B70; color: #F2F2F3; font-size: 14px; line-height: 20px; } .por .sf { background: #0B0B0C; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 14px 34px -8px rgba(0,0,0,.45); }
+  .por .in { background: linear-gradient(160deg, #343437, #434346); box-shadow: inset 0 0 0 1px rgba(255,255,255,.17); } .por .pop { padding: 5px; border-radius: 20px; bottom: 78px; } .por .pop .in { border-radius: 15px; padding: 6px; } .por .pop.menu { width: 256px; } .por .pop.set { width: 300px; }
+  .por .r { height: 42px; padding: 0 12px; border-radius: 10px; color: #C9C9CD; gap: 12px; } .por button.r:hover { color: #fff; background: rgba(255,255,255,.05); } .por .r.pick[aria-checked=true] { color: #fff; background: linear-gradient(100deg, #4A4A4E, #5A5A5F); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); } .por .r.pr { color: #fff; }
+  .por .rule { height: 1px; background: rgba(255,255,255,.11); margin: 6px 12px; } .por .k1 { display: flex; align-items: center; height: 34px; padding: 0 12px; font-size: 13px; color: #D4D4D8; } .por .k1 > :first-child { flex: 1; } .por kbd { border-radius: 6px; background: rgba(0,0,0,.32); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); } .por .hold { opacity: .8; }
+  .por .pg { display: none; } .por[data-page=main] .pg.main, .por[data-page=keys] .pg.keys { display: block; }
+  .por .dk { display: flex; gap: 5px; padding: 5px; border-radius: 26px; } .por .fab, .por .dk .ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #F2F2F3; } .por .dk button:hover { filter: brightness(1.18); } .por[data-on="1"] .fab { background: linear-gradient(160deg, #FF6A45, #E03A14); color: #fff; } .por .dk .main { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px 0 16px; border-radius: 20px; font-weight: 500; } .por:not(.rowed)[data-open=set] .dk .ib { background: linear-gradient(160deg, #5A5A5F, #6A6A70); }
+
+  /* Portrait iterations */
+  .por .stack { display: grid; gap: 5px; } .por .pop.wide { width: 300px; } .por .stack .in:first-child { border-radius: 15px 15px 7px 7px; } .por .stack .in:last-child { border-radius: 7px 7px 15px 15px; }
+  .por .row { display: none; gap: 5px; } .por[data-open=menu] .row, .por[data-open=set] .row { display: flex; animation: out .26s var(--ease); } @keyframes out { from { clip-path: inset(-60px 100% -10px 0); } to { clip-path: inset(-60px -60px -10px 0); } }
+  .por .row .ib { position: relative; } .por .row .ib[aria-checked=true] { background: linear-gradient(160deg, #77777D, #5A5A5F); box-shadow: inset 0 0 0 1px rgba(255,255,255,.42); } .por .row .ib:hover { filter: none; background: linear-gradient(160deg, #505055, #606066); }
+  .por .row .ib::after { content: attr(aria-label); position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); padding: 5px 9px; border-radius: 8px; background: #0B0B0C; color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .1s; } .por .row .ib:hover::after, .por .row .ib:focus-visible::after { opacity: 1; } .por[data-open=set] .row .ib::after { display: none; } .por.rowed[data-open=set] .row .ib:last-child { background: linear-gradient(160deg, #77777D, #5A5A5F); }
+  .por.day { --off: #C4C4CA; color: #222226; } .day .sf { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 14px 34px -10px rgba(0,0,0,.28); } .por.day .in { background: linear-gradient(160deg, #F6F6F7, #ECECEF); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); } .por.day .r { color: #55555D; } .por.day button.r:hover { color: #18181B; background: rgba(0,0,0,.035); } .por.day .r.pick[aria-checked=true] { color: #18181B; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.06); } .por.day .rule { background: rgba(0,0,0,.09); } .por.day .k1 { color: #3F3F46; } .por.day kbd { background: #fff; color: #222226; box-shadow: inset 0 0 0 1px rgba(0,0,0,.13); } .por.day .fab { color: #3F3F46; } .por.day[data-on="1"] .fab { background: linear-gradient(160deg, #FF6A45, #E03A14); color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>redlines button, round 7</h1>
+  <p>Your two picks from round 6, with five iterations of each. The first in each group is the one you chose, so you can compare. The look stays the same; what changes is how it is organised and how it behaves.</p>
+  <p>Hover the pages and hold ⌥ or ⌥ ⇧. Click the page or press Esc to close an open menu.</p>
+</header>
+<main></main>
+
+<script>
+const SITE = `<div class="nav" data-n="nav"><b data-n="b">Northwind</b><span data-n="a">Product</span><span data-n="a">Pricing</span><span data-n="a">Docs</span></div>
+  <div class="hero" data-n="header"><h3 data-n="h1">Ship pages that match</h3><p data-n="p">Everything your team needs to launch on time.</p>
+  <div class="btns" data-n="div"><span data-n="button">Get started</span><span data-n="button">Read the docs</span></div></div>
+  <div class="cards" data-n="section"><div data-n="div"><h4 data-n="h3">Plan</h4><p data-n="p">See what is next.</p></div><div data-n="div"><h4 data-n="h3">Build</h4><p data-n="p">Work in one place.</p></div><div data-n="div"><h4 data-n="h3">Launch</h4><p data-n="p">Go live with one click.</p></div></div>`
+const LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h3M4 14h3M9 4v3M14 4v3"/></svg>'
+const ic = (d, w = 16) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const GEAR = ic('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>')
+const X = ic('<path d="M6 6l12 12M18 6L6 18"/>'), BACK = ic('<path d="M15 5l-7 7 7 7"/>'), TICK = ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), CHEV = `<span class="chev">${ic('<path d="M9 5l7 7-7 7"/>', 14)}</span>`
+const H = '<span class="hold">hold</span>', KEYS = [['Turn on or off', '<kbd>⌥</kbd><kbd>I</kbd>'], ['Space to container', H + '<kbd>⌥</kbd>'], ['Space to neighbours', H + '<kbd>⌥</kbd><kbd>⇧</kbd>'], ['Pin an element', '<kbd>⌥</kbd><kbd>P</kbd>'], ['Parent or child', '<kbd>[</kbd><kbd>]</kbd>'], ['Unpin', '<kbd>Esc</kbd>']]
+const keys = KEYS.map(([a, b]) => `<div class="k1"><span>${a}</span>${b}</div>`).join('')
+const SPACE = ic('<rect x="3" y="7" width="5" height="10" rx="1"/><rect x="16" y="7" width="5" height="10" rx="1"/><path d="M10.500 12h3"/>', 18), PROPS = ic('<rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M7 9h3M7 15h3M13 9h4M13 15h4"/>', 18), KEYB = ic('<rect x="2" y="6" width="20" height="13" rx="2.500"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 15h8"/>', 18), POWER = ic('<path d="M12 3v8"/><path d="M6.500 6.500a8 8 0 1 0 11 0"/>', 18)
+// data-a = what a click does; data-p = the state shown as checked
+const sw = (act, inner, c = '') => `<button class="r ${c}" role="switch" data-a="${act}" data-p="${act === 'toggle' ? 'on' : act}">${inner}<span class="sw"></span></button>`
+const x = `<button class="ib" data-a="close" aria-label="Close">${X}</button>`
+const fab = (c = 'sf') => `<button class="fab ${c}" data-a="menu" aria-label="redlines">${LOGO}</button>`
+const main = (inner, c = '') => `<button class="main ${c}" role="switch" data-a="toggle" data-p="on">${inner}<span class="sw"></span></button>`
+const gear = (c = '') => `<button class="ib ${c}" data-a="gear" aria-label="Settings">${GEAR}</button>`
+const mob = (id, t) => `<a href="https://mobbin.com/screens/${id}" target="_blank" rel="noopener">${t}</a>`
+const chev = `<span class="chev">${ic('<path d="M9 5l7 7-7 7"/>', 14)}</span>`
+const ks = `<div class="ks"><h5>Shortcuts</h5>${keys}</div>`, ksBare = `<div class="ks">${keys}</div>`
+const panelRow = sw('styles', PROPS + '<span class="g">Properties panel</span>')
+const tiles = `<div class="tiles"><button class="tile" role="radio" data-a="m1" data-p="spacing" data-stay>${SPACE}Spacing</button><button class="tile" role="radio" data-a="m2" data-p="styles" data-stay>${PROPS}With properties</button></div>`
+const bar = (end = gear()) => `<div class="dock"><div class="tb sf">${main(LOGO + 'redlines')}${end}</div></div>`
+const set = inner => `<div class="pop set sf">${inner}</div>`
+const picks = [['m0', POWER, 'Off'], ['m1', SPACE, 'Spacing'], ['m2', PROPS, 'Spacing + properties']]
+const list = picks.map(([m, i, t]) => `<button class="r pick" role="radio" data-a="${m}" data-p="${m}">${i}<span class="g">${t}</span></button>`).join('')
+const toKeys = `<div class="rule"></div><button class="r" data-a="keys">${KEYB}<span class="g">Shortcuts</span>${chev}</button>`
+const menu = top => `<div class="pop menu sf"><div class="in"><div class="pg main">${top}${toKeys}</div><div class="pg keys"><button class="r" data-a="back">${BACK}<span class="g">Shortcuts</span></button>${keys}</div></div></div>`
+const dk = inner => `<div class="dock"><div class="dk sf">${inner}</div></div>`
+
+const IDEAS = [
+  { ref: ['Dub, with the toggle in the button', 'White, thin dividers, name and switch always visible.'],
+    title: 'Dub 1. Your pick', d: 'Switch on the left, gear on the right. Settings has the properties panel switch, then the shortcuts.', cls: 'dub', html: set(panelRow + ks) + bar() },
+  { title: 'Dub 2. Tiles in settings', d: 'You choose what to see from two tiles, as in Dub’s own menu. It names both options, where a switch only names one.', cls: 'dub', html: set(tiles + ks) + bar() },
+  { title: 'Dub 3. Shortcuts folded away', d: 'Settings opens as two short rows. Click Shortcuts to unfold the list. It covers much less of the page.', cls: 'dub', html: set(panelRow + `<button class="r" data-a="keys">${KEYB}<span class="g">Shortcuts</span>${chev}</button><div class="fold byPage"><div>${ksBare}</div></div>`) + bar() },
+  { title: 'Dub 4. The bar says what is showing', d: 'Once redlines is on, the gear is replaced by the current view. Click it to change the view or see the shortcuts.', cls: 'dub', html: set(tiles + ks) + bar(gear('gearoff') + `<button class="mode" data-a="gear"><span class="m-s">Spacing</span><span class="m-p">With properties</span>${ic('<path d="M6 15l6-6 6 6"/>', 14)}</button>`) },
+  { title: 'Dub 5. One piece', d: 'Settings grows out of the button itself, so there is no separate popup. The switch and gear stay where they were.', cls: 'dub', html: `<div class="joined sf"><div class="fold byOpen"><div><div class="inner">${panelRow}${ks}</div></div></div><div class="tb">${main(LOGO + '<span class="g">redlines</span>')}${gear()}</div></div>` },
+  { title: 'Dub 6. Dark', d: 'The same layout as Dub 1 in dark, to match your properties panel.', cls: 'dub night', html: set(panelRow + ks) + bar() },
+
+  { ref: ['Portrait, icon only', 'A round button in a black ring. Everything else is in the menu.'],
+    title: 'Portrait 1. Your pick', d: 'Pick Off, Spacing, or Spacing + properties. Shortcuts are one level deeper.', cls: 'por', html: menu(list) + dk(fab('in')) },
+  { title: 'Portrait 2. Switches', d: 'One switch for redlines and one for the properties panel, in place of three choices. The menu stays open while you change them.', cls: 'por', html: menu(sw('toggle', POWER + '<span class="g">redlines</span>', 'pr') + sw('styles', PROPS + '<span class="g">Properties panel</span>', 'pr')) + dk(fab('in')) },
+  { title: 'Portrait 3. Everything in one view', d: 'Choices and shortcuts sit in two panels inside the same black ring, so nothing is hidden behind a second level.', cls: 'por', html: `<div class="pop menu sf wide"><div class="stack"><div class="in">${list}</div><div class="in">${keys}</div></div></div>` + dk(fab('in')) },
+  { title: 'Portrait 4. Row of round buttons', d: 'The button slides open into a row, like Portrait’s own toolbar. Each choice is one click, with its name shown on hover. The last one opens the shortcuts.', cls: 'por rowed', html: `<div class="pop set sf"><div class="in">${keys}</div></div>` + dk(fab('in') + `<div class="row">${picks.map(([m, i, t]) => `<button class="ib in" role="radio" data-a="${m}" data-p="${m}" data-stay aria-label="${t}">${i}</button>`).join('')}<button class="ib in" data-a="barset" aria-label="Shortcuts">${KEYB}</button></div>`) },
+  { title: 'Portrait 5. On with the first click', d: 'The first click turns redlines on and opens the menu. The button’s icon then shows which view you are in.', cls: 'por', html: menu(list) + dk(`<button class="fab in" data-a="wake" aria-label="redlines"><span class="m-o">${LOGO}</span><span class="m-s">${SPACE}</span><span class="m-p">${PROPS}</span></button>`) },
+  { title: 'Portrait 6. Light', d: 'The same layout as Portrait 1, with a white ring and a pale grey surface.', cls: 'por day', html: menu(list) + dk(fab('in')) },
+]
+const ACT = {
+  toggle: s => ({ on: !s.on }), styles: s => ({ styles: !s.styles }),
+  m0: () => ({ on: false, open: '' }), m1: () => ({ on: true, styles: false, open: '' }), m2: () => ({ on: true, styles: true, open: '' }),
+  menu: s => ({ open: s.open ? '' : 'menu', page: 'main' }), wake: s => ({ open: s.open ? '' : 'menu', page: 'main', on: true }),
+  gear: s => ({ open: s.open ? '' : 'set', page: 'main' }), barset: s => ({ open: s.open === 'set' ? 'menu' : 'set' }),
+  keys: s => ({ page: s.page === 'keys' ? 'main' : 'keys' }), back: () => ({ page: 'main' }), close: () => ({ open: '' }),
+}
+function build(root, idea, s, set) {
+  root.innerHTML = `<div class="c ${idea.cls}">${idea.html}</div>`
+  const el = root.firstElementChild
+  el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const p = ACT[b.dataset.a](s); if ('stay' in b.dataset) delete p.open; set(p) })
+  return () => {
+    Object.assign(el.dataset, { on: +s.on, open: s.open, page: s.page, styles: +s.styles })
+    const p = { on: s.on, styles: s.styles, spacing: !s.styles, m0: !s.on, m1: s.on && !s.styles, m2: s.on && s.styles }
+    el.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-checked', p[b.dataset.p]))
+  }
+}
+
+let active = null // the page under the mouse gets the keyboard
+for (const idea of IDEAS) {
+  const sec = document.createElement('section')
+  if (idea.ref) { const d = document.createElement('div'); d.className = 'ref'; d.innerHTML = `<h2>${idea.ref[0]}</h2><p>${idea.ref[1]}</p>`; document.querySelector('main').append(d) }
+  sec.innerHTML = `<h3 class="t">${idea.title}</h3><p class="d">${idea.d}</p><div class="stage"><div class="site">${SITE}</div><div class="draw"></div><div class="ctl"></div></div>`
+  document.querySelector('main').append(sec)
+  const stage = sec.querySelector('.stage'), site = sec.querySelector('.site'), draw = sec.querySelector('.draw')
+  const s = { on: false, styles: true, alt: false, shift: false, stick: false, pin: null, hover: null, base: null, stack: [], open: '', page: 'main' }
+  const set = p => { Object.assign(s, p); if (!s.on) Object.assign(s, { pin: null, hover: null, base: null, alt: false, shift: false, stick: false }); render() }
+  const update = build(sec.querySelector('.ctl'), idea, s, set)
+  const rect = el => { const a = el.getBoundingClientRect(), o = stage.getBoundingClientRect(); return { l: a.left - o.left, t: a.top - o.top, r: a.right - o.left, b: a.bottom - o.top } }
+  const boxH = (r, c) => `<div class="box ${c || ''}" style="left:${r.l}px;top:${r.t}px;width:${r.r - r.l}px;height:${r.b - r.t}px"></div>`
+  const line = (x1, y1, x2, y2) => { const n = Math.round(Math.abs(x2 - x1) + Math.abs(y2 - y1)); if (!n) return ''
+    const l = Math.min(x1, x2), t = Math.min(y1, y2), h = y1 === y2
+    return `<div class="ln" style="left:${l}px;top:${t}px;width:${h ? n : 1}px;height:${h ? 1 : n}px"></div><div class="num" style="left:${(x1 + x2) / 2}px;top:${(y1 + y2) / 2}px">${n}</div>` }
+  const inside = (r, o) => { const x = (r.l + r.r) / 2, y = (r.t + r.b) / 2; return line(o.l, y, r.l, y) + line(r.r, y, o.r, y) + line(x, o.t, x, r.t) + line(x, r.b, x, o.b) }
+  const apart = (a, b) => { let h = ''
+    const x = (Math.max(a.l, b.l) + Math.min(a.r, b.r)) / 2, y = (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2
+    const ox = a.l < b.r && b.l < a.r, oy = a.t < b.b && b.t < a.b, mx = ox ? x : (b.l + b.r) / 2, my = oy ? y : (a.t + a.b) / 2
+    if (a.b <= b.t) h += line(mx, a.b, mx, b.t); else if (b.b <= a.t) h += line(mx, b.b, mx, a.t)
+    if (a.r <= b.l) h += line(a.r, my, b.l, my); else if (b.r <= a.l) h += line(b.r, my, a.l, my)
+    return h }
+  const has = (o, i) => o.l <= i.l && o.t <= i.t && o.r >= i.r && o.b >= i.b
+  function render() {
+    const r = s.hover && rect(s.hover); let h = ''
+    if (s.on && r) {
+      h += boxH(r)
+      const pin = s.pin && s.pin !== s.hover
+      if (pin) { const p = rect(s.pin); h += has(p, r) ? inside(r, p) : has(r, p) ? inside(p, r) : apart(p, r) }
+      else if (s.alt && s.shift) {
+        const best = {}
+        for (const c of s.hover.parentElement.children) { if (c === s.hover) continue
+          const q = rect(c), sy = q.t < r.b && q.b > r.t, sx = q.l < r.r && q.r > r.l
+          const d = sy && q.r <= r.l ? ['l', r.l - q.r] : sy && q.l >= r.r ? ['r', q.l - r.r] : sx && q.b <= r.t ? ['t', r.t - q.b] : sx && q.t >= r.b ? ['b', q.t - r.b] : null
+          if (d && (!best[d[0]] || d[1] < best[d[0]][0])) best[d[0]] = [d[1], q] }
+        for (const d in best) h += boxH(best[d][1], 'ref') + apart(r, best[d][1])
+      } else if (s.alt) { const p = s.hover.parentElement.closest('[data-n]') || site, o = rect(p); h += boxH(o, 'ref') + inside(r, o) }
+      if (!s.alt && !pin) {
+        h += `<div class="size" style="left:${(r.l + r.r) / 2}px;top:${r.b + 5}px">${Math.round(r.r - r.l)} × ${Math.round(r.b - r.t)}</div>`
+        if (s.styles && !s.pin) { const g = getComputedStyle(s.hover), hex = v => '#' + v.match(/\d+/g).slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase()
+          const rows = [['Size', parseFloat(g.fontSize)], ['Weight', g.fontWeight], ['Color', hex(g.color)]]; if (parseFloat(g.paddingLeft)) rows.push(['Padding', `${parseFloat(g.paddingTop)}, ${parseFloat(g.paddingLeft)}`])
+          const ph = rows.length * 28 + 10, top = r.b + 32 + ph < 470 ? r.b + 32 : r.t - ph - 8
+          h += `<div class="props" style="left:${Math.max(8, Math.min(r.l, stage.clientWidth - 234))}px;top:${Math.max(8, top)}px">${rows.map(([a, b]) => `<div><span>${a}</span>${b}</div>`).join('')}</div>` }
+      }
+    }
+    if (s.on && s.pin) h += boxH(rect(s.pin), 'pin')
+    draw.innerHTML = h; update(r)
+  }
+  stage.addEventListener('pointerenter', () => { active = { s, set }; window.focus() })
+  stage.addEventListener('pointerleave', () => { if (active?.s === s) active = null; s.hover = s.base = null; if (!s.stick) s.alt = s.shift = false; render() })
+  site.addEventListener('pointermove', e => { if (!s.on) return; const t = e.target.closest('[data-n]'); if (t !== s.base) { s.base = s.hover = t; s.stack = []; render() } })
+  site.addEventListener('pointerdown', () => set({ open: '' })) // clicking the page closes whatever is open
+  site.addEventListener('pointerleave', () => { s.hover = s.base = null; render() })
+  render()
+}
+addEventListener('keydown', e => { if (!active) return; const { s, set } = active
+  if (e.altKey && e.code === 'KeyI') { e.preventDefault(); return set({ on: !s.on }) }
+  if (e.key === 'Escape' && s.open) return set({ open: '' })
+  if (!s.on) return
+  if (e.key === '[' && s.hover) { const p = s.hover.parentElement.closest('[data-n]'); if (p) { s.stack.push(s.hover); set({ hover: p }) } return }
+  if (e.key === ']' && s.stack.length) return set({ hover: s.stack.pop() })
+  if (e.altKey && e.code === 'KeyP') { e.preventDefault(); return set({ pin: s.pin ? null : s.hover }) }
+  if (e.key === 'Escape') return set({ pin: null })
+  if (e.key === 'Alt' || e.key === 'Shift') { if (e.key === 'Alt') e.preventDefault(); set({ alt: e.altKey, shift: e.shiftKey, stick: false }) } })
+addEventListener('keyup', e => { if (active?.s.on && !active.s.stick && (e.key === 'Alt' || e.key === 'Shift')) active.set({ alt: e.altKey, shift: e.shiftKey }) })
+addEventListener('blur', () => { if (active?.s.on && !active.s.stick) active.set({ alt: false, shift: false }) })
+</script>
+</body>
+</html>

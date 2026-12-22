@@ -25,6 +25,15 @@ describe('pickElement — what is under the mouse', () => {
     expect(pickElement(10, 10, host, ['[data-agentation-portal]'])).toBe(card)
   })
 
+  it("treats a dialog's dark backdrop as empty space, but picks the dialog itself", () => {
+    const host = document.createElement('redlines-root'); const dialog = document.createElement('dialog')
+    document.body.append(dialog, host)
+    dialog.getBoundingClientRect = () => ({ left: 100, top: 100, right: 300, bottom: 300, width: 200, height: 200, x: 100, y: 100, toJSON() {} }) as DOMRect
+    stub([dialog, document.body])
+    expect(pickElement(10, 10, host, [])).toBe(null) // on the backdrop
+    expect(pickElement(150, 150, host, [])).toBe(dialog) // on the dialog
+  })
+
   it('returns null when there is nothing', () => {
     stub([])
     expect(pickElement(10, 10, document.createElement('div'), [])).toBe(null)

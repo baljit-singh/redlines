@@ -23,6 +23,11 @@ describe('keyAction', () => {
     expect(keyAction(kd('KeyP', { altKey: true }), on)).toEqual({ action: 'pin', consume: true })
   })
 
+  it('Option + S toggles styles only while the inspector is on, and is consumed', () => {
+    expect(keyAction(kd('KeyS', { altKey: true }), base)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('KeyS', { altKey: true }), on)).toEqual({ action: 'styles', consume: true })
+  })
+
   it('plain P and S are left alone (they belong to Agentation)', () => {
     expect(keyAction(kd('KeyP'), on)).toEqual({ action: null, consume: false })
     expect(keyAction(kd('KeyS'), on)).toEqual({ action: null, consume: false })
@@ -99,6 +104,23 @@ describe('deepActiveElement — finds the focused box even inside another tool',
     expect(document.activeElement).toBe(host) // the browser only reports the outer element…
     expect(deepActiveElement()).toBe(textarea) // …we look inside
     expect(isTypingTarget(deepActiveElement())).toBe(true)
+    host.remove()
+  })
+})
+
+describe("Agentation's comment box", () => {
+  it('counts as open while its popup exists, on the page or inside its Shadow DOM', async () => {
+    const { commentBoxOpen } = await import('../src/keys')
+    expect(commentBoxOpen()).toBe(false)
+    const host = document.createElement('agentation-toolbar')
+    const root = host.attachShadow({ mode: 'open' })
+    document.body.append(host)
+    const popup = document.createElement('div')
+    popup.setAttribute('data-annotation-popup', 'true')
+    root.append(popup)
+    expect(commentBoxOpen()).toBe(true)
+    popup.remove()
+    expect(commentBoxOpen()).toBe(false)
     host.remove()
   })
 })

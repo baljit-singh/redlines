@@ -1,5 +1,6 @@
 import { keyAction, type Shortcuts } from './keys'
-import { initialState, type Store } from './state'
+import { toggled, type Store } from './state'
+import { remember } from './memory'
 
 /**
  * Connects real keyboard events to the keyboard rules (keys.ts) and
@@ -17,8 +18,7 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
     const s = store.get()
     switch (action) {
       case 'toggle':
-        // Turning off forgets everything, so it starts clean next time.
-        store.set(s.active ? { ...initialState() } : { active: true })
+        store.set(toggled(s))
         break
       case 'altDown':
         if (!s.altHeld) store.set({ altHeld: true })
@@ -36,6 +36,11 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
       case 'pin':
         // Option + P on the pinned element unpins it; on any other element, the pin moves there.
         store.set({ pinned: s.pinned && s.pinned === s.hovered ? null : s.hovered })
+        break
+      case 'styles':
+        // Same as clicking the Styles button: show/hide the panel, and remember the choice.
+        store.set({ showPanel: !s.showPanel })
+        remember({ panel: !s.showPanel })
         break
       case 'clear':
         store.set({ pinned: null })
