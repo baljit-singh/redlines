@@ -56,6 +56,9 @@ const CSS = `
     font: 600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .pinned { border: 2px solid ${COLORS.pinned}; }
+  .pinned > i { position: absolute; width: 6px; height: 6px; background: #fff; border: 1px solid ${COLORS.pinned}; } /* corner squares, centred on the border */
+  .pinned > i:nth-child(1) { left: -4px; top: -4px; } .pinned > i:nth-child(2) { right: -4px; top: -4px; }
+  .pinned > i:nth-child(3) { left: -4px; bottom: -4px; } .pinned > i:nth-child(4) { right: -4px; bottom: -4px; }
   .ref { border: 1px solid ${COLORS.red}; }
   .line { background: ${COLORS.red}; }
   .line.dashed { background: none; border: 0 dashed ${COLORS.red}; }
@@ -96,6 +99,7 @@ export function createOverlay(shadow: ShadowRoot) {
   const pads = [0, 1, 2, 3].map(() => make('pad'))
   const mars = [0, 1, 2, 3].map(() => make('mar'))
   const pinnedBox = make('pinned')
+  pinnedBox.append(...[0, 1, 2, 3].map(() => document.createElement('i')))
   const ref = make('ref')
   const outline = make('outline')
   const text = make('text')

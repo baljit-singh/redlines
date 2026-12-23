@@ -1,3 +1,4 @@
+import { isPinned } from './measurement'
 import { createDock, GAP, SIZE } from './dock'
 import { PANEL_FONT } from './font'
 import { DEFAULT_SHORTCUTS, type Shortcuts } from './keys'
@@ -39,6 +40,7 @@ const CSS = `
   .styles, .shortcuts, .close { top: 6px; width: 32px; height: 32px; } .styles { left: 6px; } .shortcuts { left: 46px; } .close { left: 98px; }
   .ui.on .bar button:hover { background: #3A3A3A; }
   .styles[aria-pressed="true"], .ui.open .shortcuts { background: #3A3A3A; }
+  .ui.on .bar .styles.paused { opacity: .4; }
   .ui.on .bar button:active { transform: scale(.9); } .ui:not(.on) .bar:active { transform: scale(.94); }
   .divider { left: 88px; top: 12px; width: 1px; height: 20px; background: #525252; }
   /* Opening and closing: the buttons stay pinned to the edge the bar grows from, so the bar uncovers them instead of
@@ -92,6 +94,8 @@ export function createToggle(shadow: ShadowRoot, store: Store, shortcuts?: Parti
     ['Distance to parent', `${hold}${kbd(alt)}`],
     ['Distance to siblings', `${hold}${kbd(alt, shift)}`],
     ['Pin/unpin element', kbd(alt, keyName(keys.pin))],
+    ['Parent element', kbd(keyName(keys.parent))],
+    ['Child element', kbd(keyName(keys.child))],
   ]
 
   const style = document.createElement('style')
@@ -129,6 +133,8 @@ export function createToggle(shadow: ShadowRoot, store: Store, shortcuts?: Parti
     for (const b of [stylesBtn, gear, close]) b.toggleAttribute('inert', !s.active)
     inspect.toggleAttribute('inert', s.active)
     stylesBtn.setAttribute('aria-pressed', String(s.showPanel))
+    // Styles is on but the panel is hidden while something is pinned: dim the button ("on, but paused").
+    stylesBtn.classList.toggle('paused', s.showPanel && isPinned(s))
   }
   const setOpen = (v: boolean) => {
     open = v
