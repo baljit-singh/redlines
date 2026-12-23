@@ -119,7 +119,9 @@ for (const site of SITES.filter((s) => !onlySite || String(s.id) === onlySite)) 
   }
   const t = toolkit(page, site)
   console.log(`\n#${site.id} ${site.name}`)
-  for (const [id, what, fn] of CHECKS.filter(([id]) => !onlyChecks.length || onlyChecks.includes(id))) {
+  // Checks that need Agentation on the page are skipped on sites without it.
+  const needsAgentation = ['B1', 'B5', 'B6', 'B8']
+  for (const [id, what, fn] of CHECKS.filter(([id]) => (!onlyChecks.length || onlyChecks.includes(id)) && !(site.agentation === false && needsAgentation.includes(id)))) {
     let status = 'pass', note = '', shot = null
     try { await fn(t) } catch (e) {
       status = 'fail'; note = e instanceof Fail ? e.message : `Script error: ${e.message.split('\n')[0]}`

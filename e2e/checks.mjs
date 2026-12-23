@@ -83,6 +83,12 @@ export const CHECKS = [
     await t.key('KeyP'); await t.wait(200); await t.key('Meta+Shift+KeyF'); await t.wait(300) // unpause, close Agentation
   }],
 
+  ['B9', 'Without Agentation: the button sits in the bottom-right corner, 20 from both edges', async (t) => {
+    if (t.site.agentation !== false) return // only on sites without Agentation
+    await t.off(); const b = await t.buttonBox(); const v = await t.page.evaluate(() => [innerWidth, innerHeight])
+    t.ok(Math.abs(v[0] - (b.x + b.width) - 20) < 1.5 && Math.abs(v[1] - (b.y + b.height) - 20) < 1.5, `gaps right ${Math.round(v[0] - b.x - b.width)}, bottom ${Math.round(v[1] - b.y - b.height)}`)
+  }],
+
   // ---------- C. Cards and grid ----------
   ['C1', 'Card text area: outline, size label, Padding p-6 (24)', async (t) => {
     await t.on(); await t.hover('#cards article > div:nth-child(2)', 0.95, 0.9)
@@ -245,6 +251,24 @@ export const CHECKS = [
     await t.on(); if (!(await t.dialogOpen())) { await t.clickSel('#dialog button'); await t.wait(300) }
     await t.clickPart('.close'); t.ok(!(await t.isOn()), 'Close turned it off with the dialog open')
   }],
+  ['H7', 'Element with no size (Astro\'s dev toolbar): no outline or "0 × 0" label; panel parked bottom-left', async (t) => {
+    await t.on()
+    const pt = await t.page.evaluate(() => { for (let y = innerHeight - 1; y > innerHeight - 200; y -= 4) for (let x = innerWidth / 2 - 200; x < innerWidth / 2 + 200; x += 10) if (document.elementFromPoint(x, y)?.tagName === 'ASTRO-DEV-TOOLBAR') return [x, y]; return null })
+    if (!pt) return // only on sites with Astro's toolbar
+    await t.page.mouse.move(pt[0], pt[1] - 150); await t.page.mouse.move(pt[0], pt[1], { steps: 10 }); await t.wait(300)
+    t.expect((await t.head()).tag, 'astro-dev-toolbar'); t.expect(await t.sizeLabel(), null, 'no outline or size label')
+    const g = await t.page.evaluate(() => { const b = document.querySelector('redlines-root').shadowRoot.querySelector('.panel').getBoundingClientRect(); return [Math.round(b.left), Math.round(innerHeight - b.bottom)] })
+    t.expect(g, [20, 20], 'panel 20 from the left and bottom edges')
+  }],
+  ['I4', 'Hold ⌥ on the open dialog: distances to the screen edges, not the page under it', async (t) => {
+    await t.on(); if (!(await t.dialogOpen())) { await t.clickSel('#dialog button'); await t.wait(300) }
+    const d = await t.page.evaluate(() => { const r = document.querySelector('dialog').getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(document.documentElement.clientWidth - r.right), b: Math.round(document.documentElement.clientHeight - r.bottom), x: r.left + 6, y: r.top + 6 } })
+    await t.page.mouse.move(d.x, d.y, { steps: 5 }); await t.wait(200)
+    await t.page.keyboard.down('Alt'); await t.wait(200); const p = (await t.pills()).map(Number).sort((a, b) => a - b); await t.page.keyboard.up('Alt')
+    t.expect(p, [d.l, d.t, d.r, d.b].sort((a, b) => a - b), 'one line to each screen edge')
+    await t.page.keyboard.down('Alt'); await t.page.keyboard.down('Shift'); await t.wait(200); const q = await t.pills(); await t.page.keyboard.up('Shift'); await t.page.keyboard.up('Alt')
+    t.expect(q, [], '⌥ ⇧: no neighbours for a dialog (the page is on another layer)')
+  }],
   ['I3', 'Esc goes to the dialog even with a pin', async (t) => {
     await t.on(); if (!(await t.dialogOpen())) { await t.clickSel('#dialog button'); await t.wait(300) }
     await t.hover('dialog button.bg-rose-600', 0.5, 0.5, false); await t.key('Alt+KeyP'); await t.key('Escape'); await t.wait(200)
@@ -255,7 +279,8 @@ export const CHECKS = [
   // ---------- V. Names (tokens / classes) ----------
   ['V2', 'Custom tokens: card tag, muted text, active step, card radius', async (t) => {
     await t.on()
-    await t.hover('#cards article span.uppercase'); t.has(await t.rows(), 'Color', t.N.tagColor)
+    await t.hover('#cards article span.uppercase')
+    t.has(await t.rows(), 'Color', t.N.tagColor)
     await t.hover('#cards article p'); t.has(await t.rows(), 'Color', t.N.mutedColor)
     // Wait for a step that has just become active (its colour fades in over 150ms when it changes).
     await t.page.waitForFunction((sel) => { const e = document.querySelector(sel); return e && e.getBoundingClientRect().width < e.parentElement.getBoundingClientRect().width * 0.3 && e.getBoundingClientRect().width > 20 }, t.S('#steps li .bg-brand.h-full:not(.w-full)'), { timeout: 5000 })

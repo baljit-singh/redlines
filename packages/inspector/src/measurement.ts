@@ -34,14 +34,18 @@ export function measurementFor(s: State, boxOf: (e: Element) => Rect | null): { 
     return { ref: null, target, lines, neighbours }
   }
 
-  const container = referenceContainer(s.hovered, boxOf)
-  const ref = container ? boxOf(container) : null
+  // An open modal dialog or popover sits on its own layer, above the page: its parent is the
+  // screen, not the page element it happens to live in. Elements inside it measure as usual.
+  const layer = topLayerOf(s.hovered)
+  let container = referenceContainer(s.hovered, boxOf)
+  if (layer && (!container || !layer.contains(container))) container = null
+  const ref = container ? boxOf(container) : layer ? screenBox() : null
   if (!ref) return null
 
   // Lines end at the INSIDE of the container's border, like Figma (strokes don't
   // count as space by default). So 24 padding + 1px border reads 24, matching the
   // Padding row. The outline is still drawn on the outer edge.
-  const inner = insideBorder(container!, ref)
+  const inner = container ? insideBorder(container, ref) : ref
 
   // One line per side through the element's middle; sides that round to 0 are hidden.
   const T = target
@@ -55,6 +59,17 @@ const line = (x1: number, y1: number, x2: number, y2: number): Line => ({
   x1: Math.min(x1, x2), y1: Math.min(y1, y2), x2: Math.max(x1, x2), y2: Math.max(y1, y2),
   label: Math.round(Math.abs(x2 - x1) + Math.abs(y2 - y1)),
 })
+
+/** The open modal dialog or popover (top layer) the element is in, or is, if any. */
+export function topLayerOf(el: Element): Element | null {
+  for (let cur: Element | null = el; cur; cur = cur.parentElement) {
+    try { if (cur.matches(':modal, :popover-open')) return cur } catch { return null } // older browsers: no top layer support
+  }
+  return null
+}
+
+/** The visible screen, without scrollbars. */
+const screenBox = (): Rect => ({ left: 0, top: 0, right: document.documentElement.clientWidth, bottom: document.documentElement.clientHeight })
 
 /** Is something pinned that's still on the page? Then we're measuring, no Option needed. */
 export const isPinned = (s: State) => !!s.pinned && s.pinned.isConnected
@@ -79,9 +94,11 @@ function insideBorder(el: Element, r: Rect): Rect {
 export function nearestNeighbours(el: Element, T: Rect, boxOf: (e: Element) => Rect | null): { lines: Line[]; neighbours: Rect[] } {
   // Invisible wrappers exactly the same size as the element don't count: step up through them,
   // so the wrapper's siblings become the neighbours (same rule as finding the container).
+  // A top-layer dialog or popover has no neighbours: the page under it is on another layer.
+  const layer = topLayerOf(el)
   let self: Element = el
-  while (self.parentElement && self.parentElement !== document.body && same(boxOf(self.parentElement), T)) self = self.parentElement
-  const others = self.parentElement ? Array.from(self.parentElement.children).filter((c) => c !== self) : []
+  while (self !== layer && self.parentElement && self.parentElement !== document.body && same(boxOf(self.parentElement), T)) self = self.parentElement
+  const others = self !== layer && self.parentElement ? Array.from(self.parentElement.children).filter((c) => c !== self) : []
   type Best = { gap: number; r: Rect } | null
   let left: Best = null, right: Best = null, up: Best = null, down: Best = null
   for (const c of others) {

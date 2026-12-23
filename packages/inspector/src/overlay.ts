@@ -117,6 +117,9 @@ export function createOverlay(shadow: ShadowRoot) {
 
     // 1. READ everything first (avoids making the browser recalculate layout repeatedly).
     const r = el.getBoundingClientRect()
+    // No size at all (e.g. <astro-dev-toolbar>, which draws its content inside itself): an outline
+    // and "0 × 0" label in a far corner would only confuse, so draw nothing (the panel still shows).
+    if (r.width === 0 && r.height === 0 && !(s.pinned && s.pinned.isConnected)) return clear()
     const box: Rect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
     const cs = getComputedStyle(el)
     // A transform (e.g. scale(1.1)) changes the on-screen size but not the CSS values: scale the tints to match.

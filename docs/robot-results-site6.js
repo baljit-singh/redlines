@@ -1,6 +1,6 @@
 window.ROBOT = {
  "site": 6,
- "time": "2026-12-23T10:24:25.760Z",
+ "time": "2026-12-23T11:27:59.814Z",
  "checks": [
   {
    "id": "A1",
@@ -281,6 +281,12 @@ window.ROBOT = {
   {
    "id": "I2",
    "what": "Redlines buttons work while the dialog is open",
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "id": "I4",
+   "what": "Hold ⌥ on the open dialog: distances to the screen edges, not the page under it",
    "status": "pass",
    "note": ""
   },

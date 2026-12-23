@@ -77,6 +77,10 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
   const onMove = (e: PointerEvent) => {
     x = e.clientX
     y = e.clientY
+    // "Mouse is on our button/panel" is cleared by a leave event, which never fires if our UI
+    // moves out from under the mouse (e.g. a dialog it sat in closes). Any move outside us clears it.
+    const s = store.get()
+    if ((s.buttonHover || s.panelHover) && !e.composedPath().includes(root.host)) store.set({ buttonHover: false, panelHover: false })
     loop.schedule()
   }
   const onLeave = () => {

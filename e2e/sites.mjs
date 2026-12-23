@@ -81,6 +81,26 @@ export const SITES = [
     start: 'npm run dev in ~/redlines-sites/next-cssmodules',
     names: 'raw', shadowSmLayers: 1, sel: modules(PLAIN_CSS),
   },
+  {
+    id: 9, name: 'Astro · Tailwind v4 + custom tokens (no Agentation)', url: 'http://localhost:5188/',
+    start: 'npm run dev in ~/redlines-sites/astro-tailwind4',
+    names: 'tailwind', shadowSmLayers: 2, agentation: false,
+  },
+  {
+    id: 10, name: 'Astro · Raw CSS (no Agentation)', url: 'http://localhost:5189/',
+    start: 'npm run dev in ~/redlines-sites/astro-rawcss',
+    names: 'raw', shadowSmLayers: 1, sel: PLAIN_CSS, agentation: false,
+  },
+  {
+    id: 11, name: 'Plain HTML · Tailwind v4 from a CDN (no Agentation)', url: 'http://localhost:5190/',
+    start: 'python3 -m http.server 5190 in ~/redlines-sites/html-tailwind-cdn',
+    names: 'tailwind', shadowSmLayers: 2, agentation: false,
+  },
+  {
+    id: 12, name: 'Plain HTML · Raw CSS (no Agentation)', url: 'http://localhost:5191/',
+    start: 'python3 -m http.server 5191 in ~/redlines-sites/html-rawcss',
+    names: 'raw', shadowSmLayers: 1, sel: PLAIN_CSS, agentation: false,
+  },
 ]
 
 // What the panel should say for each naming style. `null` = this check doesn't apply.

@@ -11,11 +11,11 @@ The same locked test page, built 12 ways. Phase 1 (1–8) is React, tested with 
 | 5 | Vite + React | styled-components (styles in JavaScript) | ✅ Done |
 | 6 | Vite + React | shadcn/ui (Tailwind + bg-primary, text-muted-foreground…) | ✅ Done |
 | 7 | Next.js | Tailwind v4 + custom tokens | ✅ Done |
-| 8 | Next.js | CSS Modules (scrambled class names) | Built · robot 53/53 · your 8 checks pending |
-| 9 | Astro | Tailwind v4 + custom tokens | To do |
-| 10 | Astro | Raw CSS | To do |
-| 11 | Plain HTML | Tailwind v4 (from a CDN) | To do |
-| 12 | Plain HTML | Raw CSS | To do |
+| 8 | Next.js | CSS Modules (scrambled class names) | ✅ Done |
+| 9 | Astro | Tailwind v4 + custom tokens | ✅ Done |
+| 10 | Astro | Raw CSS | ✅ Done |
+| 11 | Plain HTML | Tailwind v4 (from a CDN) | ✅ Done |
+| 12 | Plain HTML | Raw CSS | ✅ Done |
 
 # Testing checklist
 
