@@ -101,7 +101,7 @@ the outlines and panel will subscribe too, so one switch turns everything on/off
 
 | Key | Does | Website still sees it? |
 |---|---|---|
-| Option + I | Inspector on/off | No |
+| Option + R | Inspector on/off | No |
 | S | Pin (works from Step 5) | No — but only while the inspector is on |
 | [ / ] | Parent / child (Step 5) | No — only while the inspector is on |
 | Esc | Unpin | **Yes**, unless something is pinned — so site pop-ups still close |
@@ -109,7 +109,7 @@ the outlines and panel will subscribe too, so one switch turns everything on/off
 | Anything, while typing in a text box | Nothing | Always yes |
 
 **New idea 1 — physical keys.** Every key press reports two things: `key` (the character typed) and
-`code` (which physical key). On a Mac, Option + I types "ˆ", so we use `code` (`KeyI`). It also works
+`code` (which physical key). On a Mac, Option + R types "®", so we use `code` (`KeyR`). It also works
 on non-English keyboards.
 
 **New idea 2 — capture phase.** A key press travels down the page from the top (window) to the
@@ -124,7 +124,7 @@ To prove they really check something, we briefly deleted the Cmd-Tab handling �
 put it back.
 
 **Try it yourself.**
-1. On any test site, press **Option + I** → the button turns blue. Again → grey.
+1. On any test site, press **Option + R** → the button turns blue. Again → grey.
 2. Open the pop-up dialog, press **Esc** → it still closes.
 3. With the inspector on, click the text box and type `s [ ]` → it types normally.
 4. Change the shortcut: in `examples/plain-html/main.ts` write
@@ -200,7 +200,7 @@ then *write* (move our outlines). Mixing them is the classic cause of laggy tool
 `getComputedStyle(el)` tells us each one in pixels; we turn them into tinted strips.
 
 **Try it yourself.**
-1. Press **Option + I**, hover a card → blue outline, green padding, size label.
+1. Press **Option + R**, hover a card → blue outline, green padding, size label.
 2. Hover "Card one" title, press **[** → the outline jumps to the whole card. **]** → back to the title.
 3. Hover the paragraph → the dashed line shows the words are narrower than the box.
 4. Change a colour: in `packages/inspector/src/overlay.ts`, `COLORS.outline` → e.g. `'#E11D48'` (pink),
@@ -242,7 +242,7 @@ Agentation never see them.
 `-apple-system`, which on a Mac means the system font (SF Pro).
 
 **Try it yourself.**
-1. Option + I, hover a card → padding, radius, shadow. Hover a card's text → typography.
+1. Option + R, hover a card → padding, radius, shadow. Hover a card's text → typography.
 2. Move the mouse slowly down onto the panel → it stays. Click `#FFFFFF` → "Copied"; paste somewhere.
 3. Scroll to the tall blue section → the panel docks bottom-left.
 4. Change the panel border: in `src/panel.ts`, `border: 1px solid #4B5594` → `#0D99FF`, rebuild, reload.
@@ -276,7 +276,7 @@ width from the words and the height from the lines.
 red = measurement. They never get confused.
 
 **Try it yourself.**
-1. Option + I. Hover "Card one", hold **Option** → 24 / 32 / 214 / 56 to the card.
+1. Option + R. Hover "Card one", hold **Option** → 24 / 32 / 214 / 56 to the card.
 2. Hover the card's padding (just inside its edge), press **S** → purple outline.
 3. Hover "Card two", hold **Option** → **16** (the gap). Hover the text box below → **32**.
 4. **Esc** → unpinned.
@@ -310,9 +310,9 @@ rules can't see it.
 measure is in CSS pixels (like Figma's), so the numbers stay the same at any zoom.
 
 **Good to know.** The panel can sit on top of the element you want to hover next. Move around it (or
-press Option + I twice) — hover is frozen while the mouse is on the panel.
+press Option + R twice) — hover is frozen while the mouse is on the panel.
 
-**Try it yourself.** Open http://localhost:3000/edge, Option + I, hover the scaled card, scroll and
+**Try it yourself.** Open http://localhost:3000/edge, Option + R, hover the scaled card, scroll and
 hover the sticky header, open the popover and hover it. Try Cmd + / Cmd − to zoom.
 
 ## Step 10 — React wrapper, instructions, Agentation, speed
@@ -325,7 +325,7 @@ hover the sticky header, open the popover and hover it. Try Cmd + / Cmd − to z
 
 **New idea 1 — NODE_ENV.** When a site is built for production, the build tool replaces
 `process.env.NODE_ENV` with `"production"`. The wrapper checks it and stays off. We confirmed it:
-in a production build of the Next site the tool is absent, even when pressing Option + I.
+in a production build of the Next site the tool is absent, even when pressing Option + R.
 
 **New idea 2 — two tools, one page.** Clicks go to Agentation (its comment box opens), Option goes to
 us (red lines). One clash found and fixed: our panel covered Agentation's comment box. Now the panel
@@ -338,7 +338,7 @@ fast, on a normal CPU and a 4× slower one (like a mid-range phone):
 - The tool adds ~9 KB (gzipped) to the page in development, and nothing in production.
 
 **Try it yourself.**
-1. On http://localhost:3000, open Agentation (bottom-right), turn on the inspector (Option + I).
+1. On http://localhost:3000, open Agentation (bottom-right), turn on the inspector (Option + R).
 2. Hold Option over a card → red lines. Click the card → Agentation's comment box opens, our panel hides.
 3. Type a comment → our panel stays out of the way.
 
@@ -486,3 +486,15 @@ frozen there, so it doesn't jump away and long panels can scroll), but nothing i
 - Deleted `examples/` (plain-html on 5173, vite-react on 5174, next-tailwind on 3000, including /edge). They were getting confusing.
 - Testing now happens in `~/redlines-playground` (Tailwind v4, Tailwind v3, plain + tokens, plain with no tokens).
 - The old examples are still in git history (last commit 184cfa1) if we need them again.
+
+## On/off shortcut is now Option + R (23 Dec)
+- Redlines turns on and off with **Option + R** (R for redlines). Option + I no longer does anything.
+- Why: it matches the other shortcuts (Option + S for Styles, Option + P for Pin), and it's no longer one key away from Chrome's ⌘ ⌥ I (open DevTools).
+- Earlier notes in this file have been updated to say Option + R.
+- Safe while typing: Option + R types "®" in a text field, and redlines ignores its shortcuts while you type.
+
+## Option + P is a simple switch (23 Dec)
+- Option + P pins the hovered element. Option + P again unpins it, wherever the mouse is.
+- The pin no longer jumps to another element. Before, pressing Option + P on a different element moved the pin there, which got annoying in use.
+- Esc still unpins too.
+- Update (later the same day): Esc no longer unpins at all. Only Option + P pins and unpins, and Esc always goes to the website (so dialogs and menus close as normal). The "Unpin · Esc" row is gone from the shortcuts list, and the pin row now says "Pin/unpin element".

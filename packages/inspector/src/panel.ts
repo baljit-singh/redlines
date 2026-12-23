@@ -1,4 +1,4 @@
-import { readProperties, withOpacity, type Row } from './format'
+import { readProperties, toHex, withOpacity, type Row } from './format'
 import { createTokenIndex } from './tokens'
 import type { Rect } from './geometry'
 import { placePanel } from './placement'
@@ -14,7 +14,7 @@ import type { Store } from './state'
 // Grows to fit its content: at least 294px, at most 384px.
 // Dark mono table (design "1.2" in docs/panel-variations.html): one line per row, the
 // design token or class first, its value after it in grey brackets. Colours: values
-// #E4E4E7, labels and supporting text (element name, bracketed values) #8B8B94, icons #66666E.
+// #E4E4E7, labels, supporting text (element name, bracketed values) and icons #8B8B94.
 // Section strips: warm grey #252322, titles white 500. Text 13px Geist Mono (bundled).
 const CSS = `
   .panel {
@@ -30,7 +30,7 @@ const CSS = `
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; }
   .name { color: #8B8B94; }
   .band { height: 32px; display: flex; align-items: center; padding: 0 14px; background: #252322;
-          color: #fff; font-weight: 500; }
+          color: #fff; font-weight: 400; }
   .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; border-top: 1px solid #222226; }
   .band + .row { border-top: 0; }
   .row > * { padding: 9.5px 14px; min-width: 0; }
@@ -65,7 +65,7 @@ const CSS = `
 // Direction icons (from the design files): bars top and bottom = top & bottom, bars left and right = left & right.
 // Padding icons (16px, from the design files): 12px box, bars just inside the edges.
 const pad = (bars: string) =>
-  `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#66666E"/><path d="${bars}" stroke="#66666E" stroke-linecap="round"/></svg>`
+  `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#8B8B94"/><path d="${bars}" stroke="#8B8B94" stroke-linecap="round"/></svg>`
 const PAD_ICON = {
   y: pad('M4.5 4.5H11.5M4.5 11.5H11.5'), x: pad('M4.5 4.5V11.5M11.5 4.5V11.5'),
   top: pad('M4.5 4.5H11.5'), bottom: pad('M4.5 11.5H11.5'), left: pad('M4.5 4.5V11.5'), right: pad('M11.5 4.5V11.5'),
@@ -80,7 +80,7 @@ const MB = {
   right: 'M13.5 2C13.5 1.72386 13.7239 1.5 14 1.5C14.2761 1.5 14.5 1.72386 14.5 2L14.5 14C14.5 14.2761 14.2761 14.5 14 14.5C13.7239 14.5 13.5 14.2761 13.5 14L13.5 2Z',
 }
 const mar = (...d: string[]) =>
-  `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">${d.map((x) => `<path d="${x}" fill="#66666E"/>`).join('')}</svg>`
+  `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">${d.map((x) => `<path d="${x}" fill="#8B8B94"/>`).join('')}</svg>`
 const MARGIN_ICON = {
   y: mar(MB.wide, MB.top, MB.bottom), x: mar(MB.left, MB.tall, MB.right),
   top: mar(MB.wide, MB.top), bottom: mar(MB.wide, MB.bottom), left: mar(MB.left, MB.tall), right: mar(MB.tall, MB.right),
@@ -150,6 +150,7 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
   const unloadFont = loadPanelFont()
 
   let shownFor: Element | null = null
+  let backdropFor: Element | null = null // showing this dialog's backdrop
   const tokens = createTokenIndex()
 
   panel.addEventListener('pointerenter', () => store.set({ panelHover: true }))
@@ -184,12 +185,38 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
       `<div class="foot"><span class="keyname">Pin</span>${pinKey}<kbd>P</kbd></div>`
   }
 
+  /** A dialog's ::backdrop: not an element, so just its name and background colour. */
+  function fillBackdrop(dialog: Element) {
+    const bg = getComputedStyle(dialog, '::backdrop').getPropertyValue('background-color')
+    // Tailwind writes it as a class on the dialog, e.g. "backdrop:bg-black/40".
+    const cls = Array.from(dialog.classList).find((c) => /(^|:)backdrop:bg-/.test(c))
+    const value = withOpacity(toHex(bg))
+    const cell = cls ? `<span class="value"><span class="token">${esc(cls)}</span><span class="bracket">(${esc(value)})</span></span>` : `<span class="value">${esc(value)}</span>`
+    panel.innerHTML = `<div class="head"><span class="tag">dialog::backdrop</span><span class="name">Dialog backdrop</span></div>` +
+      `<div class="band">Appearance</div><div class="row"><span class="label">Background</span>${cell}</div>`
+  }
+
   return {
+    /** Mouse on a dialog's dark backdrop. */
+    backdrop(dialog: Element, active: boolean) {
+      if (!active) return this.update(null, null, false)
+      if (backdropFor !== dialog) {
+        fillBackdrop(dialog)
+        backdropFor = dialog
+        shownFor = null // the dialog itself must refill when hovered next
+      }
+      panel.hidden = false
+      const { x, y, docked } = placePanel({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }, { w: panel.offsetWidth, h: panel.offsetHeight }, { w: innerWidth, h: innerHeight }, 30)
+      panel.classList.toggle('docked', docked)
+      panel.style.left = `${x}px`
+      panel.style.top = `${y}px`
+    },
     /** Called once per frame with the hovered element and its box (or null). */
     update(el: Element | null, box: Rect | null, active: boolean) {
       if (!active || !el || !box) {
         panel.hidden = true
         shownFor = null
+        backdropFor = null
         // A hidden panel never reports "mouse left", so release the hover freeze ourselves.
         if (store.get().panelHover) store.set({ panelHover: false })
         return
@@ -197,6 +224,7 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
       if (el !== shownFor) {
         fill(el, box) // only rebuild the contents when the element changes
         shownFor = el
+        backdropFor = null
       }
       panel.hidden = false
       // The size label sits under the box, so leave room for it (≈ 30px).

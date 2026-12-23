@@ -34,16 +34,13 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
         store.set({ shiftHeld: false })
         break
       case 'pin':
-        // Option + P on the pinned element unpins it; on any other element, the pin moves there.
-        store.set({ pinned: s.pinned && s.pinned === s.hovered ? null : s.hovered })
+        // Option + P is a switch: pins the hovered element, or unpins whatever is pinned (the pin never moves).
+        store.set({ pinned: s.pinned ? null : s.hovered })
         break
       case 'styles':
         // Same as clicking the Styles button: show/hide the panel, and remember the choice.
         store.set({ showPanel: !s.showPanel })
         remember({ panel: !s.showPanel })
-        break
-      case 'clear':
-        store.set({ pinned: null })
         break
       case 'parent':
         store.set({ depth: s.depth + 1 })

@@ -1,4 +1,5 @@
 import { recall, remember, type Spot } from './memory'
+import { later as after, nextFrame } from './timers'
 
 /**
  * Where the button sits.
@@ -105,12 +106,12 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
   const frame = () => {
     watch()
     place()
-    raf = performance.now() < until ? requestAnimationFrame(frame) : 0
+    raf = performance.now() < until ? nextFrame(frame) : 0
   }
   /** Something may have moved: follow it until things are quiet again. */
   const follow = () => {
     until = performance.now() + SETTLE
-    if (!raf) raf = requestAnimationFrame(frame)
+    if (!raf) raf = nextFrame(frame)
   }
 
   // Watch for Agentation (or anything else) being added, removed, moved or opened.
@@ -172,7 +173,7 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
   window.addEventListener('resize', follow)
   window.addEventListener('load', follow)
   // Tools drawn deep inside the page don't show up in the watchers above: look again once things have loaded.
-  const later = [1000, 3000].map((ms) => setTimeout(follow, ms))
+  const later = [1000, 3000].map((ms) => after(follow, ms))
   watch()
   place()
 

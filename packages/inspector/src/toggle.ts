@@ -5,6 +5,7 @@ import { remember } from './memory'
 import { isMac } from './panel'
 import { LAYER } from './root'
 import { toggled, type Store } from './state'
+import { later } from './timers'
 
 /**
  * The floating button (version 3 in docs/panel-variations.html, Button states tab).
@@ -90,8 +91,7 @@ export function createToggle(shadow: ShadowRoot, store: Store, shortcuts?: Parti
     ['Styles on/off', kbd(alt, keyName(keys.styles))],
     ['Distance to parent', `${hold}${kbd(alt)}`],
     ['Distance to siblings', `${hold}${kbd(alt, shift)}`],
-    ['Pin element', kbd(alt, keyName(keys.pin))],
-    ['Unpin', kbd(keyName(keys.clear))],
+    ['Pin/unpin element', kbd(alt, keyName(keys.pin))],
   ]
 
   const style = document.createElement('style')
@@ -192,7 +192,7 @@ export function createToggle(shadow: ShadowRoot, store: Store, shortcuts?: Parti
       lastShown = performance.now()
     }
     if (quick) put()
-    else wait = window.setTimeout(put, 400)
+    else wait = Number(later(put, 400))
   }
   bar.addEventListener('pointerover', (e) => {
     const b = (e.target as Element).closest('button')

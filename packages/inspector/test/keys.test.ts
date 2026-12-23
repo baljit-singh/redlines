@@ -11,8 +11,8 @@ const kd = (code: string, extra: Partial<KeyInput> = {}): KeyInput => ({ code, a
 const ku = (code: string, extra: Partial<KeyInput> = {}): KeyInput => ({ ...kd(code, extra), type: 'keyup' })
 
 describe('keyAction', () => {
-  it('Option + I toggles, and is consumed', () => {
-    expect(keyAction(kd('KeyI', { altKey: true }), base)).toEqual({ action: 'toggle', consume: true })
+  it('Option + R toggles, and is consumed', () => {
+    expect(keyAction(kd('KeyR', { altKey: true }), base)).toEqual({ action: 'toggle', consume: true })
   })
 
   it('Option + P does nothing while the inspector is off (it passes through)', () => {
@@ -37,15 +37,12 @@ describe('keyAction', () => {
     expect(keyAction(kd('KeyP', { altKey: true, target: input }), on)).toEqual({ action: null, consume: false })
     expect(keyAction(kd('BracketLeft', { target: input }), on)).toEqual({ action: null, consume: false })
     expect(keyAction(kd('Escape', { target: input }), { ...on, pinned: el })).toEqual({ action: null, consume: false })
-    expect(keyAction(kd('KeyI', { altKey: true, target: input }), base)).toEqual({ action: null, consume: false })
+    expect(keyAction(kd('KeyR', { altKey: true, target: input }), base)).toEqual({ action: null, consume: false })
   })
 
-  it('Esc passes through to the site when nothing is pinned', () => {
+  it('Esc is never ours, even with something pinned (unpin is Option + P)', () => {
     expect(keyAction(kd('Escape'), on)).toEqual({ action: null, consume: false })
-  })
-
-  it('Esc clears (and is consumed) when something is pinned', () => {
-    expect(keyAction(kd('Escape'), { ...on, pinned: el })).toEqual({ action: 'clear', consume: true })
+    expect(keyAction(kd('Escape'), { ...on, pinned: el })).toEqual({ action: null, consume: false })
   })
 
   it('Option down/up is tracked but never consumed', () => {
@@ -70,8 +67,8 @@ describe('keyAction', () => {
   })
 
   it('matches the physical key, not the typed character', () => {
-    // On a Mac, Option + I types "ˆ" — only event.code is used, so this still toggles.
-    expect(keyAction({ ...kd('KeyI', { altKey: true }), key: 'ˆ' } as KeyInput, base).action).toBe('toggle')
+    // On a Mac, Option + R types "®" — only event.code is used, so this still toggles.
+    expect(keyAction({ ...kd('KeyR', { altKey: true }), key: '®' } as KeyInput, base).action).toBe('toggle')
   })
 
   it('shortcuts can be changed', () => {

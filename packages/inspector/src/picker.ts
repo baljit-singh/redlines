@@ -21,6 +21,18 @@ export function pickElement(x: number, y: number, host: Element, ignore: string[
   return null
 }
 
+/** The dialog whose dark backdrop is under the mouse (outside the dialog's own box), or null. */
+export function backdropAt(x: number, y: number, host: Element, ignore: string[]): Element | null {
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (el === host || host.contains(el)) continue
+    if (ignore.some((sel) => el.closest(sel))) continue
+    if (el.tagName !== 'DIALOG') return null
+    const r = el.getBoundingClientRect()
+    return x < r.left || x > r.right || y < r.top || y > r.bottom ? el : null
+  }
+  return null
+}
+
 /** Step `depth` levels up from an element ([ key), stopping at <body>. */
 export function ancestorAt(el: Element, depth: number): Element {
   let cur = el

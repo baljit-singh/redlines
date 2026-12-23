@@ -8,15 +8,15 @@ const R = (left: number, top: number, right: number, bottom: number): Rect => ({
 const make = (parent?: Element) => { const e = document.createElement('div'); (parent ?? document.body).appendChild(e); return e }
 const labels = (m: ReturnType<typeof measurementFor>) => m!.lines.filter((l) => !l.dashed).map((l) => l.label).sort((a, b) => a - b)
 
-describe('pin and clear with the keyboard', () => {
-  it('Option + P pins the hovered element, Esc clears it', () => {
+describe('pin with the keyboard', () => {
+  it('Option + P pins the hovered element; Esc does not unpin', () => {
     const card = make()
     const store = createStore({ ...initialState(), active: true, hovered: card })
     const stop = listenToKeys(store)
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', altKey: true, bubbles: true, cancelable: true }))
     expect(store.get().pinned).toBe(card)
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }))
-    expect(store.get().pinned).toBe(null)
+    expect(store.get().pinned).toBe(card) // Esc is left to the site
     stop()
   })
 })
@@ -24,7 +24,7 @@ describe('pin and clear with the keyboard', () => {
 describe('Option + P toggles the pin', () => {
   const optionP = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', altKey: true, bubbles: true, cancelable: true }))
 
-  it('on the pinned element it unpins; on another element it moves the pin there', () => {
+  it('on the pinned element it unpins; on another element it also unpins (the pin never moves)', () => {
     const a = make(); const b = make()
     const store = createStore({ ...initialState(), active: true, hovered: a })
     const stop = listenToKeys(store)
@@ -32,10 +32,10 @@ describe('Option + P toggles the pin', () => {
     expect(store.get().pinned).toBe(a) // pin
     optionP()
     expect(store.get().pinned).toBe(null) // same element again → unpin
-    optionP()
+    optionP() // pin a again
     store.set({ hovered: b })
     optionP()
-    expect(store.get().pinned).toBe(b) // different element → pin moves
+    expect(store.get().pinned).toBe(null) // different element → still just unpins
     stop()
   })
 })

@@ -5,6 +5,10 @@
   "scripts": {
     "build": "pnpm -C packages/inspector build",
     "test": "pnpm -C packages/inspector test",
-    "install-redlines": "sh scripts/install-redlines.sh"
+    "install-redlines": "sh scripts/install-redlines.sh",
+    "e2e": "node e2e/run.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

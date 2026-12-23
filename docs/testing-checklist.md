@@ -1,3 +1,22 @@
+# Sites to test
+
+The same locked test page, built 12 ways. Phase 1 (1–8) is React, tested with Agentation. Phase 2 (9–12) has no Agentation (it only supports React).
+
+| # | Framework | Styling | Status |
+|---|---|---|---|
+| 1 | Vite + React | Tailwind v4 + custom tokens | ✅ Done |
+| 2 | Vite + React | Tailwind v3 + custom tokens (tailwind.config.js) | ✅ Done |
+| 3 | Vite + React | Design tokens as CSS variables, no Tailwind | ✅ Done |
+| 4 | Vite + React | Raw CSS, no tokens | ✅ Done |
+| 5 | Vite + React | styled-components (styles in JavaScript) | ✅ Done |
+| 6 | Vite + React | shadcn/ui (Tailwind + bg-primary, text-muted-foreground…) | ✅ Done |
+| 7 | Next.js | Tailwind v4 + custom tokens | ✅ Done |
+| 8 | Next.js | CSS Modules (scrambled class names) | Built · robot 53/53 · your 8 checks pending |
+| 9 | Astro | Tailwind v4 + custom tokens | To do |
+| 10 | Astro | Raw CSS | To do |
+| 11 | Plain HTML | Tailwind v4 (from a CDN) | To do |
+| 12 | Plain HTML | Raw CSS | To do |
+
 # Testing checklist
 
 Things to check during browser and platform testing.
@@ -5,7 +24,7 @@ Things to check during browser and platform testing.
 ## Shortcuts on Windows
 
 - [ ] **Firefox on Windows: Alt + S.** Firefox uses it to open the History menu. Check that redlines' Styles shortcut wins and the menu doesn't open.
-- [ ] **Chrome and Edge on Windows: pages with `accesskey="s"`.** On these browsers Alt + S presses a page's button that has `accesskey="s"`. Check what happens on such a page. The same applies to `accesskey="i"` (Alt + I) and `accesskey="p"` (Alt + P).
+- [ ] **Chrome and Edge on Windows: pages with `accesskey="s"`.** On these browsers Alt + S presses a page's button that has `accesskey="s"`. Check what happens on such a page. The same applies to `accesskey="r"` (Alt + R) and `accesskey="p"` (Alt + P).
 
 # Test page: Vite + React, Tailwind v4 + custom tokens
 
@@ -14,14 +33,14 @@ Mark each one ✅ works / ❌ broken (add a note or screenshot).
 
 ## A. Button and shortcuts
 
-- [ ] A1. Hover the round button: tooltip "Redlines ⌥ I" with grey key squares, after a short delay.
+- [ ] A1. Hover the round button: tooltip "Redlines ⌥ R" with grey key squares, after a short delay.
 - [ ] A2. Click it: redlines turns on and the bar opens (Styles, Shortcuts, Close).
 - [ ] A3. Move between the bar buttons: tooltips "Styles ⌥ S", "Shortcuts", "Close" show instantly after the first.
 - [ ] A4. Click Styles: the properties panel hides. Click again: it shows. Refresh: your choice is remembered.
 - [ ] A5. ⌥ S does the same as A4. With redlines off, ⌥ S does nothing.
 - [ ] A6. Click Shortcuts: the list has 6 rows plus Version. Esc or a click elsewhere closes it.
 - [ ] A7. Click Close: redlines turns off and the bar shrinks back to the round button.
-- [ ] A8. ⌥ I turns redlines on and off from the keyboard.
+- [ ] A8. ⌥ R turns redlines on and off from the keyboard.
 - [ ] A9. Drag the button into every corner: it always stops 24px from the edges. Drop it near home: it snaps back.
 - [ ] A10. Clicking a bar button with the mouse shows no white focus ring. Tab to it with the keyboard: the ring shows.
 
@@ -41,7 +60,7 @@ Mark each one ✅ works / ❌ broken (add a note or screenshot).
 - [ ] C2. Custom tokens show by name: `text-brand`, `rounded-card`, `text-muted`.
 - [ ] C3. Hold ⌥: the distance to the parent shows.
 - [ ] C4. Hold ⌥ ⇧: the distance to neighbouring cards shows (24px gap).
-- [ ] C5. ⌥ P on a card pins it, then hover another card: the distance between them shows. Esc unpins.
+- [ ] C5. ⌥ P on a card pins it, then hover another card: the distance between them shows. ⌥ P again unpins.
 - [ ] C6. Make the window narrower than md and lg: 1 → 2 → 3 columns, and the measurements update.
 
 ## D. Layout cases
@@ -92,7 +111,7 @@ Mark each one ✅ works / ❌ broken (add a note or screenshot).
 
 - [ ] I1. Open the dialog, then hover inside it. Redlines shows above the dialog and its dark backdrop.
 - [ ] I2. The redlines button still works while the dialog is open.
-- [ ] I3. Esc closes the dialog when nothing is pinned. Pin something inside the dialog first: Esc unpins and the dialog stays open.
+- [ ] I3. Pin something inside the dialog (⌥ P), then press Esc: the dialog closes. Redlines no longer uses Esc.
 
 ## J. Screens, zoom and speed
 

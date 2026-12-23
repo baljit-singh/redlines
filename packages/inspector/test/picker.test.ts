@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ancestorAt, depthToBody, pickElement } from '../src/picker'
+import { ancestorAt, backdropAt, depthToBody, pickElement } from '../src/picker'
 import { tintRects } from '../src/overlay'
 import { createLoop } from '../src/loop'
 
@@ -32,6 +32,17 @@ describe('pickElement — what is under the mouse', () => {
     stub([dialog, document.body])
     expect(pickElement(10, 10, host, [])).toBe(null) // on the backdrop
     expect(pickElement(150, 150, host, [])).toBe(dialog) // on the dialog
+  })
+
+  it('backdropAt finds the dialog only when the mouse is on its dark backdrop', () => {
+    const host = document.createElement('redlines-root'); const dialog = document.createElement('dialog')
+    document.body.append(dialog, host)
+    dialog.getBoundingClientRect = () => ({ left: 100, top: 100, right: 300, bottom: 300, width: 200, height: 200, x: 100, y: 100, toJSON() {} }) as DOMRect
+    stub([dialog, document.body])
+    expect(backdropAt(10, 10, host, [])).toBe(dialog)
+    expect(backdropAt(150, 150, host, [])).toBe(null)
+    stub([document.body])
+    expect(backdropAt(10, 10, host, [])).toBe(null)
   })
 
   it('returns null when there is nothing', () => {

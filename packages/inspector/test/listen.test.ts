@@ -6,12 +6,12 @@ const press = (type: 'keydown' | 'keyup', code: string, altKey = false) =>
   window.dispatchEvent(new KeyboardEvent(type, { code, altKey, bubbles: true, cancelable: true }))
 
 describe('listenToKeys', () => {
-  it('Option + I turns the inspector on and off', () => {
+  it('Option + R turns the inspector on and off', () => {
     const store = createStore(initialState())
     const stop = listenToKeys(store)
-    press('keydown', 'KeyI', true)
+    press('keydown', 'KeyR', true)
     expect(store.get().active).toBe(true)
-    press('keydown', 'KeyI', true)
+    press('keydown', 'KeyR', true)
     expect(store.get().active).toBe(false)
     stop()
   })
@@ -26,7 +26,22 @@ describe('listenToKeys', () => {
     stop()
   })
 
-  it('a consumed key is hidden from the website; Esc with nothing pinned is not', () => {
+  it('Option + P is a switch: pins, then unpins from anywhere (the pin never moves)', () => {
+    const store = createStore({ ...initialState(), active: true })
+    const stop = listenToKeys(store)
+    const a = document.createElement('div'), b = document.createElement('div')
+    store.set({ hovered: a })
+    press('keydown', 'KeyP', true)
+    expect(store.get().pinned).toBe(a)
+    store.set({ hovered: b })
+    press('keydown', 'KeyP', true)
+    expect(store.get().pinned).toBe(null) // unpinned, not moved to b
+    press('keydown', 'KeyP', true)
+    expect(store.get().pinned).toBe(b)
+    stop()
+  })
+
+  it('a consumed key is hidden from the website; Esc never is', () => {
     const store = createStore({ ...initialState(), active: true })
     const stop = listenToKeys(store)
     const seen: string[] = []
@@ -55,7 +70,7 @@ describe('listenToKeys', () => {
   it('stop() disconnects the keyboard', () => {
     const store = createStore(initialState())
     listenToKeys(store)()
-    press('keydown', 'KeyI', true)
+    press('keydown', 'KeyR', true)
     expect(store.get().active).toBe(false)
   })
 })

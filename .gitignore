@@ -5,3 +5,4 @@ dist
 .context
 *.tsbuildinfo
 .next-prod
+e2e/report/

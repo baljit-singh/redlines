@@ -1,3 +1,5 @@
+import { nextFrame } from './timers'
+
 /**
  * "At most one update per screen frame."
  * Screens redraw ~60 times a second. The mouse can fire far more often than
@@ -6,7 +8,7 @@
  */
 export function createLoop(
   fn: () => void,
-  raf: (cb: () => void) => number = requestAnimationFrame,
+  raf: (cb: () => void) => number = nextFrame,
   caf: (id: number) => void = cancelAnimationFrame,
 ) {
   let id: number | null = null

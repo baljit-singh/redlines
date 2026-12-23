@@ -5,10 +5,10 @@ import type { State } from './state'
  * decide (1) what the tool should do and (2) whether to "consume" the key —
  * catch it first so the website never sees it.
  *
- * Keys are matched by PHYSICAL key (event.code, e.g. "KeyI"), never by the
- * typed character: on a Mac, Option + I types "ˆ".
+ * Keys are matched by PHYSICAL key (event.code, e.g. "KeyR"), never by the
+ * typed character: on a Mac, Option + R types "®".
  */
-export type Action = 'toggle' | 'pin' | 'styles' | 'parent' | 'child' | 'clear' | 'altDown' | 'altUp' | 'shiftDown' | 'shiftUp' | null
+export type Action = 'toggle' | 'pin' | 'styles' | 'parent' | 'child' | 'altDown' | 'altUp' | 'shiftDown' | 'shiftUp' | null
 
 export type Shortcuts = {
   toggle: string // pressed together with Option
@@ -16,16 +16,14 @@ export type Shortcuts = {
   styles: string // pressed together with Option
   parent: string
   child: string
-  clear: string
 }
 
 export const DEFAULT_SHORTCUTS: Shortcuts = {
-  toggle: 'KeyI',
+  toggle: 'KeyR',
   pin: 'KeyP',
   styles: 'KeyS',
   parent: 'BracketLeft',
   child: 'BracketRight',
-  clear: 'Escape',
 }
 
 export type KeyInput = {
@@ -61,9 +59,7 @@ export function keyAction(e: KeyInput, s: State, custom: Partial<Shortcuts> = {}
   // Everything else only matters while the inspector is on.
   if (!s.active) return NOTHING
 
-  // Esc is only ours when something is pinned; otherwise the site's
-  // pop-ups must still close as normal.
-  if (e.code === keys.clear) return s.pinned ? { action: 'clear', consume: true } : NOTHING
+  // Esc is never ours: the site's pop-ups and dialogs always get it. Unpin with Option + P.
 
   // Pin is Option + P: P for Pin, and plain P/S stay free for Agentation.
   if (e.altKey && e.code === keys.pin) return { action: 'pin', consume: true }

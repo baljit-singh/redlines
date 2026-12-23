@@ -3,9 +3,10 @@ import { createLoop } from './loop'
 import { createOverlay } from './overlay'
 import { createPanel } from './panel'
 import { isPinned } from './measurement'
-import { ancestorAt, depthToBody, pickElement } from './picker'
+import { ancestorAt, backdropAt, depthToBody, pickElement } from './picker'
 import type { Root } from './root'
 import type { Store } from './state'
+import { later } from './timers'
 
 /**
  * Hover: tracks the mouse, works out the hovered element once per frame,
@@ -39,7 +40,8 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
       }
       if (base) depth = Math.min(depth, depthToBody(base))
       const hovered = base ? ancestorAt(base, depth) : null
-      if (hovered !== s.hovered || depth !== s.depth) store.set({ hovered, depth })
+      const backdrop = !picked && x >= 0 && !s.buttonHover ? backdropAt(x, y, root.host, ignore) : null
+      if (hovered !== s.hovered || depth !== s.depth || backdrop !== s.backdrop) store.set({ hovered, depth, backdrop })
     }
     // Redraw when the hovered or pinned element changes size.
     const { hovered, pinned } = store.get()
@@ -60,6 +62,11 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
       return overlay.clear()
     }
     overlay.render(now)
+    // On a dialog's dark backdrop: no outline (it covers the whole screen), only its colour in the panel.
+    if (!now.hovered && now.backdrop) {
+      panel.backdrop(now.backdrop, now.showPanel && !now.altHeld && !isPinned(now))
+      return
+    }
     const el = now.hovered
     const r = el?.isConnected ? el.getBoundingClientRect() : null
     // The panel also hides while measuring (Option held, or something pinned), so it never covers the red lines.
@@ -77,10 +84,18 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
     loop.schedule()
   }
   const schedule = () => loop.schedule()
+  // Some pages move things a moment AFTER a scroll (parallax). Redraw once more when scrolling settles,
+  // so the outline and pin catch up instead of staying where the element was.
+  let settle: ReturnType<typeof setTimeout> | undefined
+  const onScroll = () => {
+    loop.schedule()
+    clearTimeout(settle)
+    settle = later(schedule, 100)
+  }
 
   window.addEventListener('pointermove', onMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', onLeave)
-  window.addEventListener('scroll', schedule, { capture: true, passive: true }) // capture: catches scrolling inside any box
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true }) // capture: catches scrolling inside any box
   window.addEventListener('resize', schedule)
   window.addEventListener('focusin', schedule, true) // typing starts/stops → show/hide the panel (capture: before other tools can stop it)
   window.addEventListener('focusout', schedule, true)
@@ -90,7 +105,8 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
     destroy() {
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
-      window.removeEventListener('scroll', schedule, true)
+      window.removeEventListener('scroll', onScroll, true)
+      clearTimeout(settle)
       window.removeEventListener('resize', schedule)
       window.removeEventListener('focusin', schedule, true)
       window.removeEventListener('focusout', schedule, true)

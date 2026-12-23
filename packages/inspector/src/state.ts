@@ -6,6 +6,7 @@
 export type State = {
   active: boolean // inspector on/off
   hovered: Element | null // element under the mouse
+  backdrop: Element | null // dialog whose dark backdrop is under the mouse (it has no box of its own)
   pinned: Element | null // element locked with Option + P
   altHeld: boolean // Option key held down
   shiftHeld: boolean // Shift held: with Option, measure to the nearest neighbour
@@ -18,6 +19,7 @@ export type State = {
 export const initialState = (): State => ({
   active: false,
   hovered: null,
+  backdrop: null,
   pinned: null,
   altHeld: false,
   shiftHeld: false,
