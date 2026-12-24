@@ -85,7 +85,7 @@ Press **⌥ R** to start, then hover anything. On Windows, use **Alt** instead o
 | Hold `⌥` | Measure to the parent container |
 | Hold `⌥ Shift` | Measure to the nearest siblings |
 | `⌥ S` | Show or hide the Styles panel |
-| `⌥ P` | Pin an element, then hover another to measure between them |
+| `⌥ P` | Pin an element, then hover any other element on the page to measure between them |
 | `[` | Move to the parent element |
 | `]` | Move to the child element |
 
