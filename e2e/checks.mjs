@@ -27,9 +27,9 @@ export const CHECKS = [
     await t.key('Alt+KeyS'); await t.hover('#cards h3'); t.ok(await t.panelShown(), 'shown after ⌥ S again')
     await t.off(); const before = await t.saved(); await t.key('Alt+KeyS'); t.expect(await t.saved(), before, 'saved choice unchanged while off')
   }],
-  ['A6', 'Shortcuts list: 5 rows + version; Esc and outside click close it', async (t) => {
+  ['A6', 'Shortcuts list: 7 rows + version; Esc and outside click close it', async (t) => {
     await t.on(); await t.clickPart('.shortcuts'); t.ok(await t.uiHas('open'), 'list opens')
-    t.expect(await t.shortcutRows(), ['Redlineson/off⌥R', 'Styleson/off⌥S', 'Distancetoparenthold⌥', 'Distancetosiblingshold⌥⇧', 'Pin/unpinelement⌥P'])
+    t.expect(await t.shortcutRows(), ['Redlineson/off⌥R', 'Styleson/off⌥S', 'Distancetoparenthold⌥', 'Distancetosiblingshold⌥⇧', 'Pin/unpinelement⌥P', 'Parentelement[', 'Childelement]'])
     t.match(await t.versionRow(), /^Versionv\d+\.\d+\.\d+/)
     await t.key('Escape'); t.ok(!(await t.uiHas('open')), 'Esc closes it')
     await t.clickPart('.shortcuts'); await t.page.mouse.click(600, 400); t.ok(!(await t.uiHas('open')), 'outside click closes it')

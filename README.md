@@ -17,6 +17,14 @@ You don't need Agentation to use redlines. It works just as well on its own when
 
 ## Install
 
+Paste this to your AI agent:
+
+```text
+Install redlines-kit as a dev dependency and set it up by following the README in node_modules/redlines-kit. Then start the site and check that the redlines button shows up on the page. When it works, tell me in one or two lines how to inspect styles and measure spacing.
+```
+
+Or install it yourself, then follow the steps for your framework below:
+
 ```sh
 npm install -D redlines-kit
 ```
@@ -70,8 +78,9 @@ Your local server needs to serve the `node_modules` folder.
 
 ```html
 <script type="module">
-  import { initInspector } from '/node_modules/redlines-kit/dist/index.js'
-  initInspector()
+  if (location.hostname === 'localhost') {
+    import('/node_modules/redlines-kit/dist/index.js').then(({ initInspector }) => initInspector())
+  }
 </script>
 ```
 
@@ -82,10 +91,10 @@ Press **⌥ R** to start, then hover anything. On Windows, use **Alt** instead o
 | Shortcut | What it does |
 |---|---|
 | `⌥ R` | Turn redlines on or off |
-| Hold `⌥` | Measure to the parent container |
-| Hold `⌥ Shift` | Measure to the nearest siblings |
+| Hold `⌥` | Measure the spacing to the parent container |
+| Hold `⌥ Shift` | Measure the spacing to the nearest siblings |
 | `⌥ S` | Show or hide the Styles panel |
-| `⌥ P` | Pin an element, then hover any other element on the page to measure between them |
+| `⌥ P` | Pin an element, then hover any other element on the page to measure the spacing between them |
 | `[` | Move to the parent element |
 | `]` | Move to the child element |
 

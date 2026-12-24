@@ -19,6 +19,10 @@
 </ul>
 <p>You don't need Agentation to use redlines. It works just as well on its own whenever you want to check spacing, sizes and styles.</p>
 <h2>Install</h2>
+<p>Paste this to your AI agent:</p>
+<pre lang="text" class="notranslate"><code class="notranslate">Install redlines-kit as a dev dependency and set it up by following the README in node_modules/redlines-kit. Then start the site and check that the redlines button shows up on the page. When it works, tell me in one or two lines how to inspect styles and measure spacing.
+</code></pre>
+<p>Or install it yourself, then follow the steps for your framework below:</p>
 <div class="highlight highlight-source-shell"><pre class="notranslate">npm install -D redlines-kit</pre></div>
 <h2>Set up</h2>
 <h3>React</h3>
@@ -50,8 +54,9 @@
 <h3>Plain HTML</h3>
 <p>Your local server needs to serve the <code class="notranslate">node_modules</code> folder.</p>
 <div class="highlight highlight-text-html-basic"><pre class="notranslate"><span class="pl-kos">&lt;</span><span class="pl-ent">script</span> <span class="pl-c1">type</span>="<span class="pl-s">module</span>"<span class="pl-kos">&gt;</span>
-  <span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">initInspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'/node_modules/redlines-kit/dist/index.js'</span>
-  <span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">location</span><span class="pl-kos">.</span><span class="pl-c1">hostname</span> <span class="pl-c1">===</span> <span class="pl-s">'localhost'</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-k">import</span><span class="pl-kos">(</span><span class="pl-s">'/node_modules/redlines-kit/dist/index.js'</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-kos">(</span><span class="pl-kos">{</span> initInspector <span class="pl-kos">}</span><span class="pl-kos">)</span> <span class="pl-c1">=&gt;</span> <span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">)</span>
+  <span class="pl-kos">}</span>
 <span class="pl-kos">&lt;/</span><span class="pl-ent">script</span><span class="pl-kos">&gt;</span></pre></div>
 <h2>Shortcuts</h2>
 <p>Press <strong>⌥ R</strong> to start, then hover anything. On Windows, use <strong>Alt</strong> instead of <strong>⌥</strong>.</p>
@@ -69,11 +74,11 @@
 </tr>
 <tr>
 <td>Hold <code class="notranslate">⌥</code></td>
-<td>Measure to the parent container</td>
+<td>Measure the spacing to the parent container</td>
 </tr>
 <tr>
 <td>Hold <code class="notranslate">⌥ Shift</code></td>
-<td>Measure to the nearest siblings</td>
+<td>Measure the spacing to the nearest siblings</td>
 </tr>
 <tr>
 <td><code class="notranslate">⌥ S</code></td>
@@ -81,7 +86,7 @@
 </tr>
 <tr>
 <td><code class="notranslate">⌥ P</code></td>
-<td>Pin an element, then hover any other element on the page to measure between them</td>
+<td>Pin an element, then hover any other element on the page to measure the spacing between them</td>
 </tr>
 <tr>
 <td><code class="notranslate">[</code></td>

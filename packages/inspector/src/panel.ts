@@ -42,7 +42,8 @@ const CSS = `
   .bracket { flex: none; color: #8B8B94; }
   /* Padding/margin: one group per direction, 20px apart; groups that are 0 are left out. */
   /* If both groups don't fit on one line, the second one moves to its own line. */
-  .axes { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 8px; min-width: 0; }
+  /* If one group has two lines, the other lines up with its first line. */
+  .axes { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 20px; row-gap: 8px; min-width: 0; }
   .axis { display: inline-flex; align-items: center; column-gap: 6px; min-width: 0; }
   .axis svg { flex: none; margin: -2px; } /* 16px icon around a 12px box: take up only the box */
   .axis.split { align-items: flex-start; }
