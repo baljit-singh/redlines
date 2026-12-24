@@ -1,28 +1,28 @@
 import { useEffect } from 'react'
-import { initInspector, type InspectorOptions } from './index'
-
-/**
- * False for production builds (bundlers set NODE_ENV to "production").
- * If NODE_ENV isn't available at all, we allow it: the localhost-only
- * safety switch inside initInspector still keeps it away from visitors.
- */
-export function isDevelopment(env: string | undefined): boolean {
-  return env !== 'production'
-}
-
-// Read NODE_ENV safely: `process` doesn't exist in plain browsers.
-const nodeEnv = (): string | undefined => (typeof process !== 'undefined' ? process.env.NODE_ENV : undefined)
+import type { InspectorOptions } from './index'
 
 /**
  * React convenience wrapper:  <Inspector />
- * Renders nothing. In development it starts the inspector, and removes it
- * when the component unmounts. In production builds it does nothing at all.
+ * Renders nothing. In development it loads and starts the inspector, and removes
+ * it when the component unmounts. In production it does nothing at all.
+ *
+ * Bundlers swap `process.env.NODE_ENV` for "production" in a production build, see
+ * that the import below can never run, and leave redlines out of the site's files.
+ * That only works while the check is written out exactly like this, right around the import.
  */
 export function Inspector(props: InspectorOptions): null {
   useEffect(() => {
-    if (!isDevelopment(nodeEnv())) return
-    const inspector = initInspector(props)
-    return () => inspector.destroy()
+    if (process.env.NODE_ENV !== 'production') {
+      let gone = false // removed before it finished loading (React's dev mode mounts everything twice)
+      let stop = () => {}
+      import('./index').then(({ initInspector }) => {
+        if (!gone) stop = initInspector(props).destroy
+      })
+      return () => {
+        gone = true
+        stop()
+      }
+    }
     // Options are read once, when the inspector starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

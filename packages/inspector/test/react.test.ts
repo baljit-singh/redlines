@@ -1,14 +1,33 @@
-import { describe, expect, it } from 'vitest'
-import { isDevelopment } from '../src/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-describe('isDevelopment — the React wrapper switches off in production builds', () => {
-  it('off when NODE_ENV is "production"', () => {
-    expect(isDevelopment('production')).toBe(false)
+// Stand in for React: run the effect straight away and keep its clean-up.
+let unmount: (() => void) | undefined
+vi.mock('react', () => ({ useEffect: (fn: () => (() => void) | undefined) => { unmount = fn() } }))
+const destroy = vi.fn()
+const initInspector = vi.fn(() => ({ destroy }))
+vi.mock('../src/index', () => ({ initInspector }))
+import { Inspector } from '../src/react'
+
+const loaded = () => new Promise((r) => setTimeout(r, 20))
+beforeEach(() => { unmount = undefined; vi.clearAllMocks() })
+afterEach(() => vi.unstubAllEnvs())
+
+describe('<Inspector />: loads redlines in development only', () => {
+  it('development: starts with the given options, removed on unmount', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    Inspector({ ignore: ['.x'] }); await loaded()
+    expect(initInspector).toHaveBeenCalledWith({ ignore: ['.x'] })
+    unmount!()
+    expect(destroy).toHaveBeenCalledOnce()
   })
-  it('on in development', () => {
-    expect(isDevelopment('development')).toBe(true)
+  it('unmounted before it finished loading: never starts', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    Inspector({}); unmount!(); await loaded()
+    expect(initInspector).not.toHaveBeenCalled()
   })
-  it('on when NODE_ENV is missing (e.g. Vite with a linked package) — the localhost check still protects visitors', () => {
-    expect(isDevelopment(undefined)).toBe(true)
+  it('production: does nothing', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    Inspector({ force: true }); await loaded()
+    expect(initInspector).not.toHaveBeenCalled()
   })
 })

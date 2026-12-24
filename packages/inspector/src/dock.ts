@@ -9,7 +9,7 @@ import { later as after, nextFrame } from './timers'
  *     Dropping it near its normal place puts it back.
  */
 export const SIZE = 44 // same as Agentation's button
-export const EDGE = 20
+export const EDGE = 24
 export const GAP = 8
 export const SAFE = 24 // a dragged button always stays at least this far from the screen edges
 const SNAP = 60 // drop this close to the normal place to go back to it

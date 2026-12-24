@@ -2,8 +2,9 @@
   "name": "redlines",
   "version": "0.0.0",
   "description": "Figma-style inspector for websites in development",
+  "license": "MIT",
   "type": "module",
-  "files": ["dist"],
+  "files": ["dist", "src/fonts/GeistMono-LICENSE.txt"],
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
     "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" }

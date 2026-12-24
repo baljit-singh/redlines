@@ -83,10 +83,10 @@ export const CHECKS = [
     await t.key('KeyP'); await t.wait(200); await t.key('Meta+Shift+KeyF'); await t.wait(300) // unpause, close Agentation
   }],
 
-  ['B9', 'Without Agentation: the button sits in the bottom-right corner, 20 from both edges', async (t) => {
+  ['B9', 'Without Agentation: the button sits in the bottom-right corner, 24 from both edges', async (t) => {
     if (t.site.agentation !== false) return // only on sites without Agentation
     await t.off(); const b = await t.buttonBox(); const v = await t.page.evaluate(() => [innerWidth, innerHeight])
-    t.ok(Math.abs(v[0] - (b.x + b.width) - 20) < 1.5 && Math.abs(v[1] - (b.y + b.height) - 20) < 1.5, `gaps right ${Math.round(v[0] - b.x - b.width)}, bottom ${Math.round(v[1] - b.y - b.height)}`)
+    t.ok(Math.abs(v[0] - (b.x + b.width) - 24) < 1.5 && Math.abs(v[1] - (b.y + b.height) - 24) < 1.5, `gaps right ${Math.round(v[0] - b.x - b.width)}, bottom ${Math.round(v[1] - b.y - b.height)}`)
   }],
 
   // ---------- C. Cards and grid ----------
