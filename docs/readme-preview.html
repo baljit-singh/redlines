@@ -17,13 +17,13 @@
 <li>redlines never uses clicks, so you can annotate with Agentation while both are on.</li>
 <li>Its button sits right above Agentation's and moves with it. You can drag it away, or drop it back to group them again.</li>
 </ul>
-<p>redlines works just as well on its own, including on plain HTML sites, where there's no React for Agentation to run on.</p>
+<p>You don't need Agentation to use redlines. It works just as well on its own whenever you want to check spacing, sizes and styles.</p>
 <h2>Install</h2>
-<div class="highlight highlight-source-shell"><pre class="notranslate">npm install -D redlines</pre></div>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install -D redlines-kit</pre></div>
 <h2>Set up</h2>
 <h3>React</h3>
 <p>Add <code class="notranslate">&lt;Inspector /&gt;</code> once, anywhere in your app. It renders nothing in production.</p>
-<div class="highlight highlight-source-tsx"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Inspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'redlines/react'</span>
+<div class="highlight highlight-source-tsx"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Inspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'redlines-kit/react'</span>
 
 <span class="pl-k">export</span> <span class="pl-k">default</span> <span class="pl-k">function</span> <span class="pl-v">App</span><span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
   <span class="pl-k">return</span> <span class="pl-kos">(</span>
@@ -37,7 +37,7 @@
 <p>Create a small client component, then add <code class="notranslate">&lt;DevTools /&gt;</code> just before <code class="notranslate">&lt;/body&gt;</code> in <code class="notranslate">app/layout.tsx</code>.</p>
 <div class="highlight highlight-source-tsx"><pre class="notranslate"><span class="pl-c">// app/dev-tools.tsx</span>
 <span class="pl-s">'use client'</span>
-<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Inspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'redlines/react'</span>
+<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Inspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'redlines-kit/react'</span>
 
 <span class="pl-k">export</span> <span class="pl-k">function</span> <span class="pl-v">DevTools</span><span class="pl-kos">(</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
   <span class="pl-k">return</span> <span class="pl-c1">&lt;</span><span class="pl-v">Inspector</span> <span class="pl-kos">/&gt;</span>
@@ -45,12 +45,12 @@
 <h3>Astro</h3>
 <p>Add this to your layout, just before <code class="notranslate">&lt;/body&gt;</code>.</p>
 <div class="highlight highlight-text-html-basic"><pre class="notranslate"><span class="pl-kos">&lt;</span><span class="pl-ent">script</span><span class="pl-kos">&gt;</span>
-  <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-k">import</span><span class="pl-kos">.</span>meta<span class="pl-kos">.</span><span class="pl-c1">env</span><span class="pl-kos">.</span><span class="pl-c1">DEV</span><span class="pl-kos">)</span> <span class="pl-k">import</span><span class="pl-kos">(</span><span class="pl-s">'redlines'</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-kos">(</span><span class="pl-kos">{</span> initInspector <span class="pl-kos">}</span><span class="pl-kos">)</span> <span class="pl-c1">=&gt;</span> <span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">)</span>
+  <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-k">import</span><span class="pl-kos">.</span>meta<span class="pl-kos">.</span><span class="pl-c1">env</span><span class="pl-kos">.</span><span class="pl-c1">DEV</span><span class="pl-kos">)</span> <span class="pl-k">import</span><span class="pl-kos">(</span><span class="pl-s">'redlines-kit'</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-kos">(</span><span class="pl-kos">{</span> initInspector <span class="pl-kos">}</span><span class="pl-kos">)</span> <span class="pl-c1">=&gt;</span> <span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">)</span>
 <span class="pl-kos">&lt;/</span><span class="pl-ent">script</span><span class="pl-kos">&gt;</span></pre></div>
 <h3>Plain HTML</h3>
 <p>Your local server needs to serve the <code class="notranslate">node_modules</code> folder.</p>
 <div class="highlight highlight-text-html-basic"><pre class="notranslate"><span class="pl-kos">&lt;</span><span class="pl-ent">script</span> <span class="pl-c1">type</span>="<span class="pl-s">module</span>"<span class="pl-kos">&gt;</span>
-  <span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">initInspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'/node_modules/redlines/dist/index.js'</span>
+  <span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">initInspector</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'/node_modules/redlines-kit/dist/index.js'</span>
   <span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
 <span class="pl-kos">&lt;/</span><span class="pl-ent">script</span><span class="pl-kos">&gt;</span></pre></div>
 <h2>Shortcuts</h2>
@@ -95,7 +95,7 @@
 </table></markdown-accessiblity-table>
 <p>The Styles panel hides while you measure. Shortcuts are ignored while you type in a text field.</p>
 <h2>Settings</h2>
-<p>All optional. Pass them to <code class="notranslate">initInspector()</code>, or as props on <code class="notranslate">&lt;Inspector /&gt;</code>.</p>
+<p>All optional. Add them to the line you used during setup.</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -118,11 +118,12 @@
 </tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">{</span>
-  <span class="pl-c1">shortcuts</span>: <span class="pl-kos">{</span> <span class="pl-c1">toggle</span>: <span class="pl-s">'KeyK'</span> <span class="pl-kos">}</span><span class="pl-kos">,</span> <span class="pl-c">// ⌥ K instead of ⌥ R</span>
-  <span class="pl-c1">ignore</span>: <span class="pl-kos">[</span><span class="pl-s">'.my-dev-toolbar'</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
-<span class="pl-kos">}</span><span class="pl-kos">)</span></pre></div>
-<p>The keys you can change are <code class="notranslate">toggle</code>, <code class="notranslate">styles</code>, <code class="notranslate">pin</code>, <code class="notranslate">parent</code> and <code class="notranslate">child</code>.</p>
+<div class="highlight highlight-source-tsx"><pre class="notranslate"><span class="pl-c">// React and Next.js</span>
+<span class="pl-c1">&lt;</span><span class="pl-v">Inspector</span> <span class="pl-c1">shortcuts</span><span class="pl-c1">=</span><span class="pl-kos">{</span><span class="pl-kos">{</span> <span class="pl-c1">toggle</span>: <span class="pl-s">'KeyK'</span> <span class="pl-kos">}</span><span class="pl-kos">}</span> <span class="pl-c1">ignore</span><span class="pl-c1">=</span><span class="pl-kos">{</span><span class="pl-kos">[</span><span class="pl-s">'.my-dev-toolbar'</span><span class="pl-kos">]</span><span class="pl-kos">}</span> <span class="pl-kos">/&gt;</span>
+
+<span class="pl-c">// Astro and plain HTML</span>
+<span class="pl-en">initInspector</span><span class="pl-kos">(</span><span class="pl-kos">{</span> <span class="pl-c1">shortcuts</span>: <span class="pl-kos">{</span> <span class="pl-c1">toggle</span>: <span class="pl-s">'KeyK'</span> <span class="pl-kos">}</span><span class="pl-kos">,</span> <span class="pl-c1">ignore</span>: <span class="pl-kos">[</span><span class="pl-s">'.my-dev-toolbar'</span><span class="pl-kos">]</span> <span class="pl-kos">}</span><span class="pl-kos">)</span></pre></div>
+<p>This turns redlines on with <code class="notranslate">⌥ K</code> instead of <code class="notranslate">⌥ R</code>. You can also change <code class="notranslate">styles</code> (<code class="notranslate">⌥ S</code>), <code class="notranslate">pin</code> (<code class="notranslate">⌥ P</code>), <code class="notranslate">parent</code> (<code class="notranslate">[</code>) and <code class="notranslate">child</code> (<code class="notranslate">]</code>).</p>
 <h2>License</h2>
 <p><a href="./LICENSE">MIT</a></p>
 </article></body></html>

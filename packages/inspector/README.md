@@ -13,12 +13,12 @@ Use redlines to spot what's off, and [Agentation](https://agentation.com) to tel
 - redlines never uses clicks, so you can annotate with Agentation while both are on.
 - Its button sits right above Agentation's and moves with it. You can drag it away, or drop it back to group them again.
 
-redlines works just as well on its own, including on plain HTML sites, where there's no React for Agentation to run on.
+You don't need Agentation to use redlines. It works just as well on its own whenever you want to check spacing, sizes and styles.
 
 ## Install
 
 ```sh
-npm install -D redlines
+npm install -D redlines-kit
 ```
 
 ## Set up
@@ -28,7 +28,7 @@ npm install -D redlines
 Add `<Inspector />` once, anywhere in your app. It renders nothing in production.
 
 ```tsx
-import { Inspector } from 'redlines/react'
+import { Inspector } from 'redlines-kit/react'
 
 export default function App() {
   return (
@@ -47,7 +47,7 @@ Create a small client component, then add `<DevTools />` just before `</body>` i
 ```tsx
 // app/dev-tools.tsx
 'use client'
-import { Inspector } from 'redlines/react'
+import { Inspector } from 'redlines-kit/react'
 
 export function DevTools() {
   return <Inspector />
@@ -60,7 +60,7 @@ Add this to your layout, just before `</body>`.
 
 ```html
 <script>
-  if (import.meta.env.DEV) import('redlines').then(({ initInspector }) => initInspector())
+  if (import.meta.env.DEV) import('redlines-kit').then(({ initInspector }) => initInspector())
 </script>
 ```
 
@@ -70,7 +70,7 @@ Your local server needs to serve the `node_modules` folder.
 
 ```html
 <script type="module">
-  import { initInspector } from '/node_modules/redlines/dist/index.js'
+  import { initInspector } from '/node_modules/redlines-kit/dist/index.js'
   initInspector()
 </script>
 ```
@@ -93,7 +93,7 @@ The Styles panel hides while you measure. Shortcuts are ignored while you type i
 
 ## Settings
 
-All optional. Pass them to `initInspector()`, or as props on `<Inspector />`.
+All optional. Add them to the line you used during setup.
 
 | Setting | What it does |
 |---|---|
@@ -101,14 +101,15 @@ All optional. Pass them to `initInspector()`, or as props on `<Inspector />`.
 | `ignore` | Skip elements you never want to inspect, by CSS selector |
 | `force` | Run on addresses other than localhost. Anyone who can open that address will see redlines |
 
-```ts
-initInspector({
-  shortcuts: { toggle: 'KeyK' }, // ⌥ K instead of ⌥ R
-  ignore: ['.my-dev-toolbar'],
-})
+```tsx
+// React and Next.js
+<Inspector shortcuts={{ toggle: 'KeyK' }} ignore={['.my-dev-toolbar']} />
+
+// Astro and plain HTML
+initInspector({ shortcuts: { toggle: 'KeyK' }, ignore: ['.my-dev-toolbar'] })
 ```
 
-The keys you can change are `toggle`, `styles`, `pin`, `parent` and `child`.
+This turns redlines on with `⌥ K` instead of `⌥ R`. You can also change `styles` (`⌥ S`), `pin` (`⌥ P`), `parent` (`[`) and `child` (`]`).
 
 ## License
 

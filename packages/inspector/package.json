@@ -1,7 +1,7 @@
 {
-  "name": "redlines",
-  "version": "0.0.0",
-  "description": "Figma-style inspector for websites in development",
+  "name": "redlines-kit",
+  "version": "0.1.0",
+  "description": "Inspect your site while you build it",
   "license": "MIT",
   "type": "module",
   "files": ["dist", "src/fonts/GeistMono-LICENSE.txt"],
