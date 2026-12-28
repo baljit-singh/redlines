@@ -2,7 +2,7 @@
 
 Inspect your site while you build it by hovering any element to see its spacing, size and styles.
 
-<p><img src="docs/images/redlines-demo.gif" alt="Hovering elements with redlines to see their spacing, size and styles" width="672"></p>
+<p><img src="docs/images/redlines-demo.webp" alt="Hovering elements with redlines to see their spacing, size and styles" width="672"></p>
 
 - Shows Tailwind classes and CSS variables by reading your site's CSS. Design tokens show up too, if they're set up as CSS variables. All measurements are in pixels.
 - Works with React, Next.js, Astro, Vue, Svelte and HTML. No dependencies.
@@ -12,7 +12,7 @@ Inspect your site while you build it by hovering any element to see its spacing,
 
 Use redlines to spot what's off, and [Agentation](https://agentation.com) to tell your AI agent what to fix. redlines never uses clicks, so you can annotate while both are on.
 
-<p><img src="docs/images/redlines-with-agentation-demo.gif" alt="Using redlines and Agentation together on the same page" width="672"></p>
+<p><img src="docs/images/redlines-with-agentation-demo.webp" alt="Using redlines and Agentation together on the same page" width="672"></p>
 
 ## Install
 
@@ -141,6 +141,8 @@ On Windows, use **Alt** instead of **⌥**.
 </tr>
 </tbody>
 </table>
+
+> **Note:** Browsers add a little room around inline text, such as labels, links and badges. The space you see there can be a few pixels more than in your CSS, and can vary between browsers.
 
 ## Settings
 

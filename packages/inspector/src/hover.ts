@@ -9,6 +9,16 @@ import type { Store } from './state'
 import { later } from './timers'
 
 /**
+ * Is the page being pulled past its top or bottom? Safari reports that bounce as scrolling, other browsers
+ * don't. What we've drawn moves along by itself, so leave it alone: looking under the mouse again would pick
+ * whatever happens to pass by. Safari sends one more scroll event when the page is back in place.
+ */
+function bouncing(): boolean {
+  const page = document.documentElement
+  return scrollY < 0 || scrollY > page.scrollHeight - page.clientHeight + 1 // + 1: scrollY can have decimals
+}
+
+/**
  * Hover: tracks the mouse, works out the hovered element once per frame,
  * and redraws the overlay. Also redraws on scroll, resize and size changes.
  */
@@ -92,9 +102,10 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
   // Some pages move things a moment AFTER a scroll (parallax). Redraw once more when scrolling settles,
   // so the outline and pin catch up instead of staying where the element was.
   let settle: ReturnType<typeof setTimeout> | undefined
-  const onScroll = () => {
-    loop.schedule()
+  const onScroll = (e: Event) => {
     clearTimeout(settle)
+    if (e.target === document && bouncing()) return
+    loop.schedule()
     settle = later(schedule, 100)
   }
 
