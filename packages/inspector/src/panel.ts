@@ -12,7 +12,7 @@ import type { Store } from './state'
  * The panel is read-only.
  */
 // Grows to fit its content: at least 294px, at most 384px.
-// Dark mono table (design "1.2" in docs/panel-variations.html): one line per row, the
+// Dark mono table: one line per row, the
 // design token or class first, its value after it in grey brackets. Colours: values
 // #E4E4E7, labels, supporting text (element name, bracketed values) and icons #8B8B94.
 // Section strips: warm grey #252322, titles white 500. Text 13px Geist Mono (bundled).

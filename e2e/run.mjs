@@ -151,7 +151,7 @@ ${results.map((r) => {
 }).join('')}`
 writeFileSync(join(out, 'index.html'), html)
 
-// Results for the test sheets (docs/testing-siteN.html load this file, so they update by themselves).
+// Results for the test sheets (kept on this computer, not in the repo).
 // A run of only some checks updates just those checks and keeps the rest.
 for (const r of results.filter((r) => !r.error)) {
   const file = join(here, '..', 'docs', `robot-results-site${r.site.id}.js`)

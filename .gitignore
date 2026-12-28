@@ -6,3 +6,6 @@ dist
 *.tsbuildinfo
 .next-prod
 e2e/report/
+# Design drafts, test sheets and notes stay on this computer.
+docs/*
+!docs/images/

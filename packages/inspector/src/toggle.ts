@@ -9,7 +9,7 @@ import { toggled, type Store } from './state'
 import { later } from './timers'
 
 /**
- * The floating button (version 3 in docs/panel-variations.html, Button states tab).
+ * The floating button.
  *   Off: a round button with the redlines icon. A click turns redlines on.
  *   On:  it widens into a bar: styles, shortcuts, and × where the round button was.
  *   Every lit icon can be clicked off: styles shows or hides the properties panel

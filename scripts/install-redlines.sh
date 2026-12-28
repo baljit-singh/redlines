@@ -5,7 +5,7 @@ set -e
 TARGET="$1"
 if [ -z "$TARGET" ] || [ ! -f "$TARGET/package.json" ]; then
   echo "Give the folder of the project to install into (the one with its package.json)." >&2
-  echo "Example: corepack pnpm install-redlines \"$HOME/conductor/repos/portfolio-v3\"" >&2
+  echo "Example: corepack pnpm install-redlines \"/path/to/your/project\"" >&2
   exit 1
 fi
 HERE="$(cd "$(dirname "$0")/.." && pwd)"

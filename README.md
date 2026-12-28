@@ -99,6 +99,19 @@ Add this just before `</body>`, and start your local server from the folder that
 </script>
 ```
 
+If you open the HTML file directly, without a local server, add this instead. There's nothing to install.
+
+```html
+<script type="module">
+  if (location.protocol === 'file:') {
+    import('https://cdn.jsdelivr.net/npm/redlines-kit/dist/index.js')
+      .then(({ initInspector }) => initInspector({ force: true }))
+  }
+</script>
+```
+
+This loads redlines from the web, so you need to be online. Token names won't show if your CSS is in a separate file.
+
 ## Shortcuts
 
 On Windows, use **Alt** instead of **⌥**.
