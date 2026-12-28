@@ -50,17 +50,13 @@ const CSS = `
   .axis.split svg { margin-top: .5px; } /* line up with the first line */
   .sides { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .side { display: flex; column-gap: 6px; min-width: 0; }
-  /* A shadow with several layers: the name, then a small table with one line per layer. */
+  /* A shadow: the name, then a small table with one line per layer. */
+  .panel:has(.layers) { max-width: min(460px, calc(100vw - 40px)); } /* room for "#FFFFFF 70% inset" */
   .stack { flex-direction: column; align-items: flex-start; gap: 8px; }
   .layers { border-collapse: collapse; font-size: 12px; }
   .layers th { padding: 0 12px 4px 0; color: #8B8B94; font-weight: 400; text-align: left; }
   .layers td { padding: 2px 12px 2px 0; white-space: nowrap; }
   .layers th:last-child, .layers td:last-child { padding-right: 0; }
-  .foot { display: none; } /* Pin shortcut hidden for now, as in design 1.2 */
-  .foot .keyname { margin-right: 8px; }
-  kbd { font-family: inherit; font-weight: 500; font-size: 10px; line-height: 1; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; border-radius: 4px;
-        display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.07); color: #A1A1AA; }
-  kbd.opt { font-size: 14px; }
 `
 
 // Direction icons (from the design files): bars top and bottom = top & bottom, bars left and right = left & right.
@@ -132,12 +128,12 @@ export function axesCell(sides: number[], names: (string | null | undefined)[], 
   return `<span class="value"><span class="axes">${groups.join('')}</span></span>`
 }
 
-/** Any other row: "token (value)", or just the value. Shadows with several layers list each layer below the name. */
 const isSides = (r: Row) => r.label === 'Padding' || r.label === 'Margin'
 
+/** Any other row: "token (value)", or just the value. Every shadow is a table, one line per layer, with the name above it. */
 function valueCell(r: Row): string {
   const layers = r.label === 'Shadow' ? r.value.split(/,\s*(?=#)/) : []
-  if (layers.length > 1) return `<span class="value stack">${r.token ? `<span class="token">${esc(r.token)}</span>` : ''}${shadowTable(layers)}</span>`
+  if (layers.length) return `<span class="value stack">${r.token ? `<span class="token">${esc(r.token)}</span>` : ''}${shadowTable(layers)}</span>`
   return `<span class="value">${r.token ? `<span class="token">${esc(r.token)}</span><span class="bracket">(${esc(r.value)})</span>` : esc(r.value)}</span>`
 }
 
@@ -159,10 +155,9 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
   // Clicks inside the panel are ours: don't let the website or Agentation see them.
   for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click'] as const) panel.addEventListener(type, (e) => e.stopPropagation())
 
-  function fill(el: Element, box: Rect) {
-    const [head, ...groups] = readProperties(el, getComputedStyle(el), box, (prop) => tokens.lookup(el, prop))
+  function fill(el: Element) {
+    const [head, ...groups] = readProperties(el, getComputedStyle(el), (prop) => tokens.lookup(el, prop))
     const el0 = head.rows[0]
-    const pinKey = isMac() ? '<kbd class="opt">⌥</kbd>' : '<kbd>Alt</kbd>'
     panel.innerHTML =
       `<div class="head"><span class="tag">${esc(el0.value)}</span>${el0.note ? `<span class="name">${esc(el0.note)}</span>` : ''}</div>` +
       groups
@@ -182,8 +177,7 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
               })
               .join(''),
         )
-        .join('') +
-      `<div class="foot"><span class="keyname">Pin</span>${pinKey}<kbd>P</kbd></div>`
+        .join('')
   }
 
   /** A dialog's ::backdrop: not an element, so just its name and background colour. */
@@ -223,7 +217,7 @@ export function createPanel(shadow: ShadowRoot, store: Store) {
         return
       }
       if (el !== shownFor) {
-        fill(el, box) // only rebuild the contents when the element changes
+        fill(el) // only rebuild the contents when the element changes
         shownFor = el
         backdropFor = null
       }

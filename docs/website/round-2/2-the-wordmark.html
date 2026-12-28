@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the wordmark</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preload" href="GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="round-2.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
+.word { display: flex; justify-content: space-between; padding: 40px 48px; cursor: default; user-select: none; -webkit-user-select: none; }
+.l { font-size: 17.5vw; line-height: .98; font-weight: 500; letter-spacing: 0; width: .6em; }
+.loading .l:not(.in) { color: transparent; }
+.rest { padding: 0 48px 32px; display: grid; align-content: space-between; gap: 32px; }
+.shorts { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; }
+.shorts button { text-align: left; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background .12s; outline-offset: -3px; }
+.shorts button + button { border-left: 1px solid var(--hair); }
+.shorts button.lit { background: var(--ink); color: #fff; } .shorts button.lit kbd { box-shadow: inset 0 0 0 1px #fff4; background: #262626; color: #fff; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 64px; align-items: start; }
+.what { font-size: 22px; line-height: 32px; letter-spacing: -.02em; max-width: 40ch; text-wrap: pretty; } .cols p + p { margin-top: 16px; max-width: 58ch; }
+@media (max-width: 760px) { .word { padding: 32px 20px 24px; } .shorts { order: -1; } .rest { padding: 0 20px 28px; gap: 32px; } .shorts { grid-template-columns: 1fr 1fr; } .shorts button { padding: 14px; } .shorts button:nth-child(3) { border-left: 0; } .shorts button:nth-child(n+3) { border-top: 1px solid var(--hair); } .cols { grid-template-columns: 1fr; gap: 32px; } .what { font-size: 18px; line-height: 27px; } }
+</style>
+</head>
+<body>
+<h1 class="word loading" aria-label="redlines"><span class="l">r</span><span class="l">e</span><span class="l">d</span><span class="l">l</span><span class="l">i</span><span class="l">n</span><span class="l">e</span><span class="l">s</span></h1>
+<div class="rest">
+  <div class="cols">
+    <div>
+      <p class="what">Inspect your site while you build it. <span class="for-mouse">Hover any element to see its size, spacing and styles. Try it on the letters.</span><span class="for-touch">See the size, spacing and styles of any element. Tap a letter, then hold a shortcut.</span></p>
+      <p>Works with React, Next.js, Astro and plain HTML. Dev only, so it never shows up in production.</p>
+      <p class="soft">Made to pair with <a href="https://agentation.com">Agentation</a>. Spot what’s off with redlines, then tell your agent what to fix.</p>
+    </div>
+    <div class="install">
+      <button class="cmd" data-copy="install"><span>npm install -D redlines-kit</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <button class="prompt" data-copy="prompt"><span>Prompt for your AI agent</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <p>Then press <span class="keys"><kbd data-alt>⌥</kbd><kbd>R</kbd></span> on your site.</p>
+    </div>
+  </div>
+  <div class="shorts">
+    <button data-c="alt"><span class="keys"><kbd data-alt>⌥</kbd></span><span>Space to the container</span></button>
+    <button data-c="sib"><span class="keys"><kbd data-alt>⌥</kbd><kbd>⇧</kbd></span><span>Space to its siblings</span></button>
+    <button data-c="s"><span class="keys"><kbd data-alt>⌥</kbd><kbd>S</kbd></span><span class="lab">Show styles</span></button>
+    <button data-c="p"><span class="keys"><kbd data-alt>⌥</kbd><kbd>P</kbd></span><span class="lab">Pin, then hover another</span></button>
+  </div>
+  <footer>
+    <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+    <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+    <span>MIT license</span>
+    <span>Baljit Singh</span>
+  </footer>
+</div>
+<script src="../redlines.js"></script>
+<script src="../shared.js"></script>
+<script>
+const word = document.querySelector('.word'), touch = matchMedia('(hover: none)').matches
+const tiles = Object.fromEntries([...document.querySelectorAll('.shorts button')].map((b) => [b.dataset.c, b]))
+let current = word.children[3], panel = false, pinned = false
+
+// redlines stays on the letter you last pointed at while you use the shortcuts below.
+const inTool = (e) => e.composedPath().some((n) => n.localName === 'redlines-root')
+addEventListener('pointermove', (e) => {
+  if (!e.isTrusted || inTool(e)) return
+  const l = !touch && e.target.closest('.l')
+  if (l) { current = l; return }
+  e.stopImmediatePropagation()
+  RL.point(current)
+}, true)
+addEventListener('pointerleave', (e) => { if (e.isTrusted && e.target === document.documentElement) e.stopImmediatePropagation() }, true)
+addEventListener('resize', () => RL.point(current))
+addEventListener('scroll', () => RL.point(current), { passive: true })
+word.addEventListener('click', (e) => { const l = e.target.closest('.l'); if (l) RL.point((current = l)) })
+
+function light(c) {
+  for (const k in tiles) tiles[k].classList.toggle('lit', k === c)
+  tiles.s.querySelector('.lab').textContent = panel ? 'Hide styles' : 'Show styles'
+  tiles.p.querySelector('.lab').textContent = pinned ? 'Unpin' : 'Pin, then hover another'
+}
+// Only real shortcuts light up. Shift + S, or S by itself, isn't one, so nothing happens.
+const down = new Set()
+const combo = () => {
+  const alt = down.has('AltLeft') || down.has('AltRight')
+  if (!alt) return null
+  if (down.has('KeyS')) return 's'
+  if (down.has('KeyP')) return 'p'
+  const others = [...down].filter((c) => !/^(Alt|Shift)/.test(c))
+  if (others.length) return null
+  return down.has('ShiftLeft') || down.has('ShiftRight') ? 'sib' : 'alt'
+}
+addEventListener('keydown', (e) => {
+  if (!e.isTrusted) return
+  if (e.altKey && !e.repeat) { if (e.code === 'KeyS') panel = !panel; if (e.code === 'KeyP') pinned = !pinned }
+  down.add(e.code); light(combo())
+}, true)
+addEventListener('keyup', (e) => { if (e.isTrusted) { down.delete(e.code); light(combo()) } }, true)
+addEventListener('blur', () => { down.clear(); light(null) })
+
+let pressed = null
+function press(c) {
+  RL.point(current); pressed = c
+  if (c === 'alt' || c === 'sib') RL.key('AltLeft')
+  if (c === 'sib') RL.key('ShiftLeft')
+  if (c === 's') { RL.key('KeyS'); panel = !panel }
+  if (c === 'p') { RL.key('KeyP'); pinned = !pinned }
+  light(c)
+}
+function release() {
+  if (!pressed) return
+  if (pressed === 'alt' || pressed === 'sib') { RL.key('ShiftLeft', 'keyup'); RL.key('AltLeft', 'keyup', false) }
+  pressed = null; light(null)
+}
+for (const c in tiles) {
+  const b = tiles[c]
+  b.addEventListener('pointerdown', (e) => { if (!e.button) { try { b.setPointerCapture(e.pointerId) } catch {} press(c) } })
+  b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release)
+  b.addEventListener('contextmenu', (e) => e.preventDefault())
+  b.addEventListener('keydown', (e) => { if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) { e.preventDefault(); press(c) } })
+  b.addEventListener('keyup', (e) => { if (e.code === 'Enter' || e.code === 'Space') release() })
+}
+
+RL.start({ panel: false })
+RL.shadow.append(Object.assign(document.createElement('style'), { textContent: '.ui { display: none !important }' })) // no floating button: the shortcuts are on the page
+// Loading: redlines runs across the empty boxes first, and leaves a letter in each one.
+document.fonts.ready.then(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  if (!calm) {
+    RL.key('AltLeft'); RL.key('ShiftLeft')
+    for (const l of word.children) { RL.point(l); await wait(85); l.classList.add('in') }
+    if (!pressed && !down.size) { RL.key('ShiftLeft', 'keyup'); RL.key('AltLeft', 'keyup', false) }
+  }
+  word.classList.remove('loading')
+  RL.point(current)
+})
+</script>
+</body>
+</html>

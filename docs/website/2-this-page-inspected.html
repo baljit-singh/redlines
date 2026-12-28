@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: this page, inspected</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { min-height: 100svh; background: #fff; color: #1B1B1D; font: 400 21px/32px Newsreader, serif; }
+main { width: min(640px, 100% - 48px); margin-left: clamp(24px, 14vw, 240px); padding: clamp(56px, 13vh, 128px) 0 0; }
+h1 { font-size: clamp(48px, 7vw, 84px); line-height: 1; font-weight: 400; letter-spacing: -.035em; margin-bottom: 40px; text-wrap: balance; }
+p { margin-bottom: 24px; font-variant-numeric: lining-nums; }
+p > * { pointer-events: none; }
+kbd { white-space: nowrap; font-size: 15px; padding: 2px 7px; border-radius: 5px; background: #EFEFF1; }
+.install { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+.install button { height: 48px; padding: 0 20px; border-radius: 8px; font-size: 18px; }
+.cmd { background: #1B1B1D; color: #fff; display: flex; align-items: center; gap: 20px; } .cmd code { font-size: 14px; } .cmd .swap { opacity: .7; }
+.prompt { box-shadow: inset 0 0 0 1px #1B1B1D40; }
+.install button * { pointer-events: none; }
+footer { display: flex; flex-wrap: wrap; gap: 4px 24px; width: min(640px, 100% - 48px); margin: 72px 0 40px clamp(24px, 14vw, 240px); font-size: 17px; line-height: 28px; color: #5F5F66; }
+@media (max-width: 480px) { main { margin-left: 24px; } footer { margin: 56px 0 0 24px; padding-bottom: 104px; } body { font-size: 19px; line-height: 29px; } .install button { width: 100%; justify-content: space-between; } }
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="for-mouse">Hover</span><span class="for-touch">Tap</span> anything on this page.</h1>
+  <p id="a">This paragraph is <span data-v="size"></span>px text on a <span data-v="line"></span>px line, in a column <span data-v="col"></span>px wide. The headline is <span data-v="h"></span>px, and sits <span data-v="gap"></span>px above.</p>
+  <p class="for-mouse">Don’t take our word for it. Hold <kbd data-alt>⌥</kbd> to measure to the container, or <kbd><span data-alt>⌥</span> Shift</kbd> to the nearest siblings.</p>
+  <p class="for-touch">Don’t take our word for it. Tap the headline and check.</p>
+  <p>That’s redlines. It does this on your own site, while you build it. Works with React, Next.js, Astro and plain HTML, and never shows up in production.</p>
+  <div class="install">
+  <button class="cmd" data-copy="install" aria-label="Copy install command"><code>npm install -D redlines-kit</code><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+  <button class="prompt" data-copy="prompt"><span class="swap"><span>Copy prompt for your agent</span><span>Copied, now paste it</span></span></button>
+</div>
+</main>
+<footer>
+  <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+  <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+  <a href="https://agentation.com">Pairs with Agentation</a>
+  <span>MIT</span>
+  <span class="by">Baljit Singh</span>
+</footer>
+<script src="redlines.js"></script>
+<script src="shared.js"></script>
+<script>
+// The page describes itself: every number in the text is read from the page, so it stays true at any size.
+const h1 = document.querySelector('h1'), a = document.querySelector('#a')
+const px = (el, p) => Math.round(parseFloat(getComputedStyle(el)[p]) * 100) / 100
+function describe() {
+  const v = {
+    size: px(a, 'fontSize'), line: px(a, 'lineHeight'), h: px(h1, 'fontSize'),
+    col: Math.round(a.getBoundingClientRect().width),
+    gap: Math.round(a.getBoundingClientRect().top - h1.getBoundingClientRect().bottom),
+  }
+  document.querySelectorAll('[data-v]').forEach((s) => (s.textContent = v[s.dataset.v]))
+}
+describe()
+addEventListener('resize', describe)
+
+RL.start({ panel: false })
+// Outline the headline until the visitor points at something themselves. The Styles panel waits
+// for that moment too, so it never covers the text before anyone has read it.
+let mine = true
+const takeOver = (e) => { if (mine && e.isTrusted) { mine = false; RL.key('KeyS') } }
+addEventListener('pointermove', takeOver, true)
+addEventListener('click', takeOver, true)
+document.fonts.ready.then(() => { describe(); setTimeout(() => mine && RL.point(h1), 500) })
+
+if (matchMedia('(hover: none)').matches) addEventListener('click', (e) => RL.at(e.clientX, e.clientY))
+</script>
+</body>
+</html>

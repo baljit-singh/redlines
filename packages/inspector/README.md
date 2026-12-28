@@ -1,19 +1,18 @@
 # redlines
 
-Inspect your site while you build it. Hover any element to see its size, padding, margin and styles, and measure the spacing around it.
+Inspect your site while you build it by hovering any element to see its spacing, size and styles.
 
-- Shows Tailwind classes and CSS variables by reading your site's CSS. Design tokens show up too, if they're set up as CSS variables.
-- Works with React, Next.js, Astro and plain HTML. No dependencies.
+<p><img src="../../docs/images/redlines-demo.gif" alt="Hovering elements with redlines to see their spacing, size and styles" width="672"></p>
+
+- Shows Tailwind classes and CSS variables by reading your site's CSS. Design tokens show up too, if they're set up as CSS variables. All measurements are in pixels.
+- Works with React, Next.js, Astro, Vue, Svelte and HTML. No dependencies.
 - It's a dev-only tool that runs on localhost while you build and never shows up in production.
 
-## Made to pair with Agentation
+## Pairs with Agentation
 
-Use redlines to spot what's off, and [Agentation](https://agentation.com) to tell your AI agent what to fix.
+Use redlines to spot what's off, and [Agentation](https://agentation.com) to tell your AI agent what to fix. redlines never uses clicks, so you can annotate while both are on.
 
-- redlines never uses clicks, so you can annotate with Agentation while both are on.
-- Its button sits right above Agentation's and moves with it. You can drag it away, or drop it back to group them again.
-
-You don't need Agentation to use redlines. It works just as well on its own whenever you want to check spacing, sizes and styles.
+<p><img src="../../docs/images/redlines-with-agentation-demo.gif" alt="Using redlines and Agentation together on the same page" width="672"></p>
 
 ## Install
 
@@ -33,7 +32,7 @@ npm install -D redlines-kit
 
 ### React
 
-Add `<Inspector />` once, anywhere in your app. It renders nothing in production.
+Add `<Inspector />` once, anywhere in your app.
 
 ```tsx
 import { Inspector } from 'redlines-kit/react'
@@ -50,7 +49,7 @@ export default function App() {
 
 ### Next.js (App Router)
 
-Create a small client component, then add `<DevTools />` just before `</body>` in `app/layout.tsx`.
+Create this component, then add `<DevTools />` just before `</body>` in `app/layout.tsx`.
 
 ```tsx
 // app/dev-tools.tsx
@@ -72,13 +71,29 @@ Add this to your layout, just before `</body>`.
 </script>
 ```
 
-### Plain HTML
+### Vue
 
-Your local server needs to serve the `node_modules` folder.
+Add this at the end of `src/main.js`.
+
+```js
+if (import.meta.env.DEV) import('redlines-kit').then(({ initInspector }) => initInspector())
+```
+
+### Svelte
+
+Add this to `src/hooks.client.js`, and create the file if you don't have one. If you don't use SvelteKit, add it at the end of `src/main.js` instead.
+
+```js
+if (import.meta.env.DEV) import('redlines-kit').then(({ initInspector }) => initInspector())
+```
+
+### HTML
+
+Add this just before `</body>`, and start your local server from the folder that contains `node_modules`.
 
 ```html
 <script type="module">
-  if (location.hostname === 'localhost') {
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
     import('/node_modules/redlines-kit/dist/index.js').then(({ initInspector }) => initInspector())
   }
 </script>
@@ -86,35 +101,79 @@ Your local server needs to serve the `node_modules` folder.
 
 ## Shortcuts
 
-Press **⌥ R** to start, then hover anything. On Windows, use **Alt** instead of **⌥**.
+On Windows, use **Alt** instead of **⌥**.
 
-| Shortcut | What it does |
-|---|---|
-| `⌥ R` | Turn redlines on or off |
-| Hold `⌥` | Measure the spacing to the parent container |
-| Hold `⌥ Shift` | Measure the spacing to the nearest siblings |
-| `⌥ S` | Show or hide the Styles panel |
-| `⌥ P` | Pin an element, then hover any other element on the page to measure the spacing between them |
-| `[` | Move to the parent element |
-| `]` | Move to the child element |
-
-The Styles panel hides while you measure. Shortcuts are ignored while you type in a text field.
+<table>
+<thead>
+<tr>
+<th width="220" align="left">Shortcut</th>
+<th width="668" align="left">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>⌥ R</code></td>
+<td>Turn redlines on or off</td>
+</tr>
+<tr>
+<td><code>⌥ S</code></td>
+<td>Show or hide the Styles panel</td>
+</tr>
+<tr>
+<td>Hold <code>⌥</code></td>
+<td>Show the spacing to the parent</td>
+</tr>
+<tr>
+<td>Hold <code>⌥ Shift</code></td>
+<td>Show the spacing to the siblings</td>
+</tr>
+<tr>
+<td><code>⌥ P</code></td>
+<td>Pin an element to measure the distance to any other</td>
+</tr>
+<tr>
+<td><code>[</code></td>
+<td>Move to the parent element</td>
+</tr>
+<tr>
+<td><code>]</code></td>
+<td>Back to the child element</td>
+</tr>
+</tbody>
+</table>
 
 ## Settings
 
-All optional. Add them to the line you used during setup.
+All optional. Pass them to `<Inspector />` or `initInspector()`, as shown below.
 
-| Setting | What it does |
-|---|---|
-| `shortcuts` | Change the keys, using [key codes](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code) |
-| `ignore` | Skip elements you never want to inspect, by CSS selector |
-| `force` | Run on addresses other than localhost. Anyone who can open that address will see redlines |
+<table>
+<thead>
+<tr>
+<th width="220" align="left">Setting</th>
+<th width="668" align="left">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shortcuts</code></td>
+<td>Change the keys, using <a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code">key codes</a></td>
+</tr>
+<tr>
+<td><code>ignore</code></td>
+<td>Skip elements you never want to inspect, by CSS selector</td>
+</tr>
+<tr>
+<td><code>force</code></td>
+<td>Run on addresses other than localhost. Anyone who can open that address will see redlines</td>
+</tr>
+</tbody>
+</table>
 
 ```tsx
 // React and Next.js
 <Inspector shortcuts={{ toggle: 'KeyK' }} ignore={['.my-dev-toolbar']} />
 
-// Astro and plain HTML
+// Astro, Vue, Svelte and HTML
 initInspector({ shortcuts: { toggle: 'KeyK' }, ignore: ['.my-dev-toolbar'] })
 ```
 

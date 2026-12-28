@@ -1,5 +1,5 @@
 /**
- * The sealed box. One invisible, full-screen layer that holds all of the
+ * The sealed box. One invisible, sizeless element that holds all of the
  * tool's visuals inside a shadow root, so site CSS can't reach in and our
  * CSS can't leak out.
  *
@@ -28,10 +28,10 @@ const AGENTATION = 'agentation-toolbar, [data-agentation-toolbar]'
 // Resets everything a popover or the site might give our host element.
 const HOST_STYLE = [
   'all: initial',
-  'position: fixed',
-  'inset: 0',
-  'width: 100vw',
-  'height: 100vh',
+  'position: absolute', // not fixed: the outlines inside must be able to scroll with the page
+  'inset: 0 auto auto 0',
+  'width: 0',
+  'height: 0',
   'max-width: none',
   'max-height: none',
   'margin: 0',
@@ -47,7 +47,6 @@ const HOST_STYLE = [
 const BASE_CSS = `
   :host { all: initial; }
   * { box-sizing: border-box; }
-  .rl { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e5e7eb; }
 `
 
 export function createRoot(): Root {
@@ -78,7 +77,14 @@ export function createRoot(): Root {
     if (host.parentNode === home) return
     home.appendChild(host) // moving drops us out of the top layer
     if (!below) show()
+    removal.disconnect()
+    if (home !== document.documentElement) removal.observe(document.documentElement, { childList: true, subtree: true })
   }
+  // A site can delete an open dialog without closing it: no event fires, and we'd be gone with it.
+  // Only watched while we live inside a dialog.
+  const removal = new MutationObserver(() => {
+    if (!host.isConnected) moveHome()
+  })
 
   let below = false // sharing the page's layers with Agentation, outside the top layer
   const layerFor = (el: Element | null) => {
@@ -125,6 +131,7 @@ export function createRoot(): Root {
     destroy() {
       document.removeEventListener('toggle', onToggle, true)
       observer.disconnect()
+      removal.disconnect()
       host.remove()
     },
   }

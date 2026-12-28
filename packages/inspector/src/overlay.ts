@@ -1,4 +1,5 @@
 import { LAYER } from './root'
+import { createFollower, holdOf } from './follow'
 import { boxRect, type Line, type Rect } from './geometry'
 import { measurementFor } from './measurement'
 import type { State } from './state'
@@ -11,11 +12,10 @@ import { textRect } from './textbox'
 export type Sides = { top: number; right: number; bottom: number; left: number }
 
 export const COLORS = {
-  outline: '#0D99FF', // element outline + size label (Figma's selection blue)
+  outline: '#0D99FF', // element outline (hovered and pinned) + size label (Figma's selection blue)
   text: '#7DD3FC', // thin outline around the words of text
   padding: 'rgba(16, 185, 129, 0.22)', // green, like DevTools
   margin: 'rgba(249, 115, 22, 0.20)', // orange, like DevTools
-  pinned: '#9747FF', // pinned element (purple, so it never looks like hover or a measurement)
   red: '#F24822', // distance lines and labels (Figma's redline colour)
 }
 
@@ -44,8 +44,11 @@ export function tintRects(b: Rect, pad0: Sides, mar0: Sides, border0: Sides, sx 
 }
 
 const CSS = `
-  .layer, .layer * { position: fixed; pointer-events: none; box-sizing: border-box; }
-  .layer { z-index: ${LAYER.outlines}; }
+  .layer, .layer * { position: absolute; pointer-events: none; box-sizing: border-box; }
+  .layer { z-index: ${LAYER.outlines}; left: 0; top: 0; }
+  .area { display: flow-root; }
+  .slide { left: 0; top: 0; width: 0; height: 0; }
+  .sheet { overflow: hidden; }
   .outline { border: 1px solid ${COLORS.outline}; }
   .text { border: 1px dashed ${COLORS.text}; }
   .pad { background: ${COLORS.padding}; }
@@ -55,10 +58,10 @@ const CSS = `
     background: ${COLORS.outline}; color: #fff;
     font: 600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  .pinned { border: 2px solid ${COLORS.pinned}; }
-  .pinned > i { position: absolute; width: 6px; height: 6px; background: #fff; border: 1px solid ${COLORS.pinned}; } /* corner squares, centred on the border */
-  .pinned > i:nth-child(1) { left: -4px; top: -4px; } .pinned > i:nth-child(2) { right: -4px; top: -4px; }
-  .pinned > i:nth-child(3) { left: -4px; bottom: -4px; } .pinned > i:nth-child(4) { right: -4px; bottom: -4px; }
+  .pinned { border: 2px solid ${COLORS.outline}; }
+  .pinned > i { position: absolute; width: 8px; height: 8px; background: #fff; border: 1px solid ${COLORS.outline}; } /* corner squares, centred on the border */
+  .pinned > i:nth-child(1) { left: -5px; top: -5px; } .pinned > i:nth-child(2) { right: -5px; top: -5px; }
+  .pinned > i:nth-child(3) { left: -5px; bottom: -5px; } .pinned > i:nth-child(4) { right: -5px; bottom: -5px; }
   .ref { border: 1px solid ${COLORS.red}; }
   .line { background: ${COLORS.red}; }
   .line.dashed { background: none; border: 0 dashed ${COLORS.red}; }
@@ -77,22 +80,26 @@ const sides = (cs: CSSStyleDeclaration, prop: 'padding' | 'margin' | 'border'): 
   return { top: get('top'), right: get('right'), bottom: get('bottom'), left: get('left') }
 }
 
-const place = (el: HTMLElement, r: Rect) => {
-  el.style.left = `${r.left}px`
-  el.style.top = `${r.top}px`
+const ROOM = 60 // around everything drawn, for the size label and the distance labels
+
+const place = (el: HTMLElement, r: Rect, from = { left: 0, top: 0 }) => {
+  el.style.left = `${r.left - from.left}px`
+  el.style.top = `${r.top - from.top}px`
   el.style.width = `${r.right - r.left}px`
   el.style.height = `${r.bottom - r.top}px`
 }
 
-export function createOverlay(shadow: ShadowRoot) {
+export function createOverlay(shadow: ShadowRoot, redraw: () => void = () => {}) {
   const style = document.createElement('style')
   style.textContent = CSS
   const layer = document.createElement('div')
   layer.className = 'layer'
+  const follower = createFollower(layer)
+  const { sheet } = follower
   const make = (cls: string) => {
     const d = document.createElement('div')
     d.className = cls
-    layer.append(d)
+    sheet.append(d)
     return d
   }
   // Tints first so the outlines are drawn on top of them.
@@ -115,11 +122,27 @@ export function createOverlay(shadow: ShadowRoot) {
 
   const clear = () => (layer.hidden = true)
 
+  /** Where the sheet's top-left corner is on the screen. Everything is placed from there. */
+  let from = { left: 0, top: 0 }
+  const put = (el: HTMLElement, r: Rect) => place(el, r, from)
+
+  /** Just big enough for what we draw, and cut off at the page's own edges (`end`), so we never make the page longer or wider. */
+  function placeSheet(holder: { left: number; top: number }, fixed: boolean, drawn: Rect[], end: { right: number; bottom: number }) {
+    const min = fixed ? { left: 0, top: 0 } : { left: -scrollX, top: -scrollY }
+    const left = Math.max(min.left, Math.min(...drawn.map((r) => r.left)) - ROOM)
+    const top = Math.max(min.top, Math.min(...drawn.map((r) => r.top)) - ROOM)
+    const right = Math.max(left, Math.min(end.right, Math.max(...drawn.map((r) => r.right)) + ROOM))
+    const bottom = Math.max(top, Math.min(end.bottom, Math.max(...drawn.map((r) => r.bottom)) + ROOM))
+    from = { left, top }
+    place(sheet, { left, top, right, bottom }, holder)
+  }
+
   function render(s: State) {
     const el = s.hovered
     if (!s.active || !el || !el.isConnected) return clear()
 
     // 1. READ everything first (avoids making the browser recalculate layout repeatedly).
+    clear() // so the page's size below is its own, without us
     const r = el.getBoundingClientRect()
     // No size at all (e.g. <astro-dev-toolbar>, which draws its content inside itself): an outline
     // and "0 × 0" label in a far corner would only confuse, so draw nothing (the panel still shows).
@@ -138,28 +161,35 @@ export function createOverlay(shadow: ShadowRoot) {
     // Text is measured from its box, like Figma's text box.
     const m = measurementFor(s, boxRect)
 
+    const hold = holdOf(el)
+    const page = document.documentElement
+    const end = hold.fixed ? { right: vw, bottom: vh } : { right: page.scrollWidth - scrollX, bottom: page.scrollHeight - scrollY }
+
     // 2. THEN write.
+    const lineRects = (m?.lines ?? []).map((l) => ({ left: Math.min(l.x1, l.x2), top: Math.min(l.y1, l.y2), right: Math.max(l.x1, l.x2), bottom: Math.max(l.y1, l.y2) }))
+    sheet.style.width = sheet.style.height = '0' // its old size could hold a page open that has just got shorter
     layer.hidden = false
-    place(outline, box)
+    placeSheet(follower.grip(hold, redraw), hold.fixed, [box, ...tints.margin, ...(words ? [words] : []), ...(pin ? [pin] : []), ...(m?.ref ? [m.ref] : []), ...(m?.neighbours ?? []), ...lineRects], end)
+    put(outline, box)
     // While measuring, hide the tints so the red lines are easy to read.
     const tintsOn = !m
-    pads.forEach((d, i) => (tintsOn && tints.padding[i] ? (place(d, tints.padding[i]), (d.hidden = false)) : (d.hidden = true)))
-    mars.forEach((d, i) => (tintsOn && tints.margin[i] ? (place(d, tints.margin[i]), (d.hidden = false)) : (d.hidden = true)))
+    pads.forEach((d, i) => (tintsOn && tints.padding[i] ? (put(d, tints.padding[i]), (d.hidden = false)) : (d.hidden = true)))
+    mars.forEach((d, i) => (tintsOn && tints.margin[i] ? (put(d, tints.margin[i]), (d.hidden = false)) : (d.hidden = true)))
     if (pin) {
-      place(pinnedBox, { left: pin.left - 1, top: pin.top - 1, right: pin.right + 1, bottom: pin.bottom + 1 })
+      put(pinnedBox, { left: pin.left - 1, top: pin.top - 1, right: pin.right + 1, bottom: pin.bottom + 1 })
       pinnedBox.hidden = false
     } else pinnedBox.hidden = true
     if (m?.ref && !(s.pinned && s.pinned.isConnected && s.pinned !== el)) {
-      place(ref, m.ref) // Option alone: outline the container being measured to
+      put(ref, m.ref) // Option alone: outline the container being measured to
       ref.hidden = false
     } else ref.hidden = true
     // Option + Shift: outline each neighbour being measured to.
     const nbs = m?.neighbours ?? []
-    nbs.forEach((r, i) => (place(nbAt(i), r), (nbAt(i).hidden = false)))
+    nbs.forEach((r, i) => (put(nbAt(i), r), (nbAt(i).hidden = false)))
     for (let i = nbs.length; i < nbEls.length; i++) nbEls[i].hidden = true
     drawLines(m ? m.lines : [])
     if (words && (words.left > box.left + 0.5 || words.right < box.right - 0.5 || words.top > box.top + 0.5 || words.bottom < box.bottom - 0.5)) {
-      place(text, words)
+      put(text, words)
       text.hidden = false
     } else text.hidden = true // words fill the box: no need for a second outline
 
@@ -173,8 +203,8 @@ export function createOverlay(shadow: ShadowRoot) {
     if (top + lh > vh) top = box.top - lh - 6
     if (top < 0) top = Math.min(box.bottom, vh) - lh - 6
     const left = Math.min(Math.max(4, (box.left + box.right) / 2 - lw / 2), vw - lw - 4)
-    size.style.left = `${left}px`
-    size.style.top = `${top}px`
+    size.style.left = `${left - from.left}px`
+    size.style.top = `${top - from.top}px`
   }
 
   function drawLines(lines: Line[]) {
@@ -184,8 +214,8 @@ export function createOverlay(shadow: ShadowRoot) {
       const horizontal = l.y1 === l.y2
       d.className = `line ${horizontal ? 'h' : 'v'}${l.dashed ? ' dashed' : ''}`
       d.hidden = false
-      if (horizontal) place(d, { left: l.x1, top: l.y1 - 0.5, right: l.x2, bottom: l.y1 + 0.5 })
-      else place(d, { left: l.x1 - 0.5, top: l.y1, right: l.x1 + 0.5, bottom: l.y2 })
+      if (horizontal) put(d, { left: l.x1, top: l.y1 - 0.5, right: l.x2, bottom: l.y1 + 0.5 })
+      else put(d, { left: l.x1 - 0.5, top: l.y1, right: l.x1 + 0.5, bottom: l.y2 })
       if (l.dashed) return
       const pill = pillAt(p++)
       pill.hidden = false
@@ -198,8 +228,8 @@ export function createOverlay(shadow: ShadowRoot) {
       const short = horizontal ? l.x2 - l.x1 < w + 4 : l.y2 - l.y1 < h + 4
       const left = horizontal ? cx - w / 2 : short ? cx + 4 : cx - w / 2
       const top = horizontal ? (short ? cy - h - 4 : cy - h / 2) : cy - h / 2
-      pill.style.left = `${left}px`
-      pill.style.top = `${top}px`
+      pill.style.left = `${left - from.left}px`
+      pill.style.top = `${top - from.top}px`
     })
     for (let i = lines.length; i < lineEls.length; i++) lineEls[i].hidden = true
     for (let i = p; i < pillEls.length; i++) pillEls[i].hidden = true
@@ -210,6 +240,7 @@ export function createOverlay(shadow: ShadowRoot) {
     render,
     clear,
     destroy() {
+      follower.release()
       layer.remove()
       style.remove()
     },

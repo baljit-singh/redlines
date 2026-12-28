@@ -2,9 +2,9 @@
 // `t` is the toolkit from run.mjs (hover, panel rows, size label…). Throw (via t.expect) to fail.
 export const CHECKS = [
   // ---------- A. Button and shortcuts ----------
-  ['A1', 'Round button tooltip says "Redlines ⌥ R"', async (t) => {
+  ['A1', 'Round button tooltip says "redlines ⌥ R"', async (t) => {
     await t.off(); await t.hoverPart('.inspect'); await t.wait(800)
-    t.expect(await t.tip(), 'Redlines⌥R')
+    t.expect(await t.tip(), 'redlines⌥R')
   }],
   ['A2', 'Clicking the round button turns redlines on', async (t) => {
     await t.off(); await t.clickPart('.inspect')
@@ -29,7 +29,7 @@ export const CHECKS = [
   }],
   ['A6', 'Shortcuts list: 7 rows + version; Esc and outside click close it', async (t) => {
     await t.on(); await t.clickPart('.shortcuts'); t.ok(await t.uiHas('open'), 'list opens')
-    t.expect(await t.shortcutRows(), ['Redlineson/off⌥R', 'Styleson/off⌥S', 'Distancetoparenthold⌥', 'Distancetosiblingshold⌥⇧', 'Pin/unpinelement⌥P', 'Parentelement[', 'Childelement]'])
+    t.expect(await t.shortcutRows(), ['redlineson/off⌥R', 'Styleson/off⌥S', 'Spacingtoparenthold⌥', 'Spacingtosiblingshold⌥⇧', 'Pin/unpinelement⌥P', 'Movetoparent[', 'Backtochild]'])
     t.match(await t.versionRow(), /^Versionv\d+\.\d+\.\d+/)
     await t.key('Escape'); t.ok(!(await t.uiHas('open')), 'Esc closes it')
     await t.clickPart('.shortcuts'); await t.page.mouse.click(600, 400); t.ok(!(await t.uiHas('open')), 'outside click closes it')
@@ -146,6 +146,14 @@ export const CHECKS = [
     await t.on(); await t.page.evaluate((sel) => { const b = document.querySelector(sel); b.scrollIntoView({ block: 'center' }); b.scrollTop = 150 }, t.S('#scroll .overflow-y-auto')); await t.wait(200)
     await t.hover('#scroll li:nth-child(6)', 0.5, 0.5, false); t.expect(await t.sizeLabel(), await t.sizeOf('#scroll li:nth-child(6)'))
   }],
+  ['D8', 'Never changes the page\'s size, also when the page gets shorter while hovering', async (t) => {
+    const size = () => t.page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])
+    await t.off(); const before = await size(); await t.on()
+    await t.page.evaluate(() => { const d = document.createElement('div'); d.id = 'extra'; d.style.height = '1200px'; document.body.append(d); scrollTo(0, 1e6) })
+    await t.page.mouse.move(640, 500); await t.wait(200)
+    await t.page.evaluate(() => document.querySelector('#extra').remove()); await t.wait(300)
+    t.expect(await size(), before); await t.page.evaluate(() => scrollTo(0, 0))
+  }],
   ['D7', 'Fixed pill can be reached even past a parked panel', async (t) => {
     await t.on(); await t.page.evaluate(() => scrollTo(0, 400)); await t.wait(200)
     await t.page.mouse.move(640, 450); await t.wait(200)
@@ -247,7 +255,7 @@ export const CHECKS = [
     const d = await t.box('dialog'); await t.page.mouse.move(d.x + d.width / 2, d.y - 60); await t.wait(250)
     t.expect((await t.head()).tag, 'dialog::backdrop'); t.has(await t.rows(), 'Background', t.N.backdropBg)
   }],
-  ['I2', 'Redlines buttons work while the dialog is open', async (t) => {
+  ['I2', 'redlines buttons work while the dialog is open', async (t) => {
     await t.on(); if (!(await t.dialogOpen())) { await t.clickSel('#dialog button'); await t.wait(300) }
     await t.clickPart('.close'); t.ok(!(await t.isOn()), 'Close turned it off with the dialog open')
   }],
@@ -274,6 +282,27 @@ export const CHECKS = [
     await t.hover('dialog button.bg-rose-600', 0.5, 0.5, false); await t.key('Alt+KeyP'); await t.key('Escape'); await t.wait(200)
     t.ok(!(await t.dialogOpen()), 'dialog closed by Esc')
     if (await t.pinShown()) await t.key('Alt+KeyP')
+  }],
+  ['I5', 'The site deletes an open dialog without closing it: redlines stays on the page', async (t) => {
+    await t.on()
+    const inside = await t.page.evaluate(async () => {
+      const d = document.createElement('dialog'); d.textContent = 'Deleted while open'; document.body.append(d); d.showModal()
+      await new Promise((r) => setTimeout(r, 200))
+      const inside = !!d.querySelector('redlines-root'); d.remove(); return inside
+    })
+    await t.wait(200)
+    t.ok(inside, 'was inside the dialog'); t.ok(await t.isOn(), 'still there, and still on')
+  }],
+  ['I6', 'An element that moves when hovered: the outline ends up where the element does', async (t) => {
+    await t.on()
+    await t.page.evaluate(() => {
+      const e = document.createElement('div'); e.id = 'lifts'
+      e.style.cssText = 'position:fixed;left:40px;top:200px;width:200px;height:100px;background:#ccc;z-index:9999;transition:transform .2s'
+      e.onmouseenter = () => { e.style.transform = 'translateY(-40px)' }; document.body.append(e)
+    })
+    await t.page.mouse.move(140, 230); await t.wait(500)
+    const gap = await t.page.evaluate(() => { const l = document.querySelector('redlines-root').shadowRoot.querySelector('.size').getBoundingClientRect(); const r = document.querySelector('#lifts').getBoundingClientRect(); document.querySelector('#lifts').remove(); return Math.round(l.top - r.bottom) })
+    t.expect(gap, 6, 'size label 6 under the element')
   }],
 
   // ---------- V. Names (tokens / classes) ----------

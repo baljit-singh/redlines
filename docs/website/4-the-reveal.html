@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the reveal</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; background: #fff; color: #17202B; font: 400 16px/24px "Schibsted Grotesk", sans-serif; }
+.stage { position: relative; min-height: 440px; overflow: hidden; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 96px; padding: 48px; }
+.done { background: #BBD8EA; }
+.spec { background: #fff; clip-path: inset(0 0 0 var(--x, 100%)); }
+.art { width: 300px; height: 360px; flex: none; }
+.art svg { display: block; width: 100%; height: 100%; }
+.info { width: 320px; }
+.name { font-size: 56px; line-height: 56px; font-weight: 700; letter-spacing: -.04em; }
+.text { margin-top: 16px; font-size: 18px; line-height: 28px; }
+.price { margin-top: 24px; font-size: 24px; line-height: 32px; font-weight: 500; }
+.buy { margin-top: 32px; width: fit-content; padding: 14px 24px; border-radius: 99px; background: #17324D; color: #fff; font-weight: 600; line-height: 20px; }
+.spec .fill { fill: #fff; stroke: #17202B; stroke-width: 1; vector-effect: non-scaling-stroke; } .spec .glow { fill: none; }
+.spec .info { color: #17202B; } .spec .buy { background: none; color: #17202B; }
+.m, .m * { position: absolute; pointer-events: none; }
+.box { border: 1px solid #0D99FF; } .pad { background: rgba(16,185,129,.22); }
+.ln { background: #F24822; }
+.tag { padding: 1px 5px; border-radius: 4px; background: #F24822; color: #fff; font: 500 11px/15px "Geist Mono", monospace; white-space: nowrap; transform: translate(-50%, -50%); }
+.tag.size { background: #0D99FF; transform: translate(-50%, 6px); }
+.wipe { position: absolute; top: 0; bottom: 0; left: var(--x, 100%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; }
+.wipe::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: #F24822; }
+.wipe span { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 5px 10px; border-radius: 7px; background: #F24822; color: #fff; font: 500 14px/20px "Geist Mono", monospace; transition: transform .15s cubic-bezier(.23,1,.32,1); }
+.wipe.drag span { transform: translateX(-50%) scale(1.08); }
+.wipe:focus-visible { outline: none; } .wipe:focus-visible span { outline: 2px solid #0D99FF; outline-offset: 2px; }
+.below { display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end; padding: 32px 40px 28px; }
+h1 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
+.below p { margin-top: 8px; max-width: 58ch; color: #55606C; }
+.install { display: flex; flex-direction: column; align-items: stretch; gap: 8px; } .install button { height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 500; }
+.cmd { background: #17202B; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 24px; } .cmd code { font-size: 14px; } .cmd .swap { opacity: .75; }
+.prompt { background: #EDF1F4; }
+footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; color: #55606C; } .by { margin-left: auto; }
+@media (max-width: 760px) {
+  .stage { min-height: 500px; } .layer { flex-direction: column; gap: 32px; padding: 32px 24px 72px; }
+  .art { width: 150px; height: 180px; } .info { width: 260px; } .name { font-size: 40px; line-height: 40px; } .text { font-size: 16px; line-height: 24px; margin-top: 12px; } .price { margin-top: 16px; font-size: 20px; line-height: 24px; } .buy { margin-top: 20px; }
+  .below { grid-template-columns: 1fr; padding: 28px 24px 24px; } .by { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="layer done" aria-hidden="true">
+    <div class="art"><svg viewBox="0 0 300 360"><path class="glow" d="M70 170 L10 360 H290 L230 170Z" fill="#FFE08A" opacity=".75"/><rect class="fill" x="145" y="150" width="10" height="180" fill="#17324D"/><path class="fill" d="M50 170 A100 100 0 0 1 250 170Z" fill="#17324D"/><rect class="fill" x="135" y="50" width="30" height="24" rx="6" fill="#17324D"/><rect class="fill" x="90" y="326" width="120" height="18" rx="9" fill="#17324D"/></svg></div>
+    <div class="info">
+      <div class="name">Field lamp</div>
+      <div class="text">A reading light that folds flat and runs for 40 hours.</div>
+      <div class="price">$64</div>
+      <div class="buy">Add to bag</div>
+    </div>
+  </div>
+  <div class="wipe" role="slider" tabindex="0" aria-label="Reveal measurements" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+</div>
+<div class="below">
+  <div>
+    <h1>Inspect your site while you build it.</h1>
+    <p>Hover any element to see its size, spacing and styles. Works with React, Next.js, Astro and plain HTML. Never shows up in production.</p>
+  </div>
+  <div class="install">
+  <button class="cmd" data-copy="install" aria-label="Copy install command"><code>npm install -D redlines-kit</code><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+  <button class="prompt" data-copy="prompt"><span class="swap"><span>Copy prompt for your agent</span><span>Copied, now paste it</span></span></button>
+</div>
+  <footer>
+  <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+  <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+  <a href="https://agentation.com">Pairs with Agentation</a>
+  <span>MIT</span>
+  <span class="by">Baljit Singh</span>
+</footer>
+</div>
+<script src="shared.js"></script>
+<script>
+const stage = document.querySelector('.stage'), wipe = document.querySelector('.wipe'), num = wipe.firstElementChild
+const spec = document.querySelector('.done').cloneNode(true)
+spec.className = 'layer spec'
+stage.insertBefore(spec, wipe)
+const m = spec.appendChild(Object.assign(document.createElement('div'), { className: 'm' }))
+m.style.inset = 0
+
+// Everything on the measured side is read from the real layout, so it's right at every window size.
+function draw() {
+  const o = stage.getBoundingClientRect()
+  const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top } }
+  const put = (cls, l, t, w, h, text) => {
+    const d = document.createElement('div')
+    d.className = cls; d.style.left = l + 'px'; d.style.top = t + 'px'
+    if (w != null) { d.style.width = w + 'px'; d.style.height = h + 'px' }
+    if (text != null) d.textContent = text
+    m.append(d)
+  }
+  const outline = (r) => put('box', r.l, r.t, r.r - r.l, r.b - r.t)
+  const size = (r) => put('tag size', (r.l + r.r) / 2, r.b, null, null, Math.round(r.r - r.l) + ' × ' + Math.round(r.b - r.t))
+  const across = (x1, x2, y) => { if (x2 - x1 < 1) return; put('ln', x1, y - .5, x2 - x1, 1); put('tag', (x1 + x2) / 2, y, null, null, Math.round(x2 - x1)) }
+  const down = (y1, y2, x) => { if (y2 - y1 < 1) return; put('ln', x - .5, y1, 1, y2 - y1); put('tag', y2 - y1 < 20 ? x + 18 : x, (y1 + y2) / 2, null, null, Math.round(y2 - y1)) }
+  m.replaceChildren()
+  const art = box(spec.querySelector('.art')), info = box(spec.querySelector('.info'))
+  const parts = [...spec.querySelector('.info').children].map(box)
+  outline(art); size(art); parts.forEach(outline)
+  const x = info.l + (innerWidth > 760 ? 200 : 170)
+  parts.slice(1).forEach((p, i) => down(parts[i].b, p.t, Math.min(x, p.r - 24)))
+  const buy = parts.at(-1), cs = getComputedStyle(spec.querySelector('.buy')), px = parseFloat(cs.paddingLeft), py = parseFloat(cs.paddingTop)
+  put('pad', buy.l, buy.t, px, buy.b - buy.t); put('pad', buy.r - px, buy.t, px, buy.b - buy.t)
+  put('pad', buy.l + px, buy.t, buy.r - buy.l - 2 * px, py); put('pad', buy.l + px, buy.b - py, buy.r - buy.l - 2 * px, py)
+  size(buy)
+  if (info.l >= art.r) { across(art.r, info.l, (art.t + art.b) / 2); across(0, art.l, (art.t + art.b) / 2); across(info.r, o.width, (art.t + art.b) / 2) }
+  else down(art.b, info.t, (art.l + art.r) / 2 - 50)
+}
+
+let at = 1 // 0 to 1 across the stage
+function set(v) {
+  at = Math.min(1, Math.max(0, v))
+  const w = stage.clientWidth, x = Math.min(w - 1, Math.max(1, at * w))
+  stage.style.setProperty('--x', x + 'px')
+  num.textContent = Math.round(at * w)
+  // keep the number on screen when the line reaches an edge
+  num.style.marginLeft = Math.max(0, 32 - x) - Math.max(0, 32 - (w - x)) + 'px'
+  wipe.setAttribute('aria-valuenow', Math.round(at * 100))
+}
+
+let sweep = 0, grab = 0
+stage.addEventListener('pointerdown', (e) => {
+  if (e.button) return
+  cancelAnimationFrame(sweep)
+  const x = e.clientX - stage.getBoundingClientRect().left, line = at * stage.clientWidth
+  grab = Math.abs(x - line) < 24 ? line - x : 0 // grabbed the line itself: no jump
+  stage.setPointerCapture(e.pointerId)
+  wipe.classList.add('drag')
+  set((x + grab) / stage.clientWidth)
+})
+stage.addEventListener('pointermove', (e) => {
+  if (wipe.classList.contains('drag')) set((e.clientX - stage.getBoundingClientRect().left + grab) / stage.clientWidth)
+})
+for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, () => wipe.classList.remove('drag'))
+wipe.addEventListener('keydown', (e) => {
+  const to = { ArrowLeft: at - .02, ArrowRight: at + .02, Home: 0, End: 1 }[e.key]
+  if (to == null) return
+  e.preventDefault(); cancelAnimationFrame(sweep); set(to)
+})
+
+const REST = .5
+set(calm ? REST : 1)
+document.fonts.ready.then(() => {
+  draw()
+  if (calm) return
+  const t0 = performance.now() + 350
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / 1100)), e = k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2
+    set(1 - (1 - REST) * e)
+    if (k < 1) sweep = requestAnimationFrame(step)
+  }
+  sweep = requestAnimationFrame(step)
+})
+new ResizeObserver(() => { draw(); set(at) }).observe(stage)
+</script>
+</body>
+</html>

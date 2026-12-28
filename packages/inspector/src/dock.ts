@@ -4,7 +4,8 @@ import { later as after, nextFrame } from './timers'
 /**
  * Where the button sits.
  *   - Normal place: bottom-right corner, above any small floating button already there.
- *   - Agentation on the page: just above its button, and it follows when Agentation is dragged.
+ *   - Agentation on the page: just above its button, and it follows when Agentation is dragged,
+ *     trailing a little behind on a soft spring.
  *   - Dragged by the user: stays exactly there (and no longer follows).
  *     Dropping it near its normal place puts it back.
  */
@@ -14,6 +15,12 @@ export const GAP = 8
 export const SAFE = 24 // a dragged button always stays at least this far from the screen edges
 const SNAP = 60 // drop this close to the normal place to go back to it
 const SETTLE = 500 // keep following this long after the last change, so we also track Agentation's animations
+
+// The spring between us and Agentation: about 60ms behind while it moves, a small wobble when it stops.
+const STIFFNESS = 220
+const DAMPING = 13
+const STRETCH = 36 // never further than this from our place next to Agentation
+const SQUEEZE = GAP - 2 // never closer to Agentation than 2px, so the buttons don't overlap
 
 type Point = { x: number; y: number }
 type Box = { left: number; top: number; right: number; bottom: number }
@@ -38,6 +45,30 @@ export function toSpot(p: Point, vp: Size): Spot {
 
 export function fromSpot(s: Spot, vp: Size): Point {
   return clamp({ x: s.left ?? vp.w - SIZE - (s.right ?? EDGE), y: s.top ?? vp.h - SIZE - (s.bottom ?? EDGE) }, vp, SAFE)
+}
+
+export type Trail = { offset: Point; speed: Point }
+export const still = (): Trail => ({ offset: { x: 0, y: 0 }, speed: { x: 0, y: 0 } })
+
+/**
+ * One frame of the spring. `offset` is how far we are from our place next to Agentation; `moved` is how far
+ * that place moved since the last frame. `above`: are we above Agentation (or below it)?
+ */
+export function trail(t: Trail, moved: Point, seconds: number, above: boolean): Trail {
+  const axis = (from: number, v: number, min: number, max: number): [number, number] => {
+    let o = Math.max(min, Math.min(max, from))
+    const steps = Math.max(1, Math.ceil(seconds / 0.004)) // small steps: the same feel at 60 and 120 frames a second
+    const dt = seconds / steps
+    for (let i = 0; i < steps; i++) {
+      v += (-STIFFNESS * o - DAMPING * v) * dt
+      o += v * dt
+      if (o < min || o > max) { o = Math.max(min, Math.min(max, o)); v = 0 }
+    }
+    return Math.abs(o) < 0.2 && Math.abs(v) < 5 ? [0, 0] : [o, v]
+  }
+  const [x, vx] = axis(t.offset.x - moved.x, t.speed.x, -STRETCH, STRETCH)
+  const [y, vy] = axis(t.offset.y - moved.y, t.speed.y, above ? -STRETCH : -SQUEEZE, above ? SQUEEZE : STRETCH)
+  return { offset: { x, y }, speed: { x: vx, y: vy } }
 }
 
 /** Agentation's toolbar. Newer versions keep it in a shadow root, older ones put it straight on the page. */
@@ -70,6 +101,8 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
   let dragged = false
   let raf = 0
   let until = 0
+  let last: { place: Point; time: number } | null = null // our place next to Agentation in the last frame; null: go straight there
+  let swing = still()
 
   function corner(): Point {
     const v = vp()
@@ -83,35 +116,59 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
     return clamp(p, v)
   }
 
-  /** The normal place right now. Agentation's settings, when open, simply sit above us. */
-  function home(): Point {
-    const bar = findAgentation()
-    const r = bar?.getBoundingClientRect()
-    if (!bar || !r?.height) return corner() // not installed, or hidden
-    return beside(r, vp())
+  /** Agentation's button or bar, if it's there and showing. */
+  function agentation(): Box | null {
+    const r = findAgentation()?.getBoundingClientRect()
+    return r?.height ? r : null
   }
 
-  function move(p: Point) {
+  /** The normal place right now. Agentation's settings, when open, simply sit above us. */
+  function home(): Point {
+    const r = agentation()
+    return r ? beside(r, vp()) : corner()
+  }
+
+  /** `layout`: the place to lay the bar out for, so a wobble doesn't flip which way it opens. */
+  function move(p: Point, layout = p) {
     at = p
     box.style.left = `${p.x}px`
     box.style.top = `${p.y}px`
-    opts.onPlace(p)
+    opts.onPlace(layout)
   }
 
   function place() {
     if (drag) return
-    move(spot ? fromSpot(spot, vp()) : home())
+    const r = spot ? null : agentation()
+    if (!r) {
+      last = null
+      return move(spot ? fromSpot(spot, vp()) : corner())
+    }
+    const p = beside(r, vp())
+    const time = performance.now()
+    if (last && !calm()) swing = trail(swing, { x: p.x - last.place.x, y: p.y - last.place.y }, Math.min(0.05, (time - last.time) / 1000), p.y < r.top)
+    else swing = still()
+    last = { place: p, time }
+    move({ x: p.x + swing.offset.x, y: p.y + swing.offset.y }, p)
   }
+  const calm = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const swinging = () => !!(swing.offset.x || swing.offset.y || swing.speed.x || swing.speed.y)
 
   const frame = () => {
     watch()
     place()
-    raf = performance.now() < until ? nextFrame(frame) : 0
+    raf = performance.now() < until || (last && swinging()) ? nextFrame(frame) : 0
   }
   /** Something may have moved: follow it until things are quiet again. */
   const follow = () => {
     until = performance.now() + SETTLE
-    if (!raf) raf = nextFrame(frame)
+    if (raf) return
+    if (last) last.time = performance.now() // we were resting: don't count that time
+    raf = nextFrame(frame)
+  }
+  /** The window changed size: go straight to the new place, no spring. */
+  const resized = () => {
+    last = null
+    follow()
   }
 
   // Watch for Agentation (or anything else) being added, removed, moved or opened.
@@ -139,6 +196,7 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return
     drag = { x: e.clientX, y: e.clientY, from: at }
+    last = null
     dragged = false
   }
   const onMove = (e: PointerEvent) => {
@@ -170,7 +228,7 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
   window.addEventListener('pointermove', onMove, true)
   window.addEventListener('pointerup', up, true)
   window.addEventListener('pointercancel', up, true)
-  window.addEventListener('resize', follow)
+  window.addEventListener('resize', resized)
   window.addEventListener('load', follow)
   // Tools drawn deep inside the page don't show up in the watchers above: look again once things have loaded.
   const later = [1000, 3000].map((ms) => after(follow, ms))
@@ -192,7 +250,7 @@ export function createDock(box: HTMLElement, handle: HTMLElement, host: Element,
       window.removeEventListener('pointermove', onMove, true)
       window.removeEventListener('pointerup', up, true)
       window.removeEventListener('pointercancel', up, true)
-      window.removeEventListener('resize', follow)
+      window.removeEventListener('resize', resized)
       window.removeEventListener('load', follow)
     },
   }

@@ -30,6 +30,7 @@ describe('listenToKeys', () => {
     const store = createStore({ ...initialState(), active: true })
     const stop = listenToKeys(store)
     const a = document.createElement('div'), b = document.createElement('div')
+    document.body.append(a, b)
     store.set({ hovered: a })
     press('keydown', 'KeyP', true)
     expect(store.get().pinned).toBe(a)
@@ -38,6 +39,11 @@ describe('listenToKeys', () => {
     expect(store.get().pinned).toBe(null) // unpinned, not moved to b
     press('keydown', 'KeyP', true)
     expect(store.get().pinned).toBe(b)
+    b.remove() // e.g. hot reload replaced it: the pin is gone, so the next press pins again
+    store.set({ hovered: a })
+    press('keydown', 'KeyP', true)
+    expect(store.get().pinned).toBe(a)
+    a.remove()
     stop()
   })
 

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the sentence</title>
+<meta name="description" content="Hover any element on your site to see its size, spacing and styles while you build it.">
+<link rel="preload" href="GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="round-3.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; }
+main { display: flex; align-items: center; padding: 48px 48px 40px; }
+h1 { font-size: min(64px, 4.4vw); line-height: 1.42; letter-spacing: -.045em; font-weight: 500; }
+h1 .line { display: block; white-space: nowrap; }
+.w { position: relative; display: inline-block; line-height: 1.12; }
+.size, .pad, .mar { outline: 1px solid var(--blue); }
+.size .tag { background: var(--blue); left: 50%; top: calc(100% + 3px); transform: translateX(-50%); pointer-events: none; }
+.pad { padding: 2px 16px; background: linear-gradient(#fff, #fff) content-box, #10B98138; }
+.marbox { display: inline-block; line-height: 1.12; background: #F9731633; } .mar { margin: 0 16px; background: #fff; }
+/* Once you point at a word, redlines draws it for real. */
+.on .w:hover { outline: 0; } .on .pad:hover { background: none; } .on .marbox:hover { background: none; } .on .size:hover .tag { opacity: 0; }
+.between { margin-left: 72px; }
+.between .rule { position: absolute; right: calc(100% + 2px); width: 68px; top: 54%; height: 1px; background: var(--red); pointer-events: none; }
+.rule .tag { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.on .gap:hover .rule { opacity: 0; }
+.loading { color: transparent; }
+h1 { transition: color .25s; }
+.end { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 40px 80px; align-items: start; padding: 0 48px 36px; }
+.about { max-width: 52ch; } footer { grid-column: 1 / -1; }
+@media (max-width: 760px) { main { padding: 40px 24px 32px; } h1 { font-size: 29px; line-height: 1.6; } h1 .line { display: inline; white-space: normal; } .size .tag { display: none; } .pad { padding: 2px 10px; } .mar { margin: 0 10px; } .gap { white-space: nowrap; } .between { margin-left: 48px; } .between .rule { width: 44px; } .end { grid-template-columns: minmax(0, 1fr); padding: 0 24px 24px; gap: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="loading"><span class="line">redlines shows the <span class="w size">size<span class="tag" aria-hidden="true"></span></span>, <span class="w pad">padding</span>,</span>
+  <span class="line"><span class="marbox"><span class="w mar">margin</span></span> and <span class="w sty">styles</span> of any element</span>
+  <span class="line">on your site, and the <span class="gap"><span class="w space">space</span><span class="w between">between<span class="rule" aria-hidden="true"><span class="tag"></span></span></span></span></span>
+  <span class="line">them, while you build it.</span></h1>
+</main>
+<div class="end">
+  <p class="about">Hover the words above, or anything else here, to try it. Works with React, Next.js, Astro and plain HTML, and stays out of production. Made to pair with <a href="https://agentation.com">Agentation</a>: spot what’s off, then tell your agent what to fix.</p>
+  <div class="install">
+      <button class="cmd" data-copy="install"><span>npm install -D redlines-kit</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <button class="prompt" data-copy="prompt"><span class="for">Or prompt your AI agent</span><span class="swap"><span>Copy</span><span>Copied</span></span><span class="text">Install redlines-kit as a dev dependency and set it up by following the README in node_modules/redlines-kit. Then start the site and check that the redlines button shows up on the page. When it works, tell me in one or two lines how to inspect styles and measure spacing.</span></button>
+    </div>
+  <footer>
+    <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+    <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+    <a href="https://github.com/baljit-singh/inspector/blob/main/LICENSE">MIT license</a>
+    <span class="by">Made by Baljit Singh</span>
+  </footer>
+</div>
+<script src="../redlines.js"></script>
+<script src="../shared.js"></script>
+<script>
+const h1 = document.querySelector('h1'), size = document.querySelector('.size'), space = document.querySelector('.space'), between = document.querySelector('.between')
+// The numbers at rest are measured from the page, so they match what redlines shows on hover.
+function measure() {
+  const r = size.getBoundingClientRect()
+  size.querySelector('.tag').textContent = Math.round(r.width) + ' × ' + Math.round(r.height)
+  between.querySelector('.tag').textContent = Math.round(between.getBoundingClientRect().left - space.getBoundingClientRect().right)
+}
+measure(); addEventListener('resize', measure)
+RL.start({ panel: true })
+// Off and on again (the button or its shortcut): keep the drawn marks whenever redlines isn't drawing.
+const bar = RL.shadow.querySelector('.bar')
+const sync = () => document.body.classList.toggle('on', matchMedia('(hover: hover)').matches && bar.getBoundingClientRect().width > 60)
+new ResizeObserver(sync).observe(bar)
+// Loading: the measurements are there first, then the words arrive.
+document.fonts.ready.then(() => { measure(); setTimeout(() => h1.classList.remove('loading'), calm ? 0 : 600) })
+
+// Let the mouse pass through the Styles panel, so it never blocks a button underneath it.
+RL.shadow.append(Object.assign(document.createElement('style'), { textContent: '.panel { pointer-events: none !important }' }))
+// Phones can't hover, so a tap points redlines at whatever you touched.
+if (matchMedia('(hover: none)').matches) addEventListener('click', (e) => { if (e.isTrusted && !e.composedPath().some((n) => n.localName === 'redlines-root')) RL.at(e.clientX, e.clientY) })
+</script>
+</body>
+</html>

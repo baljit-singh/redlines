@@ -1,4 +1,4 @@
-import { boxRect, type Rect } from './geometry'
+import { type Rect } from './geometry'
 
 /**
  * Text boxes. In Figma a text layer hugs its words; in the browser a <p>

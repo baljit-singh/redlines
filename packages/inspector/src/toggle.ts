@@ -18,6 +18,7 @@ import { later } from './timers'
  */
 const BAR = 136 // width when open
 const PANEL_W = 312
+const ACTIVE = '#764825' // behind the icon of whatever is on: styles, or the open shortcuts
 const PANEL_ROOM = 350 // the settings panel opens upwards when there's this much space above the button
 
 const FONT = `${PANEL_FONT}, ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace` // loaded by the properties panel
@@ -39,7 +40,8 @@ const CSS = `
   .ui .inspect { right: 0; top: 0; width: ${SIZE}px; height: ${SIZE}px; }
   .styles, .shortcuts, .close { top: 6px; width: 32px; height: 32px; } .styles { left: 6px; } .shortcuts { left: 46px; } .close { left: 98px; }
   .ui.on .bar button:hover { background: #3A3A3A; }
-  .styles[aria-pressed="true"], .ui.open .shortcuts { background: #3A3A3A; }
+  .styles[aria-pressed="true"], .ui.open .shortcuts { background: ${ACTIVE}; color: #fff; }
+  .ui.on .bar .styles[aria-pressed="true"]:hover, .ui.on.open .bar .shortcuts:hover { background: ${ACTIVE}; } /* stays lit under the mouse */
   .ui.on .bar .styles.paused { opacity: .4; }
   .ui.on .bar button:active { transform: scale(.9); } .ui:not(.on) .bar:active { transform: scale(.94); }
   .divider { left: 88px; top: 12px; width: 1px; height: 20px; background: #525252; }
@@ -89,13 +91,13 @@ export function createToggle(shadow: ShadowRoot, store: Store, shortcuts?: Parti
   const onOff = kbd(alt, keyName(keys.toggle))
   const hold = '<span class="hold">hold</span>'
   const list = [
-    ['Redlines on/off', onOff],
+    ['redlines on/off', onOff],
     ['Styles on/off', kbd(alt, keyName(keys.styles))],
-    ['Distance to parent', `${hold}${kbd(alt)}`],
-    ['Distance to siblings', `${hold}${kbd(alt, shift)}`],
+    ['Spacing to parent', `${hold}${kbd(alt)}`],
+    ['Spacing to siblings', `${hold}${kbd(alt, shift)}`],
     ['Pin/unpin element', kbd(alt, keyName(keys.pin))],
-    ['Parent element', kbd(keyName(keys.parent))],
-    ['Child element', kbd(keyName(keys.child))],
+    ['Move to parent', kbd(keyName(keys.parent))],
+    ['Back to child', kbd(keyName(keys.child))],
   ]
 
   const style = document.createElement('style')
@@ -177,7 +179,7 @@ export function createToggle(shadow: ShadowRoot, store: Store, shortcuts?: Parti
   bar.addEventListener('mousedown', (e) => e.preventDefault())
 
   // Tooltips: the first waits a moment; moving to the next button shows its tooltip at once.
-  const TIPS = new Map<Element, string>([[inspect, `Redlines ${onOff}`], [stylesBtn, `Styles ${kbd(alt, keyName(keys.styles))}`], [gear, 'Shortcuts'], [close, 'Close']])
+  const TIPS = new Map<Element, string>([[inspect, `redlines ${onOff}`], [stylesBtn, `Styles ${kbd(alt, keyName(keys.styles))}`], [gear, 'Shortcuts'], [close, 'Close']])
   let tipFor: Element | null = null
   let wait = 0
   let lastShown = -1e9

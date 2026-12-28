@@ -1,4 +1,5 @@
 import { keyAction, type Shortcuts } from './keys'
+import { isPinned } from './measurement'
 import { toggled, type Store } from './state'
 import { remember } from './memory'
 
@@ -10,7 +11,7 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
   const onKey = (e: KeyboardEvent) => {
     // composedPath()[0] is the real element, even inside another shadow root.
     const target = e.composedPath()[0] ?? e.target
-    const { action, consume } = keyAction({ code: e.code, altKey: e.altKey, type: e.type as 'keydown' | 'keyup', target }, store.get(), shortcuts)
+    const { action, consume } = keyAction({ code: e.code, altKey: e.altKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, type: e.type as 'keydown' | 'keyup', target }, store.get(), shortcuts)
     if (consume) {
       e.preventDefault()
       e.stopPropagation()
@@ -35,7 +36,7 @@ export function listenToKeys(store: Store, shortcuts?: Partial<Shortcuts>) {
         break
       case 'pin':
         // Option + P is a switch: pins the hovered element, or unpins whatever is pinned (the pin never moves).
-        store.set({ pinned: s.pinned ? null : s.hovered })
+        store.set({ pinned: isPinned(s) ? null : s.hovered })
         break
       case 'styles':
         // Same as clicking the Styles button: show/hide the panel, and remember the choice.

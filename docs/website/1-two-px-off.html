@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: 2px off</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; background: #ECEEEF; color: #16181A; font: 400 16px/24px "Hanken Grotesk", sans-serif; }
+main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 24px 16px; text-align: center; }
+h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; font-weight: 500; letter-spacing: -.03em; text-wrap: balance; }
+.how { margin-top: 12px; color: #555B60; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+kbd { display: inline-block; min-width: 24px; padding: 0 7px; margin: 0 2px; border-radius: 5px; background: #fff; box-shadow: 0 0 0 1px #16181a1f, 0 1px 0 1px #16181a1f; font-size: 12px; line-height: 22px; text-align: center; color: #16181A; }
+.again { padding: 4px 14px; border-radius: 99px; background: #16181A; color: #fff; font-weight: 500; }
+.card { width: min(400px, 100%); margin: 24px 0 28px; padding: 20px 24px 24px; border-radius: 20px; background: #fff; text-align: left; box-shadow: 0 1px 2px #16181a14, 0 18px 40px -20px #16181a33; user-select: none; -webkit-user-select: none; }
+.card h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin-bottom: 14px; }
+.day { height: 38px; padding: 0 14px; border-radius: 10px; background: #F3F5F6; display: grid; grid-template-columns: 48px 28px 1fr 28px; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; cursor: default; }
+.day > * { pointer-events: none; }
+.day + .day { margin-top: 16px; }
+.lo { color: #6B7277; text-align: right; } .hi { text-align: right; }
+.range { height: 4px; border-radius: 4px; background: #DDE1E3; position: relative; }
+.range i { position: absolute; inset: 0 var(--r) 0 var(--l); border-radius: 4px; background: #16181A; }
+.what { max-width: 52ch; color: #555B60; text-wrap: balance; }
+.install { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+.install button { height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 500; }
+.cmd { background: #fff; display: flex; align-items: center; gap: 18px; } .cmd code { font-size: 14px; } .cmd .swap { color: #6B7277; font-weight: 400; }
+.prompt { background: #16181A; color: #fff; }
+footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; padding: 16px 24px 24px; color: #555B60; font-size: 14px; }
+@media (max-width: 480px) { main { padding-top: 40px; } footer { padding-bottom: 96px; } .install, .install button { width: 100%; } .install button { justify-content: space-between; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 role="status">Something here is 2px off.</h1>
+  <p class="how">
+    <span class="ask for-mouse">Hover a row, then hold <kbd data-alt>⌥</kbd> <kbd>Shift</kbd></span>
+    <span class="ask for-touch">Tap a row to measure around it</span>
+    <button class="again" hidden>Hide another</button>
+  </p>
+  <section class="card">
+    <h2>This week in Lisbon</h2>
+    <div class="days">
+      <div class="day"><span>Mon</span><span class="lo">12</span><span class="range"><i style="--l:8%;--r:44%"></i></span><span class="hi">18</span></div>
+      <div class="day"><span>Tue</span><span class="lo">13</span><span class="range"><i style="--l:17%;--r:26%"></i></span><span class="hi">20</span></div>
+      <div class="day"><span>Wed</span><span class="lo">15</span><span class="range"><i style="--l:35%;--r:8%"></i></span><span class="hi">22</span></div>
+      <div class="day"><span>Thu</span><span class="lo">14</span><span class="range"><i style="--l:26%;--r:17%"></i></span><span class="hi">21</span></div>
+      <div class="day"><span>Fri</span><span class="lo">11</span><span class="range"><i style="--l:0%;--r:53%"></i></span><span class="hi">17</span></div>
+    </div>
+  </section>
+  <p class="what">redlines shows the size, spacing and styles of any element on your site, while you build it. Works with React, Next.js, Astro and plain HTML. Never shows up in production.</p>
+  <div class="install">
+  <button class="cmd" data-copy="install" aria-label="Copy install command"><code>npm install -D redlines-kit</code><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+  <button class="prompt" data-copy="prompt"><span class="swap"><span>Copy prompt for your agent</span><span>Copied, now paste it</span></span></button>
+</div>
+</main>
+<footer>
+  <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+  <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+  <a href="https://agentation.com">Pairs with Agentation</a>
+  <span>MIT</span>
+  <span class="by">Baljit Singh</span>
+</footer>
+<script src="redlines.js"></script>
+<script src="shared.js"></script>
+<script>
+const days = [...document.querySelectorAll('.day')]
+const h1 = document.querySelector('h1'), again = document.querySelector('.again'), asks = document.querySelectorAll('.ask')
+let odd = 0, found = false, dwell = 0
+
+function hide() {
+  let next
+  do next = 1 + Math.floor(Math.random() * (days.length - 1)); while (next === odd)
+  odd = next
+  found = false
+  days.forEach((d, i) => (d.style.marginTop = i === odd ? '14px' : ''))
+  h1.textContent = 'Something here is 2px off.'
+  again.hidden = true
+  asks.forEach((a) => (a.hidden = false))
+}
+
+// Is redlines showing a "14" on the wrong gap right now? Read from what the tool really drew.
+function measuring() {
+  const top = days[odd - 1].getBoundingClientRect().bottom, bottom = days[odd].getBoundingClientRect().top
+  return [...RL.shadow.querySelectorAll('.pill')].some((p) => {
+    const r = p.getBoundingClientRect(), cy = (r.top + r.bottom) / 2
+    return r.width && p.textContent === '14' && cy > top - 1 && cy < bottom + 1
+  })
+}
+
+function fix() {
+  found = true
+  const el = days[odd], names = [days[odd - 1], el].map((d) => d.firstElementChild.textContent)
+  h1.textContent = 'Found it. 14px, not 16.'
+  asks.forEach((a) => (a.hidden = true))
+  again.hidden = false
+  const t0 = performance.now(), dur = calm ? 1 : 420
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4)
+    el.style.marginTop = 14 + 2 * e + 'px'
+    window.dispatchEvent(new Event('resize')) // redlines redraws, so its number counts up with the gap
+    if (k < 1) requestAnimationFrame(step)
+  }
+  setTimeout(() => requestAnimationFrame((t) => step(Math.max(t, t0))), 0)
+}
+
+function watch(t) {
+  if (!found) {
+    if (!measuring()) dwell = 0
+    else if (!dwell) dwell = t
+    else if (t - dwell > 500) { dwell = 0; fix() } // long enough to read the number first
+  }
+  requestAnimationFrame(watch)
+}
+
+hide()
+RL.start({ panel: false })
+requestAnimationFrame(watch)
+again.addEventListener('click', () => { RL.key('ShiftLeft', 'keyup'); RL.key('AltLeft', 'keyup', false); hide() })
+
+// Phones can't hover: a tap points redlines at the row and holds the keys for you.
+if (matchMedia('(hover: none)').matches) document.querySelector('.card').addEventListener('click', (e) => {
+  const d = e.target.closest('.day')
+  if (!d) return
+  RL.point(d); RL.key('AltLeft'); RL.key('ShiftLeft')
+})
+</script>
+</body>
+</html>

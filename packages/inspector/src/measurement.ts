@@ -74,6 +74,13 @@ const screenBox = (): Rect => ({ left: 0, top: 0, right: document.documentElemen
 /** Is something pinned that's still on the page? Then we're measuring, no Option needed. */
 export const isPinned = (s: State) => !!s.pinned && s.pinned.isConnected
 
+/** A box shrunk by the element's border widths: the inside edge of its stroke. */
+function insideBorder(el: Element, r: Rect): Rect {
+  const cs = getComputedStyle(el)
+  const bw = (side: string) => parseFloat(cs.getPropertyValue(`border-${side}-width`)) || 0
+  return { left: r.left + bw('left'), right: r.right - bw('right'), top: r.top + bw('top'), bottom: r.bottom - bw('bottom') }
+}
+
 /**
  * Option + Shift: the gap to the closest neighbour on each side.
  * Neighbours = the other elements in the same parent (siblings), after stepping up
@@ -84,13 +91,6 @@ export const isPinned = (s: State) => !!s.pinned && s.pinned.isConnected
  *   - the closest one wins; gaps of 0 are hidden; no neighbour = nothing on that side
  * Lines run through the middle of the part both boxes share.
  */
-/** A box shrunk by the element's border widths: the inside edge of its stroke. */
-function insideBorder(el: Element, r: Rect): Rect {
-  const cs = getComputedStyle(el)
-  const bw = (side: string) => parseFloat(cs.getPropertyValue(`border-${side}-width`)) || 0
-  return { left: r.left + bw('left'), right: r.right - bw('right'), top: r.top + bw('top'), bottom: r.bottom - bw('bottom') }
-}
-
 export function nearestNeighbours(el: Element, T: Rect, boxOf: (e: Element) => Rect | null): { lines: Line[]; neighbours: Rect[] } {
   // Invisible wrappers exactly the same size as the element don't count: step up through them,
   // so the wrapper's siblings become the neighbours (same rule as finding the container).

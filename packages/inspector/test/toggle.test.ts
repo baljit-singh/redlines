@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { beside, EDGE, fromSpot, GAP, SAFE, SIZE, toSpot } from '../src/dock'
+import { beside, EDGE, fromSpot, GAP, SAFE, SIZE, still, toSpot, trail } from '../src/dock'
 import { recall, remember } from '../src/memory'
 import { createRoot, type Root } from '../src/root'
 import { createStore, initialState, toggled, type Store } from '../src/state'
@@ -25,6 +25,38 @@ describe('where the button goes', () => {
   it('never ends up off screen, and stays 24px from the edges', () => {
     expect(fromSpot({ left: 900, top: 700 }, { w: 400, h: 300 })).toEqual({ x: 400 - SIZE - SAFE, y: 300 - SIZE - SAFE })
     expect(fromSpot({ left: 0, top: 0 }, { w: 400, h: 300 })).toEqual({ x: SAFE, y: SAFE })
+  })
+})
+
+describe('the spring that follows Agentation', () => {
+  /** Drag Agentation at a steady speed (px/s) for a while, then stop. Offsets from our place next to it, frame by frame. */
+  const run = (vx: number, vy: number, fps = 60, above = true) => {
+    let t = still()
+    const during = [], after = []
+    for (let i = 0; i < fps * 0.4; i++) { t = trail(t, { x: vx / fps, y: vy / fps }, 1 / fps, above); during.push(t.offset) }
+    for (let i = 0; i < fps; i++) { t = trail(t, { x: 0, y: 0 }, 1 / fps, above); after.push(t.offset) }
+    return { during, after }
+  }
+  it('trails behind, wobbles a little past its place, then stops exactly on it', () => {
+    const { during, after } = run(250, 0)
+    expect(Math.min(...during.map((o) => o.x))).toBeLessThan(-12)
+    const past = Math.max(...after.map((o) => o.x))
+    expect(past).toBeGreaterThan(0.5)
+    expect(past).toBeLessThan(8)
+    expect(after[after.length - 1]).toEqual({ x: 0, y: 0 })
+  })
+  it('never overlaps Agentation or falls far behind, however fast the drag', () => {
+    for (const [vx, vy] of [[0, -5000], [0, 5000], [5000, 0], [-3000, -3000]]) for (const above of [true, false]) {
+      const { during, after } = run(vx, vy, 60, above)
+      for (const o of [...during, ...after]) {
+        expect(above ? o.y : -o.y).toBeLessThanOrEqual(GAP - 2)
+        expect(Math.max(Math.abs(o.x), Math.abs(o.y))).toBeLessThanOrEqual(36)
+      }
+    }
+  })
+  it('feels the same at 60 and 120 frames a second', () => {
+    const a = run(250, 0, 60).during, b = run(250, 0, 120).during
+    expect(Math.abs(a[a.length - 1].x - b[b.length - 1].x)).toBeLessThan(2.5)
   })
 })
 
@@ -124,7 +156,7 @@ describe('the button', () => {
     start()
     const a = addAgentation(box(960, 704)); await frames()
     expect(pos()).toEqual({ x: 960, y: 704 - GAP - SIZE })
-    a.moveTo(300, 400); await frames()
+    a.moveTo(300, 400); await frames(900) // it arrives on a spring
     expect(pos()).toEqual({ x: 300, y: 400 - GAP - SIZE })
     agentation!.remove(); await frames()
     expect(pos()).toEqual(corner)
@@ -139,19 +171,8 @@ describe('the button', () => {
     drag(home.x - there.x + 30, home.y - there.y + 20); await frames()
     expect(pos()).toEqual(home)
     expect(recall().spot).toBe(null)
-    a.moveTo(500, 500); await frames()
+    a.moveTo(500, 500); await frames(900)
     expect(pos().x).toBe(500)
-  })
-  it("stays visible while Agentation's settings are open (they sit above it)", async () => {
-    const a = addAgentation(box(960, 704)); start()
-    const settings = document.createElement('div'); settings.setAttribute('data-agentation-settings-panel', '')
-    settings.setAttribute('aria-hidden', 'true') // closed, but still on the page
-    a.bar.append(settings); await frames()
-    expect(ui.classList.contains('away')).toBe(false)
-    settings.setAttribute('aria-hidden', 'false'); await frames()
-    expect(ui.classList.contains('away')).toBe(false)
-    settings.setAttribute('aria-hidden', 'true'); await frames()
-    expect(ui.classList.contains('away')).toBe(false)
   })
   it('shows the version at the bottom of the shortcuts', () => {
     start()

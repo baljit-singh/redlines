@@ -1,4 +1,3 @@
-import type { Rect } from './geometry'
 import { hasOwnText } from './textbox'
 
 /**
@@ -121,16 +120,32 @@ export function withOpacity(hex: string): string {
   return `${m[1]} ${Math.round((parseInt(m[2], 16) / 255) * 100)}%`
 }
 
-/** [top, right, bottom, left] → the shortest CSS-style text: "16", "24 32", or "8 4 0 4". */
 // CSS "infinity" (e.g. Tailwind's rounded-full: calc(infinity * 1px)) comes back from the
 // browser as its largest size (16777200px in Chrome). Anything this big can only be that.
 const INFINITY_PX = 1e7
 
+/** [top, right, bottom, left] → the shortest CSS-style text: "16", "24 32", or "8 4 0 4". */
 export function sidesText(s: number[]): string {
-  const [t, r, b, l] = s.map((n) => (n >= INFINITY_PX ? 'infinity' : `${Math.round(n)}`))
+  return shortest(s.map((n) => (n >= INFINITY_PX ? 'infinity' : `${Math.round(n)}`)))
+}
+
+function shortest([t, r, b, l]: string[]): string {
   if (t === r && r === b && b === l) return `${t}`
   if (t === b && r === l) return `${t} ${r}`
   return `${t} ${r} ${b} ${l}`
+}
+
+/** Corner radii as written: pixels as "12", percentages as "50%". "" when every corner is square. */
+function radiusText(corners: string[]): string {
+  const nums = corners.map((c) => parseFloat(c) || 0)
+  if (nums.every((n) => Math.round(n) === 0)) return ''
+  return shortest(corners.map((c, i) => (/^[\d.]+%/.test(c) ? `${Math.round(nums[i])}%` : sidesText(Array(4).fill(nums[i])))))
+}
+
+/** The blur behind an element (Figma's "Background blur"): "blur(12px) saturate(1.8)" → "12". "" when there's none. */
+export function backgroundBlur(v: string): string {
+  const n = parseFloat(/\bblur\(([\d.]+)px\)/.exec(v)?.[1] ?? '0')
+  return n ? `${Math.round(n * 100) / 100}` : ''
 }
 
 // Plain-words descriptions for common elements. Rare ones show just their code name.
@@ -161,7 +176,7 @@ function elementRow(el: Element): Row {
  * tokenOf(prop): the name the code used for that CSS property (a Tailwind class
  * on Tailwind sites, else a design token), or null.
  */
-export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rect, tokenOf?: (prop: string) => string | null): Group[] {
+export function readProperties(el: Element, cs: CSSStyleDeclaration, tokenOf?: (prop: string) => string | null): Group[] {
   const v = (p: string) => cs.getPropertyValue(p).trim()
   const display = v('display')
   const groups: Group[] = []
@@ -225,16 +240,21 @@ export function readProperties(el: Element, cs: CSSStyleDeclaration, _rect?: Rec
 
   const bw = px(v('border-top-width'))
   const bs = v('border-top-style')
-  const radii = ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => parseFloat(v(`border-${c}-radius`)) || 0)
+  const radii = ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => v(`border-${c}-radius`))
+  const radius = radiusText(radii)
   const bg = toHex(v('background-color'))
   // Keep only visible shadow layers (fully transparent ones draw nothing).
   const shadow = v('box-shadow') === 'none' ? '' : colorsToHex(v('box-shadow')).split(/,\s*(?=#)/).filter((l) => !/#[0-9A-F]{6}00\b/.test(l)).join(', ')
+  const blur = backgroundBlur(v('backdrop-filter') || v('-webkit-backdrop-filter'))
+  // Tailwind's other backdrop classes set this same property (backdrop-saturate-150): never show one as the blur's name.
+  const blurName = same('backdrop-filter')
   const opacity = parseFloat(v('opacity'))
   add('Appearance', [
     withToken(row('Background', /^#[0-9A-F]{6}00$/.test(bg) || v('background-color') === 'transparent' ? null : withOpacity(bg)), same('background-color')),
-    withToken(row('Radius', radii.every((n) => Math.round(n) === 0) ? null : sidesText(radii)), same(...['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => `border-${c}-radius`))),
+    withToken(row('Radius', radius || null), same(...['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => `border-${c}-radius`))),
     row('Border', bw === 0 || bs === 'none' ? null : `${bw} ${bs} ${withOpacity(toHex(v('border-top-color')))}`),
     withToken(row('Shadow', shadow === '' ? null : shadow), same('box-shadow')),
+    withToken(row('Background blur', blur || null), /(^|:)backdrop-(?!blur)/.test(blurName ?? '') ? undefined : blurName),
     withToken(row('Opacity', isNaN(opacity) || opacity === 1 ? null : `${Math.round(opacity * 100)}%`), same('opacity')),
   ])
 

@@ -40,6 +40,19 @@ describe('keyAction', () => {
     expect(keyAction(kd('KeyR', { altKey: true, target: input }), base)).toEqual({ action: null, consume: false })
   })
 
+  it('letting go of Option or Shift counts even in an input (it may have gone down outside it)', () => {
+    expect(keyAction(ku('AltLeft', { target: input }), on)).toEqual({ action: 'altUp', consume: false })
+    expect(keyAction(ku('ShiftLeft', { target: input }), on)).toEqual({ action: 'shiftUp', consume: false })
+    expect(keyAction(kd('ShiftLeft', { target: input }), on)).toEqual({ action: null, consume: false })
+  })
+
+  it("Cmd and Ctrl combinations stay the browser's (Cmd + [ goes back)", () => {
+    for (const held of [{ metaKey: true }, { ctrlKey: true }]) {
+      expect(keyAction(kd('BracketLeft', held), on)).toEqual({ action: null, consume: false })
+      expect(keyAction(kd('KeyR', { altKey: true, ...held }), on)).toEqual({ action: null, consume: false })
+    }
+  })
+
   it('Esc is never ours, even with something pinned (unpin is Option + P)', () => {
     expect(keyAction(kd('Escape'), on)).toEqual({ action: null, consume: false })
     expect(keyAction(kd('Escape'), { ...on, pinned: el })).toEqual({ action: null, consume: false })

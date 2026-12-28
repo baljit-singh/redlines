@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the walkthrough</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preload" href="GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="round-2.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; }
+main { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 72px; padding: 48px 48px 40px; align-items: stretch; }
+.left { display: flex; flex-direction: column; gap: 28px; justify-content: space-between; }
+h1 { font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -.05em; } .left h1 + p { margin-top: 12px; font-size: 16px; line-height: 25px; text-wrap: pretty; }
+.steps button { position: relative; display: grid; grid-template-columns: 84px 1fr; align-items: center; width: 100%; height: 46px; text-align: left; border-top: 1px solid var(--hair); color: var(--soft); transition: color .15s; }
+.steps button:last-child { border-bottom: 1px solid var(--hair); }
+.steps button.on { color: var(--ink); } .steps button.on kbd { background: var(--ink); color: #fff; }
+.steps button::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--red); transform: scaleX(0); transform-origin: 0 0; }
+.steps button.play::after { transform: scaleX(1); transition: transform var(--d) linear; }
+.stage { position: relative; min-height: 600px; border-radius: 14px; border: 1px solid var(--hair); display: grid; grid-template: 44px 1fr / minmax(0, 1fr); overflow: hidden; background: #FAFAFA; }
+.chrome { display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--hair); background: #fff; color: var(--soft); font-size: 13px; justify-content: space-between; border-radius: 14px 14px 0 0; }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px; cursor: default; user-select: none; -webkit-user-select: none; }
+.card { width: 380px; max-width: 100%; padding: 28px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #0000000f, 0 16px 40px -16px #0002; }
+.photo { height: 148px; border-radius: 8px; background: #DCE3E6; overflow: hidden; position: relative; } .photo svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.name { margin-top: 20px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.03em; } .desc { margin-top: 8px; color: #5A5A5A; }
+.acts { display: flex; gap: 12px; margin-top: 24px; } .acts div { padding: 10px 18px; border-radius: 8px; font-weight: 500; } .go { background: #0A0A0A; color: #fff; } .alt { box-shadow: inset 0 0 0 1px #0002; }
+.cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 20px; height: 24px; pointer-events: none; transition: transform .6s cubic-bezier(.6,0,.2,1), opacity .2s; } .you .cursor { opacity: 0; }
+.end { padding: 0 48px 32px; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 20px 72px; align-items: end; } .end p { max-width: 74ch; } .end p + p { margin-top: 4px; } .end footer { justify-content: flex-start; }
+@media (max-width: 980px) { main, .end { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-left: 24px; padding-right: 24px; } .left { display: contents; } .stage { order: 1; min-height: 500px; } .steps { order: 2; } .left .install { order: 3; } main { padding-top: 32px; } .card { padding: 20px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="left">
+    <div>
+      <h1>redlines</h1>
+      <p>Inspect your site while you build it. Hover any element to see its size, spacing and styles.</p>
+    </div>
+    <div class="steps">
+      <button data-s="hover"><span>Hover</span><span>Size, padding and margin</span></button>
+      <button data-s="s"><span class="keys"><kbd data-alt>⌥</kbd><kbd>S</kbd></span><span>Styles</span></button>
+      <button data-s="alt"><span class="keys"><kbd data-alt>⌥</kbd></span><span>Space to the container</span></button>
+      <button data-s="sib"><span class="keys"><kbd data-alt>⌥</kbd><kbd>⇧</kbd></span><span>Space to its siblings</span></button>
+      <button data-s="p"><span class="keys"><kbd data-alt>⌥</kbd><kbd>P</kbd></span><span>Pin, then measure to anything</span></button>
+    </div>
+    <div class="install">
+      <button class="cmd" data-copy="install"><span>npm install -D redlines-kit</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <button class="prompt" data-copy="prompt"><span>Prompt for your AI agent</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <p>Then press <span class="keys"><kbd data-alt>⌥</kbd><kbd>R</kbd></span> on your site.</p>
+    </div>
+  </div>
+  <section class="stage" aria-label="redlines running on a sample page">
+    <div class="chrome"><span>localhost:3000</span><span class="hint soft for-mouse">Move in here to try it</span></div>
+    <div class="view">
+      <div class="card">
+        <div class="photo"><svg viewBox="0 0 324 148" preserveAspectRatio="xMidYMid slice"><circle cx="236" cy="50" r="22" fill="#fff"/><path d="M0 148V104L78 52l64 52 44-30 138 74Z" fill="#7F9198"/><path d="M0 148v-20l110-34 92 30 122-22v46Z" fill="#46565D"/></svg></div>
+        <div class="name">Cabin above the lake</div>
+        <div class="desc">Two rooms, a wood stove, and a path down to the water.</div>
+        <div class="acts"><div class="go">Book a stay</div><div class="alt">Save</div></div>
+      </div>
+    </div>
+    <svg class="cursor" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2v17l4.6-4.2 3 6.7 3-1.3-3-6.6H16Z" fill="#000" stroke="#fff" stroke-width="1.4"/></svg>
+  </section>
+</main>
+<div class="end">
+  <footer>
+    <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+    <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+    <span>MIT license</span>
+    <span>Baljit Singh</span>
+  </footer>
+  <div><p>Works with React, Next.js, Astro and plain HTML. Dev only, so it never shows up in production.</p><p class="soft">Made to pair with <a href="https://agentation.com">Agentation</a>. Spot what’s off with redlines, then tell your agent what to fix.</p></div>
+</div>
+<script src="../redlines.js"></script>
+<script src="../shared.js"></script>
+<script>
+const stage = document.querySelector('.stage'), view = document.querySelector('.view'), cursor = document.querySelector('.cursor'), hint = document.querySelector('.hint')
+const rows = Object.fromEntries([...document.querySelectorAll('.steps button')].map((b) => [b.dataset.s, b]))
+const $ = (s) => document.querySelector(s)
+let current = null, panel = false, pinned = false, run = 0, you = false
+
+// Outside the sample page redlines ignores your mouse, so the walkthrough keeps running.
+addEventListener('pointermove', (e) => { if (e.isTrusted && !(you && view.contains(e.target))) e.stopImmediatePropagation() }, true)
+addEventListener('pointerleave', (e) => { if (e.isTrusted && e.target === document.documentElement) e.stopImmediatePropagation() }, true)
+
+function reset() {
+  RL.key('ShiftLeft', 'keyup'); RL.key('AltLeft', 'keyup', false)
+  if (pinned) RL.key('KeyP'); if (panel) RL.key('KeyS')
+  pinned = panel = false
+}
+function light(s, ms) {
+  for (const k in rows) { rows[k].classList.toggle('on', k === s); rows[k].classList.remove('play') }
+  if (s && ms) { rows[s].style.setProperty('--d', ms + 'ms'); rows[s].offsetWidth; rows[s].classList.add('play') }
+}
+function place(el, jump) {
+  const b = stage.getBoundingClientRect(), o = { left: b.left + 1, top: b.top + 1 }, r = el.getBoundingClientRect()
+  if (jump) cursor.style.transition = 'none'
+  cursor.style.transform = 'translate(' + (r.left - o.left + r.width * .62) + 'px,' + (r.top - o.top + r.height * .55) + 'px)'
+  if (jump) { cursor.offsetWidth; cursor.style.transition = '' }
+}
+async function go(sel, id) {
+  const el = $(sel); place(el, calm)
+  await wait(calm ? 0 : 480); if (id !== run) return
+  current = el; RL.point(el)
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const acts = {
+  hover: async (id) => { await go('.go', id); await wait(1500); if (id === run) await go('.desc', id) },
+  s: async (id) => { await go('.name', id); await wait(350); if (id === run) { RL.key('KeyS'); panel = true } },
+  alt: async (id) => { await go('.name', id); await wait(350); if (id === run) RL.key('AltLeft') },
+  sib: async (id) => { await go('.desc', id); await wait(350); if (id === run) { RL.key('AltLeft'); RL.key('ShiftLeft') } },
+  p: async (id) => { await go('.photo', id); await wait(350); if (id !== run) return; RL.key('KeyP'); pinned = true; await wait(500); if (id === run) await go('.acts .go', id) },
+}
+const order = Object.keys(acts)
+async function play(s) {
+  const id = ++run
+  for (let i = order.indexOf(s); id === run; i = (i + 1) % order.length) {
+    reset(); light(order[i], 3600)
+    await Promise.all([acts[order[i]](id), wait(3600)])
+    if (calm) return
+  }
+}
+for (const s in rows) rows[s].addEventListener('click', () => { you = false; stage.classList.remove('you'); play(s) })
+
+// Move into the sample page and it's yours: the walkthrough stops and your own keys work.
+if (matchMedia('(hover: hover)').matches) {
+  view.addEventListener('pointerenter', () => { run++; you = true; reset(); light(null); stage.classList.add('you'); hint.textContent = 'You’re in control' })
+  view.addEventListener('pointerleave', () => { you = false; const id = ++run; down.clear(); hint.textContent = 'Move in here to try it'; setTimeout(() => { if (id === run) { stage.classList.remove('you'); play('hover') } }, 700) })
+}
+const down = new Set()
+function yours() {
+  if (!you) return
+  const alt = down.has('AltLeft') || down.has('AltRight'), other = [...down].some((c) => !/^(Alt|Shift|KeyS$|KeyP$)/.test(c))
+  light(!alt || other ? null : down.has('KeyS') ? 's' : down.has('KeyP') ? 'p' : down.has('ShiftLeft') || down.has('ShiftRight') ? 'sib' : 'alt')
+}
+addEventListener('keydown', (e) => {
+  if (!e.isTrusted) return
+  if (!you) { if (e.altKey || /^Alt|^Shift/.test(e.code)) e.stopImmediatePropagation(); return }
+  if (e.altKey && !e.repeat) { if (e.code === 'KeyS') panel = !panel; if (e.code === 'KeyP') pinned = !pinned }
+  down.add(e.code); yours()
+}, true)
+addEventListener('keyup', (e) => { if (e.isTrusted) { down.delete(e.code); yours() } }, true)
+const again = () => { if (!you && current) { RL.point(current); place(current, true) } }
+addEventListener('resize', again); addEventListener('scroll', () => !you && current && RL.point(current), { passive: true })
+RL.start({ panel: false })
+RL.shadow.append(Object.assign(document.createElement('style'), { textContent: '.ui { display: none !important }' })) // the sample page only needs the measurements
+document.fonts.ready.then(() => { place($('.card'), true); play('hover') })
+</script>
+</body>
+</html>

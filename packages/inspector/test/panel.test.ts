@@ -107,12 +107,12 @@ const rows = (groups: ReturnType<typeof readProperties>) => Object.fromEntries(g
 describe('readProperties — what the panel lists', () => {
   it('starts with the element only (size is in the blue label, not the panel)', () => {
     const el = document.createElement('div'); el.className = 'card shadow'
-    const g = readProperties(el, fakeStyle({ display: 'grid' }), R(0, 0, 340.6, 100.4))
+    const g = readProperties(el, fakeStyle({ display: 'grid' }))
     expect(g[0].rows).toEqual([{ label: 'Element', value: 'div', note: 'Container' }])
   })
 
   it('describes common elements in plain words, and leaves rare ones as they are', () => {
-    const el = (tag: string) => readProperties(document.createElement(tag), fakeStyle({}), R(0, 0, 1, 1))[0].rows[0]
+    const el = (tag: string) => readProperties(document.createElement(tag), fakeStyle({}))[0].rows[0]
     expect(el('h3')).toMatchObject({ value: 'h3', note: 'Heading 3' })
     expect(el('p')).toMatchObject({ value: 'p', note: 'Paragraph' })
     expect(el('a')).toMatchObject({ value: 'a', note: 'Link' })
@@ -121,14 +121,14 @@ describe('readProperties — what the panel lists', () => {
 
   it('hides values that mean "nothing" (opacity 1, no border…), but always lists margin and padding', () => {
     const el = document.createElement('div')
-    const r = rows(readProperties(el, fakeStyle({}), R(0, 0, 10, 10)))
+    const r = rows(readProperties(el, fakeStyle({})))
     for (const label of ['Opacity', 'Border', 'Radius', 'Shadow', 'Background', 'Gap']) expect(r[label]).toBeUndefined()
     expect(r).toMatchObject({ Margin: '0', Padding: '0' })
   })
 
   it('shows typography for text, with only the first font and hex colour', () => {
     const p = document.createElement('p'); p.textContent = 'Hello'
-    const r = rows(readProperties(p, fakeStyle({ 'font-family': '"Inter", system-ui, sans-serif', 'font-size': '18px', 'font-weight': '500', 'line-height': '27px', color: 'rgb(85, 85, 85)' }), R(0, 0, 10, 10)))
+    const r = rows(readProperties(p, fakeStyle({ 'font-family': '"Inter", system-ui, sans-serif', 'font-size': '18px', 'font-weight': '500', 'line-height': '27px', color: 'rgb(85, 85, 85)' })))
     expect(r).toMatchObject({ Font: 'Inter', Weight: '500', Size: '18', Color: '#555555' })
     expect(r['Line height']).toBeUndefined() // left out on purpose: font size only
     expect(r['Letter spacing']).toBeUndefined()
@@ -140,13 +140,13 @@ describe('readProperties — what the panel lists', () => {
       'padding-top': '24px', 'padding-right': '32px', 'padding-bottom': '24px', 'padding-left': '32px',
       'background-color': 'rgb(255, 255, 255)', 'border-top-left-radius': '12px', 'border-top-right-radius': '12px', 'border-bottom-right-radius': '12px', 'border-bottom-left-radius': '12px',
       'border-top-width': '1px', 'border-top-style': 'solid', 'border-top-color': 'rgb(229, 229, 229)', opacity: '0.8',
-    }), R(0, 0, 10, 10)))
+    })))
     expect(r).toMatchObject({ Background: '#FFFFFF', Radius: '12', Border: '1 solid #E5E5E5', Opacity: '80%' })
   })
 
   it('margin and padding: "0" when every side is 0, otherwise all four sides (top, right, bottom, left)', () => {
     const el = document.createElement('div')
-    const of = (values: Record<string, string>) => Object.fromEntries(readProperties(el, fakeStyle(values), R(0, 0, 10, 10)).flatMap((g) => g.rows).map((r) => [r.label, r]))
+    const of = (values: Record<string, string>) => Object.fromEntries(readProperties(el, fakeStyle(values)).flatMap((g) => g.rows).map((r) => [r.label, r]))
     expect(of({}).Margin).toEqual({ label: 'Margin', value: '0' })
     expect(of({ 'margin-bottom': '6px' }).Margin).toEqual({ label: 'Margin', value: '0 0 6 0', sides: [0, 0, 6, 0] })
     expect(of({ 'padding-top': '24px', 'padding-right': '32px', 'padding-bottom': '24px', 'padding-left': '32px' }).Padding.sides).toEqual([24, 32, 24, 32])
@@ -158,7 +158,7 @@ describe('readProperties — what the panel lists', () => {
       display: 'flex', 'row-gap': '16px', 'column-gap': '16px', 'align-items': 'center', 'letter-spacing': '0.5px',
       'background-color': 'rgb(255, 255, 255)', 'border-top-width': '1px', 'border-top-style': 'solid',
       'border-top-left-radius': '8px', 'border-top-right-radius': '8px', 'border-bottom-right-radius': '8px', 'border-bottom-left-radius': '8px',
-    }), R(0, 0, 10, 10))
+    }))
     expect(g.map((x) => x.title)).toEqual(['', 'Typography', 'Spacing', 'Appearance'])
     const labels = (t: string) => g.find((x) => x.title === t)!.rows.map((r) => r.label)
     expect(labels('Spacing')).toEqual(['Padding', 'Margin', 'Gap'])
@@ -166,17 +166,37 @@ describe('readProperties — what the panel lists', () => {
     expect(labels('Appearance')).toEqual(['Background', 'Radius', 'Border'])
   })
 
+  it('shows a radius the way it was written: pixels as a number, percentages with %', () => {
+    const el = document.createElement('div')
+    const radius = (...c: string[]) => rows(readProperties(el, fakeStyle(Object.fromEntries(['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((k, i) => [`border-${k}-radius`, c[i]]))))).Radius
+    expect(radius('50%', '50%', '50%', '50%')).toBe('50%')
+    expect(radius('32px', '32px', '32px', '32px')).toBe('32')
+    expect(radius('50%', '50%', '0px', '0px')).toBe('50% 50% 0 0')
+    expect(radius('0%', '0%', '0%', '0%')).toBeUndefined()
+  })
+
+  it('lists the background blur only when there is one, as just its number', () => {
+    const el = document.createElement('div')
+    const read = (v: string, name?: string) => readProperties(el, fakeStyle({ 'backdrop-filter': v }), () => name ?? null).flatMap((g) => g.rows).find((r) => r.label === 'Background blur')
+    for (const none of ['none', 'blur(0px)', 'saturate(1.8)', 'url("#blur")']) expect(read(none)).toBeUndefined()
+    expect(read('blur(12px)')).toEqual({ label: 'Background blur', value: '12' })
+    expect(read('url("#lens0") blur(2.5px) saturate(1.8)')?.value).toBe('2.5')
+    expect(read('blur(12px)', 'backdrop-blur-md')).toEqual({ label: 'Background blur', value: '12', token: 'backdrop-blur-md' })
+    expect(read('blur(12px) saturate(1.5)', 'backdrop-saturate-150')?.token).toBeUndefined() // that class isn't the blur
+    expect(read('blur(12px) saturate(1.5)', 'glass')?.token).toBe('glass')
+  })
+
   it('drops invisible shadow layers (Tailwind adds several)', () => {
     const el = document.createElement('div')
     const shadow = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px'
-    expect(rows(readProperties(el, fakeStyle({ 'box-shadow': shadow }), R(0, 0, 10, 10))).Shadow).toBe('#0000001A 0px 1px 3px 0px, #0000001A 0px 1px 2px -1px')
+    expect(rows(readProperties(el, fakeStyle({ 'box-shadow': shadow }))).Shadow).toBe('#0000001A 0px 1px 3px 0px, #0000001A 0px 1px 2px -1px')
     const none = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px'
-    expect(rows(readProperties(el, fakeStyle({ 'box-shadow': none }), R(0, 0, 10, 10))).Shadow).toBeUndefined()
+    expect(rows(readProperties(el, fakeStyle({ 'box-shadow': none }))).Shadow).toBeUndefined()
   })
 
   it('shows Gap for flex/grid, but no direction or alignment rows', () => {
     const el = document.createElement('div')
-    const r = rows(readProperties(el, fakeStyle({ display: 'flex', 'flex-direction': 'column', 'row-gap': '16px', 'column-gap': '16px', 'align-items': 'center' }), R(0, 0, 10, 10)))
+    const r = rows(readProperties(el, fakeStyle({ display: 'flex', 'flex-direction': 'column', 'row-gap': '16px', 'column-gap': '16px', 'align-items': 'center' })))
     expect(r.Gap).toBe('16')
     expect(r.Direction).toBeUndefined()
     expect(r.Align).toBeUndefined()
@@ -274,22 +294,13 @@ describe('createPanel — the panel itself', () => {
     expect(shadow.querySelector('[data-copy]')).toBe(null)
     panel.destroy(); el.remove(); host.remove()
   })
-
-  it('footer shows only the Pin shortcut', () => {
-    const { host, shadow, panel } = setup()
-    const el = document.createElement('div'); document.body.append(el)
-    panel.update(el, R(0, 0, 100, 50), true)
-    expect(shadow.querySelector('.foot')!.textContent).toMatch(/^Pin/)
-    expect(shadow.querySelector('.foot')!.textContent).not.toMatch(/Parent|Child/)
-    panel.destroy(); el.remove(); host.remove()
-  })
 })
 
 describe('panel rows carry the design token', () => {
   it('adds the token to a row; all sides must share it; zeros never get one', () => {
     const el = document.createElement('div')
     const tok: Record<string, string> = { 'background-color': 'surface', 'padding-top': 'space-6', 'padding-right': 'space-6', 'padding-bottom': 'space-6', 'padding-left': 'space-4', 'margin-top': 'space-1' }
-    const g = readProperties(el, fakeStyle({ 'background-color': 'rgb(255, 255, 255)', 'padding-top': '24px', 'padding-right': '24px', 'padding-bottom': '24px', 'padding-left': '16px' }), R(0, 0, 10, 10), (p) => tok[p] ?? null)
+    const g = readProperties(el, fakeStyle({ 'background-color': 'rgb(255, 255, 255)', 'padding-top': '24px', 'padding-right': '24px', 'padding-bottom': '24px', 'padding-left': '16px' }), (p) => tok[p] ?? null)
     const byLabel = Object.fromEntries(g.flatMap((x) => x.rows.map((r) => [r.label, r])))
     expect(byLabel.Background.token).toBe('surface')
     expect(byLabel.Padding.token).toBeUndefined() // sides use different tokens
@@ -300,7 +311,7 @@ describe('panel rows carry the design token', () => {
 describe('padding and margin names', () => {
   const sidesStyle = (t: number, r: number, b: number, l: number) => fakeStyle({ 'padding-top': `${t}px`, 'padding-right': `${r}px`, 'padding-bottom': `${b}px`, 'padding-left': `${l}px` })
   const padding = (style: CSSStyleDeclaration, names: Record<string, string>) =>
-    readProperties(document.createElement('div'), style, R(0, 0, 10, 10), (p) => names[p] ?? null).flatMap((g) => g.rows).find((r) => r.label === 'Padding')!
+    readProperties(document.createElement('div'), style, (p) => names[p] ?? null).flatMap((g) => g.rows).find((r) => r.label === 'Padding')!
 
   it('one shared name and value: a single "p-6 (24)"', () => {
     const r = padding(sidesStyle(24, 24, 24, 24), { 'padding-top': 'p-6', 'padding-right': 'p-6', 'padding-bottom': 'p-6', 'padding-left': 'p-6' })

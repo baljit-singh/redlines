@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the sentence</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preload" href="GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="round-2.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; }
+main { display: flex; align-items: center; padding: 56px 48px; }
+h1 { font-size: min(60px, 4vw); line-height: 2.05; letter-spacing: -.035em; font-weight: 500; }
+h1 .line { display: block; white-space: nowrap; }
+.w { position: relative; display: inline-block; line-height: 1.2; cursor: default; transition: opacity .2s; }
+.t { transition: opacity .25s, color .2s; }
+.w > .tag { left: 50%; top: calc(100% + 6px); transform: translateX(-50%); transition: opacity .2s; }
+.size .in { display: inline-block; outline: 1px solid var(--blue); }
+.pad .in { display: inline-block; padding: var(--v) calc(var(--v) * 2); position: relative; outline: 1px solid var(--blue); background: linear-gradient(#fff, #fff) content-box, #10B98138; }
+.mar .in { display: inline-block; margin: 0 calc(var(--v) * 2); outline: 1px solid var(--blue); position: relative; }
+.mar { background: #F9731633; } .mar .in { background: #fff; }
+.sty .in { border-bottom: 1px dashed var(--blue); }
+.gap i { position: relative; display: inline-block; width: var(--v); height: 1px; background: var(--red); vertical-align: .32em; margin: 0 2px; }
+.gap i .tag { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.tag.n { background: #0E9F6E; } .tag.o { background: #EA6A12; } .tag.k { background: var(--ink); }
+.panel { position: absolute; z-index: 2; left: 0; top: calc(100% + 6px); width: 264px; padding: 6px 0; border-radius: 8px; background: #0A0A0A; color: #fff; font: 400 12px/28px "Geist Mono", monospace; letter-spacing: 0; opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: 20px 0; pointer-events: none; transition: opacity .15s, transform .2s cubic-bezier(.23,1,.32,1); }
+.panel span { display: grid; grid-template-columns: 110px 1fr; padding: 0 14px; } .panel b { font-weight: 400; color: #8B8B94; }
+.sty.on .panel { opacity: 1; transform: none; } .sty.on > .tag { opacity: 0; }
+/* Point at one word and the rest steps back. */
+h1.busy .t { color: #B9B9B9; } h1.busy .w:not(.on) { opacity: .28; } h1.busy .w.on .t { color: inherit; }
+/* Loading: the measurements are there first, then the words arrive. */
+.loading .t { opacity: 0; } .loading .w > .tag, .loading .gap .tag { opacity: 0; }
+.end { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 28px 64px; align-items: end; padding: 0 48px 36px; }
+.end p { max-width: 58ch; } .end p + p { margin-top: 12px; } footer { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid var(--hair); }
+@media (max-width: 760px) { main { padding: 40px 24px; } h1 { font-size: 25px; line-height: 2.35; } h1 .line { display: inline; white-space: normal; } .gap { white-space: nowrap; } .end { grid-template-columns: 1fr; padding: 0 24px 28px; } .panel { width: 240px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="loading"><span class="line"><span class="t">redlines shows the </span><span class="w size" data-w="size" tabindex="0"><span class="in"><span class="t">size</span></span><span class="tag blue"></span></span><span class="t">, </span><span class="w pad" data-w="pad" tabindex="0" style="--v:8px"><span class="in"><span class="t">padding</span></span><span class="tag n"></span></span><span class="t">,</span></span>
+  <span class="line"><span class="w mar" data-w="mar" tabindex="0" style="--v:8px"><span class="in"><span class="t">margin</span></span><span class="tag o"></span></span><span class="t"> and </span><span class="w sty" data-w="sty" tabindex="0"><span class="in"><span class="t">styles</span></span><span class="tag k">Geist Mono</span><span class="panel" aria-hidden="true"></span></span><span class="t"> of any element</span></span>
+  <span class="line"><span class="t">on your site, and the </span><span class="w gap" data-w="gap" tabindex="0" style="--v:72px"><span class="t">space</span><i><span class="tag"></span></i><span class="t">between</span></span></span>
+  <span class="line"><span class="t">them, while you build it.</span></span></h1>
+</main>
+<div class="end">
+  <div>
+    <p>Works with React, Next.js, Astro and plain HTML. Dev only, so it never shows up in production.</p>
+    <p class="soft">Made to pair with <a href="https://agentation.com">Agentation</a>. Spot what’s off with redlines, then tell your agent what to fix.</p>
+  </div>
+  <div class="install">
+      <button class="cmd" data-copy="install"><span>npm install -D redlines-kit</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <button class="prompt" data-copy="prompt"><span>Prompt for your AI agent</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <p>Then press <span class="keys"><kbd data-alt>⌥</kbd><kbd>R</kbd></span> on your site.</p>
+    </div>
+  <footer>
+    <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+    <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+    <span>MIT license</span>
+    <span>Baljit Singh</span>
+  </footer>
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const h1 = document.querySelector('h1'), words = [...document.querySelectorAll('.w')]
+const small = matchMedia('(max-width: 760px)').matches
+// Each word shows the thing it names. Pointing at one stretches it, and its number follows.
+const rest = { pad: 8, mar: 8, gap: small ? 48 : 72, size: 1 }, far = { pad: small ? 11 : 16, mar: small ? 14 : 24, gap: small ? 72 : 148, size: small ? 1.12 : 1.25 }
+const now = { ...rest }, vel = { pad: 0, mar: 0, gap: 0, size: 0 }
+const el = Object.fromEntries(words.map((w) => [w.dataset.w, w]))
+let on = null, raf = 0, last = 0
+
+function paint() {
+  for (const k of ['pad', 'mar', 'gap']) el[k].style.setProperty('--v', now[k] + 'px')
+  const box = el.size.querySelector('.in')
+  box.style.fontSize = now.size + 'em'
+  const r = box.getBoundingClientRect()
+  el.size.querySelector('.tag').textContent = Math.round(r.width) + ' × ' + Math.round(r.height)
+  el.pad.querySelector('.tag').textContent = Math.round(now.pad) + ' ' + Math.round(now.pad * 2)
+  el.mar.querySelector('.tag').textContent = '0 ' + Math.round(now.mar * 2)
+  el.gap.querySelector('.tag').textContent = Math.round(now.gap)
+}
+function step(t) {
+  const dt = Math.min(.032, (t - last) / 1000 || .016); last = t
+  let moving = false
+  for (const k in now) {
+    const to = on === k ? far[k] : rest[k], unit = Math.abs(far[k] - rest[k])
+    vel[k] += (320 * (to - now[k]) - 30 * vel[k]) * dt; now[k] += vel[k] * dt
+    if (Math.abs(to - now[k]) > unit * .004 || Math.abs(vel[k]) > unit * .02) moving = true
+    else { now[k] = to; vel[k] = 0 }
+  }
+  paint()
+  raf = moving ? requestAnimationFrame(step) : 0
+}
+function pick(k) {
+  if (k === on) return
+  on = k
+  h1.classList.toggle('busy', !!k)
+  words.forEach((w) => w.classList.toggle('on', w.dataset.w === k))
+  if (calm) { for (const n in now) now[n] = n === k ? far[n] : rest[n]; return paint() }
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(step) }
+}
+const touch = matchMedia('(hover: none)').matches
+words.forEach((w) => {
+  if (!touch) { w.addEventListener('pointerenter', () => pick(w.dataset.w)); w.addEventListener('pointerleave', () => pick(null)) }
+  w.addEventListener('focus', () => w.matches(':focus-visible') && pick(w.dataset.w)); w.addEventListener('blur', () => pick(null))
+})
+if (touch) addEventListener('click', (e) => { const w = e.target.closest('.w'); pick(w && w.dataset.w !== on ? w.dataset.w : null) })
+
+function styles() {
+  const cs = getComputedStyle(el.sty)
+  const row = (a, b) => '<span><b>' + a + '</b>' + b + '</span>'
+  el.sty.querySelector('.panel').innerHTML = row('Font', 'Geist Mono') + row('Size', Math.round(parseFloat(cs.fontSize) * 10) / 10) + row('Weight', cs.fontWeight) + row('Letter spacing', Math.round(parseFloat(cs.letterSpacing) * 100) / 100) + row('Color', '#0A0A0A')
+}
+paint(); styles()
+addEventListener('resize', () => { paint(); styles() })
+document.fonts.ready.then(() => { paint(); setTimeout(() => h1.classList.remove('loading'), calm ? 0 : 650) })
+</script>
+</body>
+</html>

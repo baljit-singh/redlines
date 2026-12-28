@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the measured page</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preload" href="GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="round-2.css">
+<style>
+body { min-height: 100svh; overflow-x: hidden; }
+main { position: relative; width: min(var(--w, 600px), 100vw - 64px); margin: 0 auto; padding: 88px 0 48px; }
+main > *:not(.marks) { position: relative; transition: opacity .35s; }
+h1 { font-size: calc(min(var(--w, 600px), 100vw - 64px) * .206); line-height: 1; font-weight: 600; letter-spacing: -.01em; margin-left: -.03em; }
+.what { margin-top: 24px; font-size: 20px; line-height: 30px; letter-spacing: -.02em; text-wrap: pretty; }
+.list { margin-top: 40px; display: grid; gap: 12px; } .list div { display: grid; grid-template-columns: 84px 1fr; align-items: center; }
+main .install { margin-top: 40px; max-width: none; } .works { margin-top: 40px; } .pair { margin-top: 12px; } main footer { margin-top: 48px; }
+.marks { position: absolute; inset: 0; pointer-events: none; }
+.marks > * { position: absolute; }
+.v, .h { background: var(--red); transition: scale .45s cubic-bezier(.23,1,.32,1); } .v { width: 1px; } .h { height: 1px; }
+.edge { background: repeating-linear-gradient(90deg, #F2482255 0 3px, transparent 3px 7px); height: 1px; } .side { width: 1px; background: repeating-linear-gradient(#F2482255 0 3px, transparent 3px 7px); }
+.marks .tag { transform: translate(-50%, -50%); transition: opacity .2s; }
+.loading > *:not(.marks):not(.grip) { opacity: 0; } .loading .v { scale: 1 0; } .loading .h { scale: 0 1; } .loading .tag { opacity: 0; }
+main > .grip { position: absolute; top: 0; bottom: 0; right: -22px; width: 44px; cursor: ew-resize; touch-action: none; }
+.grip::after { content: ""; position: sticky; display: block; top: calc(50svh - 22px); margin: 40vh auto 0; width: 7px; height: 44px; border-radius: 7px; background: var(--red); box-shadow: 0 0 0 3px #fff; transition: scale .15s; } .grip:hover::after { scale: 1.15; } .grip.drag::after { scale: 1.25 1.1; }
+@media (max-width: 760px) { main { margin-left: 44px; margin-right: 0; padding-top: 72px; } main > .grip { display: none; } .what { font-size: 17px; line-height: 26px; } }
+</style>
+</head>
+<body>
+<main class="loading">
+  <h1>redlines</h1>
+  <p class="what">Inspect your site while you build it. See the size, spacing and styles of any element, drawn right on the page like this.</p>
+  <div class="list">
+    <div><span>Hover</span><span>Size, padding, margin and styles</span></div>
+    <div><span class="keys"><kbd data-alt>⌥</kbd></span><span>Space to the container</span></div>
+    <div><span class="keys"><kbd data-alt>⌥</kbd><kbd>⇧</kbd></span><span>Space to its siblings</span></div>
+    <div><span class="keys"><kbd data-alt>⌥</kbd><kbd>P</kbd></span><span>Pin, then measure to anything</span></div>
+  </div>
+  <div class="install">
+      <button class="cmd" data-copy="install"><span>npm install -D redlines-kit</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <button class="prompt" data-copy="prompt"><span>Prompt for your AI agent</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <p>Then press <span class="keys"><kbd data-alt>⌥</kbd><kbd>R</kbd></span> on your site.</p>
+    </div>
+  <p class="works">Works with React, Next.js, Astro and plain HTML. Dev only, so it never shows up in production.</p>
+  <p class="pair soft">Made to pair with <a href="https://agentation.com">Agentation</a>. Spot what’s off with redlines, then tell your agent what to fix.</p>
+  <footer>
+    <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+    <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+    <span>MIT license</span>
+    <span>Baljit Singh</span>
+  </footer>
+  <div class="marks" aria-hidden="true"></div>
+  <div class="grip" role="slider" tabindex="0" aria-label="Page width" aria-valuemin="300"></div>
+</main>
+
+<script src="../shared.js"></script>
+<script>
+const main = document.querySelector('main'), marks = document.querySelector('.marks'), grip = document.querySelector('.grip')
+const blocks = [...main.children].filter((e) => e !== marks && e !== grip)
+const view = () => document.documentElement.clientWidth
+const small = () => view() <= 760
+const max = () => small() ? view() - 64 : Math.min(820, view() - 200)
+let w = Math.min(600, max())
+
+// Every line and number is measured from this page, each time it changes.
+const pool = []
+function draw() {
+  const o = main.getBoundingClientRect(), W = o.width; let n = 0
+  const put = (cls, s, text) => {
+    const d = pool[n] || (pool[n] = marks.appendChild(document.createElement('div'))); n++
+    d.className = cls; d.style.cssText = ''; for (const k in s) d.style[k] = s[k] + 'px'; d.textContent = text ?? ''
+  }
+  const R = blocks.map((b) => { const r = b.getBoundingClientRect(); return { t: r.top - o.top, b: r.bottom - o.top } })
+  const x = small() ? -26 : -40, top = 40
+  put('side', { left: 0, top, height: o.height - top }); put('side', { left: W, top, height: o.height - top })
+  put('h', { left: 0, top, width: W }); put('tag', { left: W / 2, top }, Math.round(W))
+  if (!small()) { put('h', { left: -o.left, top: R[0].t + 40, width: o.left }); put('tag', { left: -o.left / 2, top: R[0].t + 40 }, Math.round(o.left)) }
+  R.slice(1).forEach((r, i) => {
+    const a = R[i].b, h = r.t - a
+    put('edge', { left: x - 8, top: a, width: -x + 8 }); put('edge', { left: x - 8, top: r.t, width: -x + 8 })
+    put('v', { left: x, top: a, height: h }); put('tag', { left: h < 22 ? x - (small() ? 0 : 20) : x, top: (a + r.t) / 2 }, Math.round(h))
+  })
+  while (pool.length > n) pool.pop().remove()
+  grip.setAttribute('aria-valuenow', Math.round(W)); grip.setAttribute('aria-valuemax', Math.round(max()))
+}
+function set(v) { w = Math.min(max(), Math.max(300, v)); main.style.setProperty('--w', w + 'px'); draw() }
+
+let from = 0, start = 0
+grip.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); from = e.clientX; start = w })
+// The column is centred on desktop, so it grows on both sides at once.
+grip.addEventListener('pointermove', (e) => { if (grip.classList.contains('drag')) set(start + (e.clientX - from) * (small() ? 1 : 2)) })
+for (const t of ['pointerup', 'pointercancel']) grip.addEventListener(t, () => grip.classList.remove('drag'))
+grip.addEventListener('keydown', (e) => { const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (d) { e.preventDefault(); set(w + d) } })
+addEventListener('resize', () => set(w))
+set(w)
+// Loading: the red lines lay the page out, then the content arrives inside them.
+document.fonts.ready.then(() => { set(w); if (calm) return main.classList.remove('loading')
+  requestAnimationFrame(() => {
+    const parts = [...pool]; parts.forEach((p, i) => { p.style.transitionDelay = i * 18 + 'ms' })
+    blocks.forEach((b, i) => { b.style.transitionDelay = 380 + i * 70 + 'ms' })
+    marks.offsetWidth; main.classList.remove('loading')
+    setTimeout(() => { blocks.forEach((b) => (b.style.transitionDelay = '')); draw() }, 1400)
+  })
+})
+</script>
+</body>
+</html>

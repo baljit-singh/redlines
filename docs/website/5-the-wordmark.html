@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: the wordmark</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; background: #F4F5F5; color: #000; font: 400 17px/26px Archivo, sans-serif; overflow-x: hidden; }
+h1 { position: relative; align-self: center; min-height: 60svh; touch-action: pan-y; }
+.l { position: absolute; left: 0; top: 0; white-space: pre; font: 600 100px/1 Archivo, sans-serif; font-stretch: 110%; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; }
+.l span { position: absolute; }
+.l.drag { cursor: grabbing; }
+.ln, .tag { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ln { background: #F24822; transform-origin: 0 0; width: 1px; height: 1px; }
+.tag { padding: 2px 6px; border-radius: 4px; background: #F24822; color: #fff; font: 500 12px/16px "Geist Mono", monospace; letter-spacing: 0; white-space: nowrap; }
+.below { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 28px 48px; padding: 0 40px 32px; }
+.below p { max-width: 40ch; font-size: 22px; line-height: 30px; letter-spacing: -.01em; text-wrap: pretty; } .below p + p { margin-top: 12px; font-size: 16px; line-height: 24px; color: #54595C; max-width: 52ch; }
+.install { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; } .install button { min-height: 32px; }
+.cmd { display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #000; padding-bottom: 6px; } .cmd code { font-size: 17px; } .cmd .swap { color: #54595C; }
+.prompt { color: #54595C; } 
+footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 15px; color: #54595C; } .by { margin-left: auto; }
+@media (max-width: 760px) { .below { grid-template-columns: 1fr; padding: 0 24px 24px; } .below p { font-size: 19px; line-height: 27px; } .install { align-items: stretch; } .cmd { justify-content: space-between; } .cmd code { font-size: 15px; } .prompt { text-align: left; } .by { margin-left: 0; } }
+</style>
+</head>
+<body>
+<h1 aria-label="redlines"></h1>
+<div class="below">
+  <div>
+    <p>Inspect your site while you build it. Hover any element to see its size, spacing and styles.</p>
+    <p>Works with React, Next.js, Astro and plain HTML. Never shows up in production.</p>
+  </div>
+  <div class="install">
+  <button class="cmd" data-copy="install" aria-label="Copy install command"><code>npm install -D redlines-kit</code><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+  <button class="prompt" data-copy="prompt"><span class="swap"><span>Copy prompt for your agent</span><span>Copied, now paste it</span></span></button>
+</div>
+  <footer>
+  <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+  <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+  <a href="https://agentation.com">Pairs with Agentation</a>
+  <span>MIT</span>
+  <span class="by">Baljit Singh</span>
+</footer>
+</div>
+<script src="shared.js"></script>
+<script>
+const WORD = 'redlines', h1 = document.querySelector('h1')
+const ctx = document.createElement('canvas').getContext('2d')
+const add = (cls) => { const d = document.createElement('div'); d.className = cls; d.ariaHidden = 'true'; h1.append(d); return d }
+const letters = [...WORD].map((c) => {
+  const el = add('l'), s = document.createElement('span')
+  s.textContent = c; el.append(s)
+  return { c, el, s, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, hx: 0, hy: 0 }
+})
+const marks = letters.map(() => ({ ln: add('ln'), tag: add('tag') })) // one per gap, plus a spare for the vertical distance
+let row = [], H = 0
+
+// Each letter's box is its ink, not its type box, so the lines touch the letterforms.
+function layout() {
+  const W = h1.clientWidth, narrow = W < 760, pad = narrow ? 24 : 40
+  row = narrow ? [[0, 3], [3, 8]] : [[0, 8]]
+  const K = 200, em = letters.map((l) => {
+    l.s.style.cssText = 'font-size:' + K + 'px'
+    const cs = getComputedStyle(l.s)
+    ctx.font = cs.fontWeight + ' ' + K + 'px Archivo'; ctx.fontStretch = 'semi-expanded'
+    const m = ctx.measureText(l.c)
+    return { left: m.actualBoundingBoxLeft / K, w: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / K, up: m.actualBoundingBoxAscent / K, down: m.actualBoundingBoxDescent / K, fa: m.fontBoundingBoxAscent / K, fd: m.fontBoundingBoxDescent / K }
+  })
+  const gap = narrow ? 34 : Math.round(Math.max(28, W * .026))
+  const fit = Math.min(...row.map(([a, b]) => (W - 2 * pad - gap * (b - a - 1)) / em.slice(a, b).reduce((n, e) => n + e.w, 0)))
+  const size = Math.min(fit, h1.clientHeight / (row.length * .95))
+  const tall = size * .78, line = narrow ? size * .98 : 0
+  const base0 = (h1.clientHeight - (row.length - 1) * line + tall) / 2
+  row.forEach(([a, b], r) => {
+    const total = em.slice(a, b).reduce((n, e) => n + e.w * size, 0) + gap * (b - a - 1)
+    let x = narrow ? pad : (W - total) / 2
+    for (let i = a; i < b; i++) {
+      const l = letters[i], e = em[i]
+      l.w = e.w * size; l.h = (e.up + e.down) * size; l.hx = x; l.hy = base0 + r * line - e.up * size
+      l.el.style.width = l.w + 'px'; l.el.style.height = l.h + 'px'
+      // line-height 1 puts the baseline here:
+      const base = (size - (e.fa + e.fd) * size) / 2 + e.fa * size
+      l.s.style.cssText = 'font-size:' + size + 'px;line-height:' + size + 'px;left:' + e.left * size + 'px;top:' + (e.up * size - base) + 'px'
+      x += l.w + gap
+    }
+  })
+}
+
+const show = (mk, on) => (mk.ln.style.display = mk.tag.style.display = on ? '' : 'none')
+function mark(mk, x1, y1, x2, y2) {
+  const flat = y1 === y2, n = Math.round(flat ? x2 - x1 : y2 - y1)
+  show(mk, n > 0)
+  if (n <= 0) return
+  mk.ln.style.transform = 'translate(' + (flat ? x1 : x1 - .5) + 'px,' + (flat ? y1 - .5 : y1) + 'px) scale(' + (flat ? x2 - x1 : 1) + ',' + (flat ? 1 : y2 - y1) + ')'
+  mk.tag.textContent = n
+  const w = 12 + 7.2 * String(n).length, h = 20, tight = flat ? n < w + 4 : n < h + 4
+  const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2
+  mk.tag.style.transform = 'translate(' + (flat || !tight ? cx - w / 2 : cx + 6) + 'px,' + (flat && tight ? cy - h - 4 : cy - h / 2) + 'px)'
+}
+
+let held = -1, px = 0, py = 0
+function paint() {
+  letters.forEach((l) => (l.el.style.transform = 'translate(' + (l.hx + l.x) + 'px,' + (l.hy + l.y) + 'px)'))
+  let k = 0
+  for (const [a, b] of row) for (let i = a; i < b - 1; i++, k++) {
+    const p = letters[i], q = letters[i + 1]
+    const pt = p.hy + p.y, qt = q.hy + q.y, top = Math.max(pt, qt), bot = Math.min(pt + p.h, qt + q.h)
+    const y = top < bot ? (top + bot) / 2 : (Math.min(pt + p.h, qt + q.h) + Math.max(pt, qt)) / 2
+    mark(marks[k], p.hx + p.x + p.w, y, q.hx + q.x, y)
+  }
+  // how far the letter you're pulling is from its line
+  const far = letters.reduce((m, l) => (Math.abs(l.y) > Math.abs(m.y) ? l : m))
+  const foot = far.hy + far.h, cx = far.hx + far.x + far.w / 2
+  if (far.y > 0) mark(marks[k], cx, far.hy, cx, far.hy + far.y)
+  else mark(marks[k], cx, foot + far.y, cx, foot)
+  for (k++; k < marks.length; k++) show(marks[k], false)
+}
+
+// Springs: pull one letter and its neighbours follow a little; let go and they all settle.
+let raf = 0, last = 0
+function step(t) {
+  const dt = Math.min(.032, (t - last) / 1000 || .016); last = t
+  let moving = held >= 0
+  for (let n = 0; n < 2; n++) letters.forEach((l, i) => {
+    let tx = 0, ty = 0
+    if (held >= 0) {
+      if (i === held) { l.vx = (px - l.x) / dt * .5; l.vy = (py - l.y) / dt * .5; l.x = px; l.y = py; return }
+      const same = row.some(([a, b]) => i >= a && i < b && held >= a && held < b)
+      const f = same ? .3 ** Math.abs(i - held) : 0
+      tx = px * f; ty = py * f
+    }
+    const d = dt / 2
+    l.vx += (260 * (tx - l.x) - 19 * l.vx) * d; l.vy += (260 * (ty - l.y) - 19 * l.vy) * d
+    l.x += l.vx * d; l.y += l.vy * d
+    if (Math.abs(l.vx) + Math.abs(l.vy) > 1 || Math.abs(tx - l.x) + Math.abs(ty - l.y) > .1) moving = true
+  })
+  if (!moving) letters.forEach((l) => (l.x = l.y = l.vx = l.vy = 0))
+  paint()
+  raf = moving ? requestAnimationFrame(step) : 0
+}
+const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step) } }
+
+letters.forEach((l, i) => {
+  let sx, sy
+  l.el.addEventListener('pointerdown', (e) => {
+    if (e.button || held >= 0) return
+    l.el.setPointerCapture(e.pointerId); l.el.classList.add('drag')
+    held = i; sx = e.clientX - l.x; sy = e.clientY - l.y; px = l.x; py = l.y; wake()
+  })
+  l.el.addEventListener('pointermove', (e) => { if (held === i) { px = e.clientX - sx; py = e.clientY - sy } })
+  const up = () => {
+    if (held !== i) return
+    held = -1; l.el.classList.remove('drag')
+    const cap = (v) => Math.max(-2500, Math.min(2500, v)); l.vx = cap(l.vx); l.vy = cap(l.vy)
+    if (calm) letters.forEach((k) => (k.x = k.y = k.vx = k.vy = 0))
+    wake()
+  }
+  l.el.addEventListener('pointerup', up); l.el.addEventListener('pointercancel', up)
+})
+
+h1.style.visibility = 'hidden'
+document.fonts.load('600 100px Archivo').then(() => {
+  layout()
+  // One entrance: the word starts bunched up and springs apart while the numbers count.
+  if (!calm) letters.forEach((l) => (l.x = (h1.clientWidth / 2 - l.hx - l.w / 2) * .22))
+  paint(); h1.style.visibility = ''
+  setTimeout(wake, 250)
+  addEventListener('resize', () => { layout(); paint() })
+})
+</script>
+</body>
+</html>

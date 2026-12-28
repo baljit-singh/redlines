@@ -29,6 +29,8 @@ export const DEFAULT_SHORTCUTS: Shortcuts = {
 export type KeyInput = {
   code: string
   altKey: boolean
+  metaKey?: boolean
+  ctrlKey?: boolean
   type: 'keydown' | 'keyup'
   target: EventTarget | null
 }
@@ -38,20 +40,24 @@ const NOTHING = { action: null, consume: false } as const
 export function keyAction(e: KeyInput, s: State, custom: Partial<Shortcuts> = {}): { action: Action; consume: boolean } {
   const keys = { ...DEFAULT_SHORTCUTS, ...custom }
 
+  // Letting go of Option or Shift always counts, even in a text field: the key may have gone down before you got there.
+  if (e.type === 'keyup') {
+    if (e.code === 'AltLeft' || e.code === 'AltRight') return { action: 'altUp', consume: false }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') return { action: 'shiftUp', consume: false }
+    return NOTHING
+  }
+
   // Never interfere while the user is typing.
   if (isTypingTarget(e.target)) return NOTHING
 
   // Option itself: remember it's held, but always let it through.
-  if (e.code === 'AltLeft' || e.code === 'AltRight') {
-    return { action: e.type === 'keydown' ? 'altDown' : 'altUp', consume: false }
-  }
+  if (e.code === 'AltLeft' || e.code === 'AltRight') return { action: 'altDown', consume: false }
 
   // Shift: remember it's held (Option + Shift = nearest neighbour), never block it.
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-    return { action: e.type === 'keydown' ? 'shiftDown' : 'shiftUp', consume: false }
-  }
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') return { action: 'shiftDown', consume: false }
 
-  if (e.type !== 'keydown') return NOTHING
+  // With Cmd or Ctrl held it's the browser's shortcut, e.g. Cmd + [ goes back.
+  if (e.metaKey || e.ctrlKey) return NOTHING
 
   // The on/off shortcut works whether the inspector is on or off.
   if (e.altKey && e.code === keys.toggle) return { action: 'toggle', consume: true }
@@ -78,7 +84,6 @@ export function isTypingTarget(t: EventTarget | null): boolean {
   return (t as HTMLElement).isContentEditable === true || !!t.closest('[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]')
 }
 
-/** The element that really has focus, looking inside shadow roots (other tools' sealed boxes). */
 /**
  * Agentation's comment box is open. It stays open even when the click moves the
  * keyboard cursor out of its text field, so "is someone typing?" isn't enough.
@@ -89,6 +94,7 @@ export function commentBoxOpen(doc: Document = document): boolean {
   return !!(doc.querySelector(sel) || doc.querySelector('agentation-toolbar')?.shadowRoot?.querySelector(sel))
 }
 
+/** The element that really has focus, looking inside shadow roots (other tools' sealed boxes). */
 export function deepActiveElement(): Element | null {
   let el = document.activeElement
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement

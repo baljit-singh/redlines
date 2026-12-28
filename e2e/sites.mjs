@@ -101,6 +101,16 @@ export const SITES = [
     start: 'python3 -m http.server 5191 in ~/redlines-sites/html-rawcss',
     names: 'raw', shadowSmLayers: 1, sel: PLAIN_CSS, agentation: false,
   },
+  {
+    id: 13, name: 'Vite + Vue · Scoped CSS + variables (no Agentation)', url: 'http://localhost:5192/',
+    start: 'npm run dev in ~/redlines-sites/vite-vue',
+    names: 'cssvars', shadowSmLayers: 1, sel: PLAIN_CSS, agentation: false,
+  },
+  {
+    id: 14, name: 'SvelteKit · Scoped CSS + variables (no Agentation)', url: 'http://localhost:5193/',
+    start: 'npm run dev in ~/redlines-sites/sveltekit',
+    names: 'cssvars', shadowSmLayers: 1, sel: PLAIN_CSS, agentation: false,
+  },
 ]
 
 // What the panel should say for each naming style. `null` = this check doesn't apply.

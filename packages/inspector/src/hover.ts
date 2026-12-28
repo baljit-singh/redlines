@@ -13,7 +13,7 @@ import { later } from './timers'
  * and redraws the overlay. Also redraws on scroll, resize and size changes.
  */
 export function createHover(root: Root, store: Store, ignore: string[]) {
-  const overlay = createOverlay(root.shadow)
+  const overlay = createOverlay(root.shadow, () => loop.schedule())
   const panel = createPanel(root.shadow, store)
   let x = -1
   let y = -1
@@ -50,6 +50,7 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
       resizes.disconnect()
       if (hovered) resizes.observe(hovered)
       if (pinned) resizes.observe(pinned)
+      if (hovered || pinned) resizes.observe(document.body) // the page got longer or shorter: things may have moved
       watched = hovered
       watchedPin = pinned
     }
@@ -103,6 +104,9 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
   window.addEventListener('resize', schedule)
   window.addEventListener('focusin', schedule, true) // typing starts/stops → show/hide the panel (capture: before other tools can stop it)
   window.addEventListener('focusout', schedule, true)
+  // An element that moves when you hover it (a card that lifts) has only just started moving when we draw. Redraw where it ends up.
+  window.addEventListener('transitionend', schedule, true)
+  window.addEventListener('animationend', schedule, true)
   const unsubscribe = store.subscribe(schedule)
 
   return {
@@ -114,6 +118,8 @@ export function createHover(root: Root, store: Store, ignore: string[]) {
       window.removeEventListener('resize', schedule)
       window.removeEventListener('focusin', schedule, true)
       window.removeEventListener('focusout', schedule, true)
+      window.removeEventListener('transitionend', schedule, true)
+      window.removeEventListener('animationend', schedule, true)
       unsubscribe()
       resizes.disconnect()
       loop.destroy()

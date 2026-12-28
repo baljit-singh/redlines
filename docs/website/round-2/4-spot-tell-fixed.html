@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redlines: spot, tell, fixed</title>
+<meta name="description" content="Inspect your site while you build it. Hover any element to see its size, spacing and styles.">
+<link rel="preload" href="GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="round-2.css">
+<style>
+body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+header { padding: 48px 48px 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px 64px; align-items: start; }
+h1 { font-size: 64px; line-height: 64px; font-weight: 600; letter-spacing: -.06em; } header h1 + p { margin-top: 16px; font-size: 18px; line-height: 28px; max-width: 46ch; letter-spacing: -.01em; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 48px; border: 1px solid var(--hair); border-radius: 14px; align-self: center; }
+section { padding: 24px 24px 28px; display: flex; flex-direction: column; } section + section { border-left: 1px solid var(--hair); }
+h2 { font-weight: 600; } section > p { color: var(--soft); }
+.art { position: relative; height: 296px; padding-top: 28px; display: flex; flex-direction: column; align-items: center; }
+.card { position: relative; width: min(272px, 100%); }
+.row { height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px #0002; background: #fff; } .row i { width: 20px; height: 20px; border-radius: 50%; } .row span:last-child { margin-left: auto; }
+.row + .row { margin-top: 16px; } .odd .row:nth-child(3) { margin-top: var(--g, 10px); }
+.line { position: absolute; left: 50%; width: 1px; background: var(--red); }
+.line .tag { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.art { user-select: none; -webkit-user-select: none; }
+.pull { position: absolute; left: 0; right: 0; cursor: ns-resize; touch-action: none; z-index: 2; border-radius: 4px; }
+.pull .tag { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; line-height: 24px; padding: 0 8px; border-radius: 6px; transition: scale .15s; cursor: ns-resize; } .pull:hover .tag { scale: 1.08; } .pull.drag .tag { scale: 1.14; }
+.sel { position: absolute; left: -5px; right: -5px; border: 1.5px dashed #0A0A0A; border-radius: 10px; }
+.note { position: absolute; left: 24px; right: -8px; padding: 12px 14px; border-radius: 10px; background: #0A0A0A; color: #fff; min-height: 68px; box-shadow: 0 12px 28px -10px #0006; }
+.num { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: #0A0A0A; color: #fff; text-align: center; font: 500 12px/20px "Geist Mono", monospace; border: 2px solid #fff; }
+.end { padding: 0 48px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 48px; }
+@media (max-width: 900px) { header { grid-template-columns: 1fr; padding: 32px 24px 0; } h1 { font-size: 52px; line-height: 52px; } header h1 + p { font-size: 16px; line-height: 25px; } .three { grid-template-columns: 1fr; margin: 32px 24px; } section + section { border-left: 0; border-top: 1px solid var(--hair); } .art { height: 272px; } .note { right: 0; } .end { padding: 0 24px 28px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>redlines</h1>
+    <p>Inspect your site while you build it. Hover any element to see its size, spacing and styles.</p>
+  </div>
+  <div class="install">
+      <button class="cmd" data-copy="install"><span>npm install -D redlines-kit</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <button class="prompt" data-copy="prompt"><span>Prompt for your AI agent</span><span class="swap"><span>Copy</span><span>Copied</span></span></button>
+      <p>Then press <span class="keys"><kbd data-alt>⌥</kbd><kbd>R</kbd></span> on your site.</p>
+    </div>
+</header>
+<div class="three">
+  <section>
+    <h2>Spot it with redlines</h2>
+    <p>Drag the red number to change the gap.</p>
+    <div class="art"><div class="card odd" id="a"><div class="row"><i style="background:#C8D3D8"></i><span>Ana</span><span class="soft">Design</span></div><div class="row"><i style="background:#A9B4B9"></i><span>Tomás</span><span class="soft">Code</span></div><div class="row"><i style="background:#D9DCDD"></i><span>Mei</span><span class="soft">Research</span></div></div></div>
+  </section>
+  <section>
+    <h2>Point at it with <a href="https://agentation.com">Agentation</a></h2>
+    <p>Leave a note with the real number.</p>
+    <div class="art"><div class="card odd" id="b"><div class="row"><i style="background:#C8D3D8"></i><span>Ana</span><span class="soft">Design</span></div><div class="row"><i style="background:#A9B4B9"></i><span>Tomás</span><span class="soft">Code</span></div><div class="row"><i style="background:#D9DCDD"></i><span>Mei</span><span class="soft">Research</span></div></div></div>
+  </section>
+  <section>
+    <h2>Your agent fixes it</h2>
+    <p>Measure again to be sure.</p>
+    <div class="art"><div class="card" id="c"><div class="row"><i style="background:#C8D3D8"></i><span>Ana</span><span class="soft">Design</span></div><div class="row"><i style="background:#A9B4B9"></i><span>Tomás</span><span class="soft">Code</span></div><div class="row"><i style="background:#D9DCDD"></i><span>Mei</span><span class="soft">Research</span></div></div></div>
+  </section>
+</div>
+<div class="end">
+  <p>Works with React, Next.js, Astro and plain HTML. Dev only, so it never shows up in production.</p>
+  <footer>
+    <a href="https://github.com/baljit-singh/inspector">GitHub</a>
+    <a href="https://www.npmjs.com/package/redlines-kit">npm</a>
+    <span>MIT license</span>
+    <span>Baljit Singh</span>
+  </footer>
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const A = document.querySelector('#a'), B = document.querySelector('#b'), C = document.querySelector('#c')
+const make = (p, cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; p.append(d); return d }
+const H = 48, GAP = 16, first = H, second = H + GAP + H // where each gap starts inside a card
+const line = (p, top, h) => { const l = make(p, 'line', '<span class="tag"></span>'); l.style.top = top + 'px'; l.style.height = h + 'px'; l.firstChild.textContent = Math.round(h); return l }
+line(A, first, GAP); line(C, first, GAP); line(C, second, GAP)
+const odd = line(A, second, GAP); odd.firstChild.remove()
+const pull = make(A, 'pull', '<span class="tag"></span>')
+pull.tabIndex = 0; pull.setAttribute('role', 'slider'); pull.setAttribute('aria-label', 'Gap between the second and third row'); pull.setAttribute('aria-valuemin', 0); pull.setAttribute('aria-valuemax', 48)
+const sel = make(B, 'sel'), note = make(B, 'note', '<span class="num">1</span><span></span>'), words = note.lastChild
+
+let g = 10
+const say = () => g === 16 ? 'All even at 16px. Nothing to fix.' : 'This gap is ' + g + 'px. Make it 16px like the one above.'
+function set(v) {
+  const shown = Math.min(48, Math.max(0, v)); g = Math.round(shown)
+  for (const c of [A, B]) c.style.setProperty('--g', shown + 'px')
+  odd.style.height = shown + 'px'
+  pull.style.top = second + shown / 2 - 22 + 'px'; pull.style.height = '44px'
+  pull.firstChild.textContent = g; pull.setAttribute('aria-valuenow', g)
+  sel.style.top = H + GAP - 5 + 'px'; sel.style.height = H * 2 + shown + 10 + 'px'
+  note.style.top = second + shown + H + 14 - 20 + 'px'
+  words.textContent = say()
+}
+let from = 0, start = 0
+pull.addEventListener('pointerdown', (e) => { if (e.button) return; clearInterval(typing); pull.setPointerCapture(e.pointerId); pull.classList.add('drag'); from = e.clientY; start = g })
+pull.addEventListener('pointermove', (e) => { if (pull.classList.contains('drag')) set(start + e.clientY - from) })
+const drop = () => { pull.classList.remove('drag'); set(g) }
+pull.addEventListener('pointerup', drop); pull.addEventListener('pointercancel', drop)
+pull.addEventListener('keydown', (e) => { const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); clearInterval(typing); set(g + d) } })
+set(10)
+let typing = 0
+if (!calm) { const all = say(); let n = 0; words.textContent = ''; setTimeout(() => { typing = setInterval(() => { words.textContent = all.slice(0, ++n); if (n >= all.length) clearInterval(typing) }, 26) }, 500) }
+</script>
+</body>
+</html>
