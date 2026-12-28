@@ -142,7 +142,8 @@ On Windows, use **Alt** instead of **⌥**.
 </tbody>
 </table>
 
-> **Note:** Browsers add a little room around inline text, such as labels, links and badges. The space you see there can be a few pixels more than in your CSS, and can vary between browsers.
+> [!NOTE]
+> Browsers add a little room around inline text, such as labels, links and badges. The space you see there can be a few pixels more than in your CSS, and can vary between browsers.
 
 ## Settings
 
