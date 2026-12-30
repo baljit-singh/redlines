@@ -114,8 +114,6 @@ This loads redlines from the web, so you need to be online. Token names won't sh
 
 ## Shortcuts
 
-On Windows, use **Alt** instead of **⌥**.
-
 <table>
 <thead>
 <tr>

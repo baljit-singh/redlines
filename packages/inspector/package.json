@@ -1,7 +1,13 @@
 {
   "name": "redlines-kit",
-  "version": "0.1.2",
-  "description": "Inspect your site while you build it",
+  "version": "0.1.3",
+  "description": "A lightweight, dev-only inspector for the site you're building. Check the spacing, size and styles of any element you hover.",
+  "homepage": "https://redlines.baljit.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baljit-singh/redlines.git",
+    "directory": "packages/inspector"
+  },
   "license": "MIT",
   "type": "module",
   "files": ["dist", "src/fonts/GeistMono-LICENSE.txt"],
